@@ -55,3 +55,13 @@ test('exportar y borrar la cuenta', async () => {
   await como(u, 'borrar_cuenta', { p_alias: 'vera' })
   assert.equal((await db.query<any>('select (select count(*) from auth.users)::int + (select count(*) from app.xp)::int n')).rows[0].n, 0)
 })
+
+test('si se va quien creó el grupo, el grupo sigue con otra persona a cargo', async () => {
+  const { como, persona } = await base()
+  const [a, b] = [await persona('Wanda'), await persona('Yago')]
+  const g = await como(a, 'crear_grupo', { p_nombre: 'Curso', p_publico: false, p_tipo: 'grupo', p_color: 'oro' })
+  await como(b, 'unirse_grupo', { p_codigo: g.codigo })
+  await como(a, 'borrar_cuenta', { p_alias: 'Wanda' })
+  const m = (await como(b, 'mis_grupos')).mios
+  assert.equal(m.length, 1); assert.equal(m[0].soy_duenio, true)
+})

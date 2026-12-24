@@ -47,6 +47,18 @@ begin
     'metas', (select coalesce(jsonb_agg(to_jsonb(m) - 'usuario' order by inicio), '[]') from app.metas m where m.usuario = u));
 end $$;
 
+-- Si se va quien creó un grupo o una competencia, queda a cargo otro integrante.
+create function app.heredar() returns trigger language plpgsql set search_path = '' as $$
+begin
+  update app.grupos g set duenio = (select usuario from app.grupo_miembros where grupo = g.id and usuario <> old.id order by desde limit 1)
+    where g.duenio = old.id and exists (select 1 from app.grupo_miembros where grupo = g.id and usuario <> old.id);
+  update app.competencias c set duenio = (select usuario from app.equipo_miembros where competencia = c.id and usuario <> old.id limit 1)
+    where c.duenio = old.id and exists (select 1 from app.equipo_miembros where competencia = c.id and usuario <> old.id);
+  return old;
+end $$;
+revoke all on function app.heredar() from public, anon, authenticated;
+create trigger heredar before delete on app.perfiles for each row execute function app.heredar();
+
 create function public.borrar_cuenta(p_alias text) returns void language plpgsql security definer set search_path = '' as $$
 declare u uuid := auth.uid();
 begin
