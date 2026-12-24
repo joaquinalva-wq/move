@@ -1,0 +1,57 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { base } from './ayuda'
+
+test('metas: estrellas por exigencia, premio único y reversible', async () => {
+  const { como, persona, cargar, hoy } = await base()
+  const u = await persona('Fer')
+  const m = await como(u, 'fijar_meta', { p_periodo: 'mes', p_inicio: hoy, p_tipo: 'minutos', p_objetivo: 60, p_repetir: true })
+  assert.equal(m.metas[0].estrellas, 1)
+  assert.equal(m.fijas.mes.objetivo, 60)
+  const r = await cargar(u, 'bici', 'suave', 60)
+  assert.equal(r.ganado, 120 + 30 + 200)
+  assert.equal(r.metas[0].periodo, 'mes')
+  await assert.rejects(como(u, 'fijar_meta', { p_periodo: 'mes', p_inicio: hoy, p_tipo: 'dias', p_objetivo: 28, p_repetir: false }), /ya la cumpliste/)
+  await como(u, 'borrar_actividad', { p_id: r.actividad.id })
+  assert.equal((await como(u, 'yo')).xp, 0)
+  const sim = async (p: string, t: string, o: number) => (await como(u, 'simular_meta', { p_periodo: p, p_inicio: hoy, p_tipo: t, p_objetivo: o })).estrellas
+  assert.deepEqual(await Promise.all([1, 3, 4, 5, 6].map(n => sim('semana', 'dias', n))), [1, 2, 3, 4, 5])
+  assert.deepEqual(await Promise.all([60, 90, 150, 225, 300].map(n => sim('semana', 'minutos', n))), [1, 2, 3, 4, 5])
+})
+
+test('racha: un descanso por semana no la corta', async () => {
+  const { db, persona, dia } = await base()
+  const u = await persona('Gus')
+  const sembrar = async (ns: number[]) => {
+    await db.exec('delete from app.actividades')
+    for (const n of ns) await db.query(`insert into app.actividades (usuario,deporte,esfuerzo,minutos,fecha,met,kcal_activas,kcal_brutas,kcal_ref,regla,clave)
+      values ($1,'caminar','suave',20,$2,2.8,1,1,1,1,gen_random_uuid())`, [u, dia(-n)])
+    return (await db.query<any>('select app.racha($1) r', [u])).rows[0].r
+  }
+  assert.equal(await sembrar([]), 0)
+  assert.equal(await sembrar([0, 1, 2]), 3)
+  assert.equal(await sembrar([1, 2]), 2, 'hoy todavía no la corta')
+  // lunes de la semana pasada en adelante, con un hueco el miércoles
+  const iso = (new Date(dia(0) + 'T12:00:00Z').getUTCDay() + 6) % 7
+  const L = iso + 7
+  assert.equal(await sembrar([...Array(L + 1).keys()].filter(n => n !== L - 2)), L)
+  assert.equal(await sembrar([...Array(L + 1).keys()].filter(n => n !== L - 2 && n !== L - 4)), L - 3, 'el segundo hueco de la semana sí la corta')
+})
+
+test('recordatorio: solo con la clave', async () => {
+  const { db, como } = await base()
+  const clave = 'x'.repeat(40)
+  await assert.rejects(como(null, 'recordatorios', { p_clave: clave }), /No autorizado/)
+  await db.query(`insert into app.ajustes values ('recordatorio_sha256', encode(sha256(convert_to($1,'UTF8')),'hex'))`, [clave])
+  assert.deepEqual(await como(null, 'recordatorios', { p_clave: clave }), [])
+})
+
+test('exportar y borrar la cuenta', async () => {
+  const { db, como, persona, cargar } = await base()
+  const u = await persona('Vera')
+  await cargar(u, 'surf', 'medio', 50)
+  assert.equal((await como(u, 'exportar_datos')).actividades.length, 1)
+  await assert.rejects(como(u, 'borrar_cuenta', { p_alias: 'otra' }), /tal cual/)
+  await como(u, 'borrar_cuenta', { p_alias: 'vera' })
+  assert.equal((await db.query<any>('select (select count(*) from auth.users)::int + (select count(*) from app.xp)::int n')).rows[0].n, 0)
+})
