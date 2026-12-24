@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { motor, quieta, type Forma } from './figura'
+import { motor, quieta, type Forma } from './poses'
 
 const html = (f: Forma[]) => f.map(q => `<path class="f-${q.c}" d="${q.d}"/>`).join('')
 const VISTA = '-92 -112 184 182'

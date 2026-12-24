@@ -1,0 +1,49 @@
+import { useState } from 'react'
+import { Flame, LogOut, Settings, ShieldCheck, Target } from 'lucide-react'
+import { motorDatos, useDatos } from '../datos'
+import { useYo, type Nivel } from '../Adentro'
+import { A } from '../ruta'
+import { Boton, Esperando, fecha, fmt, Gigante, horas, plural, sumarDias, Vacio } from '../comunes'
+import { Figura, Icono } from '../Figura'
+import { Insignia } from '../Insignia'
+import { Lista, type Actividad, type Catalogo } from './Inicio'
+
+interface Est { privado: boolean; persona: { id: string; alias: string; color: string; pose: string }; hoy: string; xp: number; nivel: Nivel; racha: number; desde: string | null; total: { minutos: number; actividades: number; dias: number; kcal?: number; metmin?: number }; promedio_dia: number; deportes: { id: string; nombre: string; pose: string; minutos: number; veces: number }[]; dia_semana: number[]; semanas: { inicio: string; xp: number; minutos: number }[]; calendario: Record<string, number>; estrellas: number; insignias: string[] }
+
+export function Yo() {
+  const yo = useYo(), { datos: h } = useDatos<Actividad[]>('historial', { p_antes: null, p_limite: 60 }), [todo, setTodo] = useState(false)
+  return <Perfil id={yo.id} propio pie={d => <>
+    <section><h2>Historial</h2>{h?.length ? <><Lista l={todo ? h : h.slice(0, 8)} hoy={d.hoy} />{h.length > 8 && !todo && <Boton tipo="suave" onClick={() => setTodo(true)}>Ver más</Boton>}</> : <p>Todavía no cargaste nada.</p>}</section>
+    <nav className="opciones" aria-label="Opciones"><A href="/metas"><Target />Metas</A><A href="/ajustes"><Settings />Ajustes y privacidad</A>{yo.es_admin && <A href="/admin"><ShieldCheck />Administración</A>}<button onClick={async () => (await motorDatos()).salir()}><LogOut />Salir</button></nav></>} />
+}
+export const Persona = ({ id }: { id: string }) => <Perfil id={id} />
+
+function Perfil({ id, propio, pie }: { id: string; propio?: boolean; pie?: (d: Est) => React.ReactNode }) {
+  const { datos: d, error, recargar } = useDatos<Est>('estadisticas', { p_usuario: id }), { datos: cat } = useDatos<Catalogo>('catalogo')
+  if (!d || !cat) return error ? <Vacio pose="yoga" titulo="No pudimos abrir este perfil"><p>{error}</p><Boton onClick={recargar}>Probar de nuevo</Boton></Vacio> : <Esperando />
+  const n = d.nivel, prog = n.hasta ? (d.xp - n.desde) / (n.hasta - n.desde) : 1
+  const tapa = <header className="tapa-yo" data-c={d.persona.color}><div><h1>{d.persona.alias}</h1><p>{n.nombre}{!d.privado && d.racha > 0 && <span className="racha"><Flame />{plural(d.racha, 'día', 'días')}</span>}</p><div className="placa-grande"><Gigante valor={d.xp} progreso={prog} max={120} /><b>XP</b></div></div><Figura pose={d.persona.pose} /></header>
+  if (d.privado) return <>{tapa}<div className="ancho-app"><p>{d.persona.alias} comparte solo su alias y su XP.</p></div></>
+  const fav = d.deportes[0], totalDep = d.deportes.reduce((s, x) => s + x.minutos, 0), mejor = d.dia_semana.indexOf(Math.max(...d.dia_semana)), DIAS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo']
+  return <>{tapa}<div className="ancho-app yo">
+    {!d.total.actividades ? <Vacio pose="caminar" titulo={propio ? 'Tus números empiezan con la primera' : 'Todavía sin actividad'}>{propio && <A className="b" href="/cargar">Cargar actividad</A>}</Vacio> : <>
+      <section className="resumen"><p className="frase">{propio ? 'Lo que más hacés es' : 'Lo que más hace es'} <b>{fav.nombre.toLowerCase()}</b>, {propio ? 'tu' : 'su'} día fuerte es el <b>{DIAS[mejor]}</b> y en el último mes {propio ? 'promediás' : 'promedia'} <b>{plural(d.promedio_dia, 'minuto', 'minutos')} por día</b>.</p>
+        <dl className="numeros"><div><dt>Tiempo total</dt><dd>{horas(d.total.minutos)}</dd></div><div><dt>Días en movimiento</dt><dd>{fmt(d.total.dias)}</dd></div><div><dt>Actividades</dt><dd>{fmt(d.total.actividades)}</dd></div><div><dt>Estrellas</dt><dd>{fmt(d.estrellas)}</dd></div>{d.total.kcal !== undefined && <div><dt>Energía activa</dt><dd>{fmt(d.total.kcal)} kcal</dd></div>}{d.total.metmin !== undefined && <div><dt>MET-minutos</dt><dd>{fmt(d.total.metmin)}</dd></div>}</dl>
+        {propio && <A href="/metodo">¿Cómo se calcula?</A>}</section>
+      <section><h2>XP por semana</h2><Semanas s={d.semanas} /></section>
+      <section><h2>Actividades</h2><ul className="deportes-barras">{d.deportes.map(x => <li key={x.id}><Icono pose={x.pose} /><span><b>{x.nombre}</b><small>{plural(x.veces, 'vez', 'veces')}, {horas(x.minutos)}</small></span><div><i style={{ '--v': x.minutos / Math.max(...d.deportes.map(y => y.minutos)) } as any} /></div><em>{Math.round((x.minutos / totalDep) * 100)} %</em></li>)}</ul></section>
+      <section><h2>Últimos cuatro meses</h2><Calendario d={d} /></section>
+    </>}
+    <section><h2>Insignias</h2><ul className="insignias">{cat.insignias.map(i => { const si = d.insignias.includes(i.id); return <li key={i.id}><Insignia id={i.id} forma={i.forma} falta={!si} /><b>{i.nombre}</b><small>{i.detalle}</small>{!si && <span className="solo-lector">Todavía no ganada</span>}</li> })}</ul></section>
+    {pie?.(d)}
+  </div></>
+}
+function Semanas({ s }: { s: Est['semanas'] }) {
+  const [i, setI] = useState(s.length - 1), max = Math.max(1, ...s.map(x => x.xp)), x = s[i]
+  return <div className="semanas"><p aria-live="polite"><b>{fmt(x.xp)} XP</b> en la semana del {fecha(x.inicio, { day: 'numeric', month: 'long' })}, {horas(x.minutos)}.</p>
+    <div>{s.map((y, k) => <button key={y.inicio} aria-pressed={k === i} aria-label={`Semana del ${fecha(y.inicio)}: ${y.xp} XP`} onClick={() => setI(k)} onMouseEnter={() => setI(k)}><i style={{ '--v': y.xp / max } as any} /></button>)}</div></div>
+}
+function Calendario({ d }: { d: Est }) {
+  const lunes = sumarDias(d.hoy, -((new Date(d.hoy + 'T12:00:00Z').getUTCDay() + 6) % 7)), ini = sumarDias(lunes, -7 * 16), dias = Array.from({ length: 17 * 7 }, (_, i) => sumarDias(ini, i)).filter(x => x <= d.hoy)
+  return <div className="calendario" role="img" aria-label={`${Object.keys(d.calendario).length} días con actividad en los últimos cuatro meses`}>{dias.map(x => { const m = d.calendario[x] ?? 0; return <i key={x} data-n={m === 0 ? 0 : m < 20 ? 1 : m < 45 ? 2 : m < 75 ? 3 : 4} title={`${fecha(x)}: ${m ? horas(m) : 'descanso'}`} /> })}</div>
+}

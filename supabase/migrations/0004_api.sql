@@ -522,6 +522,6 @@ do $$ declare f record; begin
       'unirse_grupo','quitar_de_grupo','crear_competencia','ver_competencia','unirse_competencia','salir_competencia','admin_panel','admin_persona','admin_deporte','admin_reglas','recordatorios') loop
     execute format('revoke all on function %s from public, anon, authenticated', f.s);
     if f.proname <> 'recordatorios' then execute format('grant execute on function %s to authenticated', f.s); end if;
-    if f.proname in ('invitacion','recordatorios') then execute format('grant execute on function %s to anon', f.s); end if;
+    if f.proname in ('invitacion','recordatorios','catalogo') then execute format('grant execute on function %s to anon', f.s); end if;
   end loop;
 end $$;

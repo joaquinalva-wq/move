@@ -1,0 +1,16 @@
+import { lazy, Suspense } from 'react'
+import { useRuta } from './ruta'
+import { Avisos, Esperando } from './comunes'
+import { Landing } from './pantallas/Landing'
+
+// La página de entrada no carga nada del sistema: abre rápido con datos móviles.
+const Adentro = lazy(() => import('./Adentro'))
+const Bases = lazy(() => import('./pantallas/Legales').then(m => ({ default: m.Bases })))
+const Privacidad = lazy(() => import('./pantallas/Legales').then(m => ({ default: m.Privacidad })))
+const Metodo = lazy(() => import('./pantallas/Metodo'))
+
+export function App() {
+  const { camino } = useRuta()
+  const Pantalla = camino === '/' ? Landing : camino === '/bases' ? Bases : camino === '/privacidad' ? Privacidad : camino === '/metodo' ? Metodo : Adentro
+  return <><Suspense fallback={<Esperando />}><Pantalla /></Suspense><Avisos /></>
+}
