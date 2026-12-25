@@ -57,6 +57,6 @@ Pagos, planes de alimentación, conexión con relojes o GPS, aplicación en las 
 ## Pendiente del dueño
 
 1. Seguir la [puesta en marcha](PUESTA_EN_MARCHA.md).
-2. Completar `titular` y `contacto` en `src/marca.ts`.
+2. Completar `contacto` en `src/marca.ts`.
 3. Hacer revisar las bases por un abogado antes de vender a empresas (ver [seguridad](SECURITY.md#aspectos-legales)).
 4. Decidir el nombre definitivo y el dominio.

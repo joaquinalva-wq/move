@@ -56,7 +56,7 @@ Se crea con la casilla nueva, así no toca ninguno de tus proyectos actuales.
 
 Todo en <https://github.com/joaquinalva-wq/move>, con tu cuenta de GitHub de siempre.
 
-1. **Tus datos.** Completá `titular` y `contacto` en [src/marca.ts](../src/marca.ts): ícono del lápiz, escribir entre las comillas, **Commit changes**. Aparecen en las bases y en la privacidad. Usá la casilla de MOVE, no la personal: el repositorio va a ser público.
+1. **El contacto.** Completá `contacto` en [src/marca.ts](../src/marca.ts): ícono del lápiz, escribir entre las comillas, **Commit changes**. Aparece en las bases y en la privacidad. Usá la casilla de MOVE, no la personal: el repositorio va a ser público.
 2. **La conexión con Supabase.** **Settings > Secrets and variables > Actions**, pestaña **Variables** (no *Secrets*), **New repository variable**, dos veces:
 
    | Name | Value |
