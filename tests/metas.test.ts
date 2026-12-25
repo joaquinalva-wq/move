@@ -51,11 +51,22 @@ test('racha: un descanso por semana no la corta', async () => {
   assert.equal(await sembrar([...Array(L + 1).keys()].filter(n => n !== L - 2 && n !== L - 4)), L - 3, 'el segundo hueco de la semana sí la corta')
 })
 
-test('recordatorio: solo con la clave', async () => {
-  const { db, como } = await base()
+test('recordatorio: solo con la clave y sin pasarse del cupo de mails', async () => {
+  const { db, como, persona } = await base()
   const clave = 'x'.repeat(40)
   await assert.rejects(como(null, 'recordatorios', { p_clave: clave }), /No autorizado/)
   await db.query(`insert into app.ajustes values ('recordatorio_sha256', encode(sha256(convert_to($1,'UTF8')),'hex'))`, [clave])
+  assert.deepEqual(await como(null, 'recordatorios', { p_clave: clave }), [])
+  const gente = [await persona('Abril'), await persona('Bruno'), await persona('Celia'), await persona('Dante')]
+  // una zona donde ahora mismo son las 19
+  const d = (19 - new Date().getUTCHours() + 36) % 24 - 12
+  await db.query('update app.perfiles set zona = $1', ['Etc/GMT' + (d > 0 ? '-' : '+') + Math.abs(d)])
+  const hoy = (await db.query<any>('select app.hoy($1)::text d', [gente[3]])).rows[0].d
+  await como(gente[3], 'cargar_actividad', { p_deporte: 'caminar', p_esfuerzo: 'suave', p_minutos: 20, p_fecha: hoy, p_clave: crypto.randomUUID() })
+  assert.equal((await como(null, 'recordatorios', { p_clave: clave, p_limite: 0 })).length, 0, 'sin cupo no se marca a nadie')
+  const primera = await como(null, 'recordatorios', { p_clave: clave, p_limite: 2 }), segunda = await como(null, 'recordatorios', { p_clave: clave })
+  assert.equal(primera.length, 2)
+  assert.deepEqual([...primera, ...segunda].map((x: any) => x.alias).sort(), ['Abril', 'Bruno', 'Celia'], 'cada uno una sola vez, y nunca a quien ya cargó')
   assert.deepEqual(await como(null, 'recordatorios', { p_clave: clave }), [])
 })
 

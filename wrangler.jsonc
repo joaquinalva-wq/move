@@ -1,0 +1,11 @@
+{
+	// Publicación en Cloudflare: solo archivos estáticos, sin servidor propio.
+	// "name" tiene que ser igual al nombre del proyecto en el panel de Cloudflare.
+	"name": "move",
+	"compatibility_date": "2026-12-24",
+	"assets": {
+		"directory": "./dist/",
+		// Los enlaces como /ranking o /i/ABC123 abren la app en vez de dar error 404.
+		"not_found_handling": "single-page-application"
+	}
+}

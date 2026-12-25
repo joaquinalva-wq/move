@@ -506,7 +506,8 @@ begin
 end $$;
 
 -- ───────────── Recordatorio de las 18 h (lo llama Google Apps Script) ─────────────
-create function public.recordatorios(p_clave text) returns jsonb language plpgsql security definer set search_path = '' as $$
+-- p_limite: el cupo de mails que le queda hoy a la casilla. Solo se marca como avisado a quien va a recibirlo.
+create function public.recordatorios(p_clave text, p_limite int default 80) returns jsonb language plpgsql security definer set search_path = '' as $$
 declare r jsonb;
 begin
   if p_clave is null or length(p_clave) < 32 or not exists (select 1 from app.ajustes where clave = 'recordatorio_sha256' and valor = encode(sha256(convert_to(p_clave, 'UTF8')), 'hex')) then
@@ -515,7 +516,7 @@ begin
     update app.perfiles p set recordado = app.hoy(p.id) from auth.users z
     where p.id in (select id from app.perfiles x where x.recordatorio and x.estado = 'activo' and x.recordado is distinct from app.hoy(x.id)
         and extract(hour from now() at time zone x.zona) between 18 and 20
-        and not exists (select 1 from app.actividades a where a.usuario = x.id and a.fecha = app.hoy(x.id)) order by x.recordado nulls first limit 80)
+        and not exists (select 1 from app.actividades a where a.usuario = x.id and a.fecha = app.hoy(x.id)) order by x.recordado nulls first limit greatest(0, least(80, coalesce(p_limite, 80))))
       and z.id = p.id and z.email is not null
     returning p.alias, z.email, app.racha(p.id) racha)
   select coalesce(jsonb_agg(to_jsonb(q)), '[]') into r from q;

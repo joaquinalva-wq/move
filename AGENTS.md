@@ -1,0 +1,33 @@
+# MOVE · instrucciones para quien programe acá
+
+PWA gamificada de actividad física. El dueño es docente y **no programa**: hablarle en español, directo y corto; separar hecho, supuesto y recomendación; no pedirle que edite código si lo puede hacer el asistente.
+
+## Leer según la tarea
+| Tarea | Documento |
+|---|---|
+| Qué es, qué se decidió, qué falta | `docs/PRODUCT_SPEC.md`, `docs/DECISIONS.md`, `docs/ROADMAP.md` |
+| XP, metas, estrellas, racha | `docs/GAMIFICATION.md` |
+| Base y funciones | `docs/ARCHITECTURE.md`, `docs/DATABASE.md`, `docs/SECURITY.md` |
+| Números de salud y calorías | `docs/SCIENTIFIC_METHODOLOGY.md` |
+| Cualquier pantalla | `PRODUCT.md`, `DESIGN.md` |
+| Publicar | `docs/PUESTA_EN_MARCHA.md` |
+
+## Comandos
+- `npm install` · `npm run dev` (http://localhost:5180) · `npm test` · `npm run build` (incluye tipos) · `npm run iconos`
+- Sin `VITE_SUPABASE_URL` corre en **modo prueba**: Postgres real (PGlite) en el navegador con las mismas migraciones. No hace falta Supabase para desarrollar.
+
+## Reglas que no se rompen
+1. **El servidor calcula.** XP, kcal, estrellas, permisos y rankings salen de funciones Postgres. `src/reglas.ts` es solo una vista previa y una prueba controla que coincida.
+2. **Todo XP pasa por `app.recalcular` y `app.ajustar_xp`.** Nunca un `insert` directo en `app.xp`; el libro no se edita ni se borra.
+3. **La web solo llama funciones `public.*`**, nunca tablas. Función nueva: `security definer`, `set search_path = ''`, sumarla a la lista de permisos del final de la migración y a `tests/privacidad.test.ts`.
+4. **Migraciones:** mientras no exista el Supabase real se editan en el lugar. Una vez corridas ahí, nunca más: se agrega `0005_...sql`.
+5. **MET oficiales sin modificar** y con código del Compendio 2024. Dato de salud: con fuente verificada, como asociación poblacional, jamás "tu riesgo bajó X %".
+6. **El ×2 multiplica solo XP**, nunca kcal ni salud. No cumplir una meta nunca quita XP.
+7. **Privacidad:** en rankings, solo alias, figura, nivel y puntos. Nunca mail, peso ni kcal personales de otros.
+8. **Bermellón solo para XP.** Nombre y contacto solo en `src/marca.ts`.
+9. Sin testimonios ni cifras inventadas. Sin culpa ni lenguaje de "cuerpo ideal".
+10. **Secretos nunca en el repo.** Al navegador solo llega la clave pública.
+11. Sin servicios pagos ni cambios destructivos sobre infraestructura sin permiso del dueño. No tocar sus otros proyectos de Supabase.
+
+## Antes de decir "listo"
+`npm test` y `npm run build` en verde, y la pantalla mirada a 375 px y a 1300 px. Si algo no se probó, decirlo. Actualizar el documento que corresponda en el mismo cambio.
