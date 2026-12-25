@@ -55,6 +55,7 @@ export function CrearPerfil() {
         await rpc('crear_perfil', { p_alias: alias, p_en_ranking: rk, p_color: color, p_pose: pose, p_zona: Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Argentina/Buenos_Aires' })
         refrescar()
       }}>Listo, a moverme</Boton>
+      <Boton tipo="texto" hacer={async () => (await motorDatos()).salir()}>Entrar con otra cuenta</Boton>
     </form>
   </Marco>
 }

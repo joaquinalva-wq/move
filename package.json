@@ -10,6 +10,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "iconos": "node scripts/iconos.mjs",
     "test": "node --import tsx --test tests/*.test.ts"
   },
   "dependencies": {

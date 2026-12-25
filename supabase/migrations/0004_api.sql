@@ -11,6 +11,7 @@ language plpgsql security definer set search_path = '' as $$
 declare u uuid := auth.uid(); a text := btrim(p_alias);
 begin
   if u is null then raise exception 'Tenés que ingresar primero.'; end if;
+  if not exists (select 1 from auth.users where id = u) then raise exception 'Esa cuenta ya no existe. Entrá de nuevo.'; end if;
   if a is null or a !~ '^[[:alnum:]_.áéíóúüñÁÉÍÓÚÜÑ-]{3,20}$' then
     raise exception 'El alias lleva entre 3 y 20 letras o números, sin espacios.'; end if;
   if exists (select 1 from app.perfiles where lower(alias) = lower(a)) then raise exception 'Ese alias ya está tomado. Probá con otro.'; end if;

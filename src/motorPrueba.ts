@@ -31,7 +31,12 @@ async function como(quien: string | null, fn: string, args: Record<string, unkno
 }
 
 export const motorPrueba: Motor = {
-  sesion: async () => localStorage.getItem(YO),
+  sesion: async () => {
+    const yo = localStorage.getItem(YO)
+    // la base de prueba se rearma cuando cambian las reglas: ese ingreso ya no vale
+    if (yo && !(await (await db()).query('select 1 from auth.users where id = $1', [yo])).rows.length) { localStorage.removeItem(YO); return null }
+    return yo
+  },
   alCambiar: f => { aviso = f },
   rpc: async (fn, args) => {
     const yo = localStorage.getItem(YO), r = await como(yo, fn, args)
