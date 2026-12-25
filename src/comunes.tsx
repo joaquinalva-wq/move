@@ -32,8 +32,10 @@ export function avisar(texto: string, o: Omit<Aviso, 'id' | 'texto'> = {}) {
 }
 export const fallo = (e: unknown) => avisar((e as Error).message, { mal: true })
 export function Avisos() {
-  const l = useSyncExternalStore(f => { oyen.add(f); return () => { oyen.delete(f) } }, () => avisos)
-  return <div className="avisos" role="status" aria-live="polite">{l.map(a => (
+  const l = useSyncExternalStore(f => { oyen.add(f); return () => { oyen.delete(f) } }, () => avisos), caja = useRef<HTMLDivElement>(null)
+  // Las hojas viven en la capa superior del navegador y tapan todo, también los avisos: cada aviso nuevo se vuelve a poner encima.
+  useEffect(() => { const c = caja.current; if (!l.length || !c?.showPopover) return; if (c.matches(':popover-open')) c.hidePopover(); c.showPopover() }, [l])
+  return <div className="avisos" popover="manual" ref={caja} role="status" aria-live="polite">{l.map(a => (
     <div key={a.id} className={'aviso' + (a.mal ? ' mal' : '')}>
       <span>{a.texto}</span>
       {a.accion && <button onClick={() => { a.accion!.hacer(); cambiar(avisos.filter(x => x.id !== a.id)) }}>{a.accion.texto}</button>}

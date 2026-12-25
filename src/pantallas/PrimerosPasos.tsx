@@ -11,12 +11,12 @@ import { Instalar } from './Instalar'
 /** Qué conviene hacer al empezar. Se tacha solo, según lo que la persona ya hizo, y se puede cerrar. */
 export function PrimerosPasos({ cargo, metas, grupos }: { cargo: boolean; metas: number; grupos: number }) {
   const [cerrado, setCerrado] = useState(() => !!guardado.leer('pasos')), [abierta, setAbierta] = useState<'instalar' | 'avisos' | null>(null)
-  const yo = useYo(), instalada = useInstalacion() === 'fijada', { permiso, revisar } = usePermiso()
+  const yo = useYo(), instalada = useInstalacion() === 'fijada', { permiso, revisar } = usePermiso(yo.avisos)
   if (cerrado || permiso === 'mirando') return null
   const pasos = [
     { hecho: cargo, nombre: 'Cargar algo que hiciste', ayuda: 'Una caminata de diez minutos ya suma.', hacer: () => ir('/cargar') },
     ...(esCelular ? [{ hecho: instalada, nombre: 'Fijar MOVE en el inicio', ayuda: 'Se abre con un toque, como cualquier app.', hacer: () => setAbierta('instalar') }] : []),
-    ...(yo.avisos.clave && (permiso === 'activo' || permiso === 'apagado' || permiso === 'fijar') ? [{ hecho: permiso === 'activo', nombre: 'Activar el aviso diario', ayuda: 'Una historia argentina distinta por día.', hacer: () => setAbierta('avisos') }] : []),
+    ...(yo.avisos.clave && permiso !== 'no-hay' ? [{ hecho: yo.avisos.hora !== null, nombre: 'Activar el aviso diario', ayuda: 'Una historia argentina distinta por día.', hacer: () => setAbierta('avisos') }] : []),
     { hecho: metas > 0, nombre: 'Ponerte una meta', ayuda: 'Fácil al principio: tres días por semana alcanza.', hacer: () => ir('/metas') },
     { hecho: grupos > 0, nombre: 'Sumar a alguien', ayuda: 'Armá un grupo y mandá el enlace por WhatsApp.', hacer: () => ir('/grupos') },
   ]

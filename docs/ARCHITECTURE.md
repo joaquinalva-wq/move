@@ -71,6 +71,8 @@ Los enlaces que se comparten van siempre por la raíz (`/?i=`, `/?p=`, `/?ir=`) 
 
 Apps Script pregunta cada hora a `avisos` a qué dispositivos les toca y les manda una señal vacía, firmada. `sw.js` se despierta y muestra la historia del día, que ya tiene guardada; es la misma que aparece en el inicio. Los dispositivos que ya no existen se borran solos.
 
+El aviso figura activo solo si coinciden el celular y el servidor. Si algo falla, la hoja explica la causa y muestra el detalle técnico del navegador, para poder ayudar a distancia. Una página abierta en el navegador no puede saber si está fijada en el inicio: se recuerda en el dispositivo (`move.fijada`) cuando lo informa el sistema, al abrirla desde el ícono o con el botón «Ya la fijé».
+
 ## Sin conexión y versiones nuevas
 
 Al compilar, `vite.config.ts` escribe en `sw.js` la versión y la lista de archivos de la app. El navegador los guarda en la primera visita, por eso después abre sin internet (los datos no: esos vienen siempre de la base). Si se publica una versión con la página abierta, `src/main.tsx` recarga una vez para tomar la nueva.

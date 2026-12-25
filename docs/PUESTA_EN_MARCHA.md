@@ -173,7 +173,7 @@ El script revisa cada hora:
 - **Aviso al celular:** todos los días, en el horario que eligió cada uno (mañana, mediodía o tarde), con una historia distinta de un deportista argentino. Son 60 y después vuelven a empezar.
 - **Mail:** solo a quien no cargó nada ese día, entre las 18 y las 21 de donde vive.
 
-> **En iPhone** los avisos existen desde iOS 16.4 y solo con MOVE fijada en el inicio. La app lo explica. Al abrirla desde ahí por primera vez hay que ingresar de nuevo.
+> **En iPhone** los avisos existen desde iOS 16.4 y solo con MOVE fijada en el inicio. La app lo explica. Al abrirla desde ahí por primera vez hay que ingresar de nuevo y activar los avisos **ahí**, no en Safari. Si el ícono abre Safari con la barra de direcciones, hay que borrarlo y fijarlo de nuevo con «Abrir como app web» prendido.
 > **Límite del mail:** una cuenta gratuita de Gmail manda hasta 100 por día. Si hay más personas que cupo, van rotando. Los avisos al celular no gastan ese cupo.
 
 ## I. Prueba final, antes de mandar el enlace

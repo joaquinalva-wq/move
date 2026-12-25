@@ -35,3 +35,4 @@
 | 31 | Rediseño completo: blanco, negro y naranja, con atleta 3D | Pedido del dueño: la primera estética no transmitía movimiento y la combinación de colores no gustaba. Reemplaza la figura de planos. Ver `DESIGN.md`. |
 | 32 | El atleta se genera en imágenes, no en 3D en vivo | Se ve igual en cualquier celular, no gasta batería y funciona sin conexión. |
 | 33 | Los identificadores de color de la base no cambian | Renombrarlos exigía tocar la base ya instalada. Solo cambia el color que se ve. |
+| 34 | «Ya la fijé» lo puede decir la persona | En iPhone el navegador y la app del inicio no comparten nada, y ningún navegador lo informa siempre. Insistir a quien ya lo hizo molesta. |

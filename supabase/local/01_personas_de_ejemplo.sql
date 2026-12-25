@@ -43,3 +43,6 @@ begin
     end if;
   end loop;
 end $$;
+
+-- Clave pública inventada, sin su par secreto: sirve para probar la activación del aviso diario, no para mandar.
+insert into app.ajustes (clave, valor) values ('aviso_clave_publica', 'BMmYRbHjb9zbpi4VyB-p1SUSNvW784Lpr4YqeuR4zESuWxuA36VVaqJnJDp9VbrUcJsDhAZz-bbQx8MZs1TePn0') on conflict (clave) do update set valor = excluded.valor;
