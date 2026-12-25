@@ -1,26 +1,49 @@
 import { useSyncExternalStore, type AnchorHTMLAttributes } from 'react'
 import { flushSync } from 'react-dom'
 
+/** Carpeta donde está publicada la app: '' en un dominio propio, '/move' en GitHub Pages. */
+export const BASE = import.meta.env.BASE_URL.replace(/\/+$/, '')
+
+/** Dirección completa para compartir. Va siempre por la raíz con un parámetro: así WhatsApp
+ *  encuentra la página y muestra la vista previa en cualquier alojamiento. */
+export const enlace = (consulta: string) => `${location.origin}${BASE}/?${consulta}`
+
+/** Traduce la dirección compartida (?i= grupo o competencia, ?p= actividad, ?ir= pantalla) a la pantalla que corresponde. */
+function traducir() {
+  const c = new URLSearchParams(location.search)
+  const clase = c.has('i') ? 'i' : 'p'
+  const codigo = (c.get('i') ?? c.get('p') ?? '').replace(/[^\w-]/g, '')
+  const pantalla = (c.get('ir') ?? '').replace(/[^\w-]/g, '')
+  for (const k of ['i', 'p', 'ir']) c.delete(k)
+  const resto = c.toString() // lo que vuelve de Google (?code=) tiene que llegar entero
+  const a = codigo ? `/${clase}/${codigo}` : pantalla ? `/${pantalla}` : null
+  if (a) history.replaceState(null, '', BASE + a + (resto && '?' + resto) + location.hash)
+}
+traducir()
+
 const oyentes = new Set<() => void>()
 const avisar = () => oyentes.forEach(f => f())
 addEventListener('popstate', avisar)
-const actual = () => location.pathname + location.search
+
+const actual = () => (location.pathname.startsWith(BASE) ? location.pathname.slice(BASE.length) || '/' : location.pathname) + location.search
+
 export function useRuta() {
   const r = useSyncExternalStore(f => { oyentes.add(f); return () => { oyentes.delete(f) } }, actual)
   const u = new URL(r, location.origin)
   return { camino: u.pathname.replace(/\/+$/, '') || '/', consulta: u.searchParams }
 }
+
 /** Cambia de pantalla. Si el navegador lo permite, con una transición corta. */
 export function ir(a: string, reemplazar = false) {
   if (a === actual()) { scrollTo({ top: 0, behavior: 'smooth' }); return }
-  const otra = a.split('?')[0] !== location.pathname
-  history[reemplazar ? 'replaceState' : 'pushState'](null, '', a)
-  const pintar = () => { flushSync(avisar); if (otra) scrollTo(0, 0) }
-  if (otra && document.startViewTransition && document.visibilityState === 'visible' && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(pintar)
-  else pintar()
+  const otra = a.split(/[?#]/)[0] !== actual().split('?')[0]
+  history[reemplazar ? 'replaceState' : 'pushState'](null, '', BASE + a)
+  if (otra && document.startViewTransition && document.visibilityState === 'visible' && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(() => { flushSync(avisar); scrollTo(0, 0) })
+  else { avisar(); if (otra) queueMicrotask(() => scrollTo(0, 0)) }
 }
+
 export function A({ href, onClick, ...p }: AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) {
-  return <a href={href} onClick={e => {
+  return <a href={BASE + href} onClick={e => {
     onClick?.(e)
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button || p.target) return
     e.preventDefault(); ir(href)

@@ -76,6 +76,10 @@ export function Hoja({ alCerrar, titulo, children, clase = '' }: { alCerrar: () 
     </div>
   </dialog>, document.body)
 }
+/** Pregunta antes de algo que no se deshace solo. */
+export const Confirmar = ({ titulo, texto, si, hacer, alCerrar }: { titulo: string; texto: string; si: string; hacer: () => Promise<unknown>; alCerrar: () => void }) => <Hoja titulo={titulo} alCerrar={alCerrar}>
+  <p>{texto}</p><div className="fila"><Boton hacer={async () => { await hacer(); alCerrar() }}>{si}</Boton><Boton tipo="texto" onClick={alCerrar}>Mejor no</Boton></div>
+</Hoja>
 export const Fallo = ({ error, recargar }: { error: string; recargar: () => void }) => <div className="vacio" role="alert"><Icono pose="yoga" /><h2>No pudimos cargar esto</h2><p>{error}</p><Boton onClick={recargar}>Probar de nuevo</Boton></div>
 export const Esperando = ({ texto = 'Entrando en calor…' }: { texto?: string }) => <div className="vacio esperando"><Figura pose="caminar" /><p>{texto}</p></div>
 export const Vacio = ({ pose, titulo, children }: { pose: string; titulo: string; children?: ReactNode }) => <div className="vacio"><Figura pose={pose} /><h2>{titulo}</h2>{children}</div>
@@ -115,5 +119,5 @@ export async function copiar(texto: string) {
   try { await navigator.clipboard.writeText(texto); avisar('Copiado') } catch { avisar('No se pudo copiar. Mantené apretado el enlace para copiarlo.', { mal: true }) }
 }
 export async function compartir(texto: string, url: string) {
-  if (navigator.share) { try { await navigator.share({ text: texto, url }) } catch { /* cerró la ventana de compartir */ } } else await copiar(url)
+  if (navigator.share) { try { await navigator.share({ text: texto, url }) } catch { /* cerró la ventana de compartir */ } } else await copiar(texto + '\n' + url)
 }

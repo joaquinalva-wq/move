@@ -3,6 +3,7 @@ import { House, Plus, Trophy, User, Users } from 'lucide-react'
 import { MODO_PRUEBA, motorDatos, olvidar, useDatos } from './datos'
 import { A, ir, useRuta } from './ruta'
 import { Esperando, Fallo, guardado, Marca } from './comunes'
+import { InstalarAlEmpezar } from './pantallas/Instalar'
 import { Celebracion } from './pantallas/Celebracion'
 import { CrearPerfil, Ingresar } from './pantallas/Ingresar'
 import Inicio from './pantallas/Inicio'
@@ -20,7 +21,7 @@ const Persona = lazy(() => import('./pantallas/Yo').then(m => ({ default: m.Pers
 const Ajustes = lazy(() => import('./pantallas/Ajustes'))
 const Admin = lazy(() => import('./pantallas/Admin'))
 
-export interface Perfil { id: string; alias: string; color: string; pose: string; xp: number; racha: number; nivel: Nivel; peso_kg: number | null; en_ranking: boolean; comparte: 'todos' | 'grupos' | 'nadie'; recordatorio: boolean; es_admin: boolean; estado: string }
+export interface Perfil { id: string; alias: string; color: string; pose: string; xp: number; racha: number; nivel: Nivel; peso_kg: number | null; en_ranking: boolean; comparte: 'todos' | 'grupos' | 'nadie'; recordatorio: boolean; es_admin: boolean; estado: string; avisos: { clave: string | null; hora: number | null } }
 export interface Nivel { orden: number; nombre: string; lema: string; desde: number; hasta: number | null; siguiente: string | null; paso: number }
 const Ctx = createContext<Perfil>(null!)
 export const useYo = () => useContext(Ctx)
@@ -37,8 +38,10 @@ export default function Adentro() {
 }
 /** Quien llega por un enlace vuelve a ese enlace después de ingresar. */
 function Afuera({ camino }: { camino: string }) {
-  useEffect(() => { if (camino !== '/ingresar') guardado.poner('destino', camino) }, [camino])
-  return <Ingresar />
+  // Una invitación no se pierde aunque la persona pasee por otras pantallas antes de entrar.
+  const invitado = [camino, guardado.leer('destino') ?? ''].find(c => /^\/[ip]\/./.test(c))
+  useEffect(() => { if (camino !== '/ingresar') guardado.poner('destino', invitado ?? camino) }, [camino])
+  return <Ingresar codigo={invitado?.split('/')[2]} />
 }
 function ConSesion() {
   const { datos: yo, error, recargar } = useDatos<Perfil | null>('yo'), { camino } = useRuta()
@@ -47,7 +50,7 @@ function ConSesion() {
     if (!listo) return
     guardado.poner('dentro', '1')
     const d = guardado.leer('destino'); guardado.poner('destino', null)
-    if (d && d !== '/ingresar') ir(d, true); else if (camino === '/ingresar') ir('/inicio', true)
+    if (d && d !== '/ingresar') ir(d.startsWith('/i/') ? d + '?sumar=1' : d, true); else if (camino === '/ingresar') ir('/inicio', true)
   }, [listo])
   if (error && !yo) return <main className="solo"><Fallo error={error} recargar={recargar} /></main>
   if (yo === undefined) return <Esperando texto={MODO_PRUEBA ? 'Preparando tu espacio de prueba…' : undefined} />
@@ -71,5 +74,6 @@ function Marco({ camino }: { camino: string }) {
       <Suspense fallback={<Esperando />}>{pantalla}</Suspense>
     </main>
     <Celebracion />
+    <InstalarAlEmpezar />
   </div>
 }

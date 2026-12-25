@@ -8,9 +8,10 @@ const Adentro = lazy(() => import('./Adentro'))
 const Bases = lazy(() => import('./pantallas/Legales').then(m => ({ default: m.Bases })))
 const Privacidad = lazy(() => import('./pantallas/Legales').then(m => ({ default: m.Privacidad })))
 const Metodo = lazy(() => import('./pantallas/Metodo'))
+const Salud = lazy(() => import('./pantallas/Salud'))
 
 export function App() {
   const { camino } = useRuta()
-  const Pantalla = camino === '/' ? Landing : camino === '/bases' ? Bases : camino === '/privacidad' ? Privacidad : camino === '/metodo' ? Metodo : Adentro
+  const Pantalla = camino === '/' ? Landing : camino === '/bases' ? Bases : camino === '/privacidad' ? Privacidad : camino === '/metodo' ? Metodo : camino === '/salud' ? Salud : Adentro
   return <><Suspense fallback={<Esperando />}><Pantalla /></Suspense><Avisos /></>
 }

@@ -5,7 +5,7 @@
 web
 
 ## Stack
-Delegated: React + Vite + TypeScript (PWA, pensada primero para celular), Supabase/Postgres como autoridad de cálculos, Cloudflare para publicar.
+Delegated: React + Vite + TypeScript (PWA, pensada primero para celular), Supabase/Postgres como autoridad de cálculos, GitHub Pages para el piloto y Cloudflare después.
 
 ## Users
 Personas de cualquier edad en Argentina, con cualquier nivel de actividad: desde quien camina 10 minutos hasta quien entrena todos los días. Cargan desde el celular, transpirados, en menos de 10 segundos. Después: grupos de amigos, cursos, clubes y empresas.

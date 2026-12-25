@@ -4,6 +4,7 @@ import { hacer, motorDatos, rpc } from '../datos'
 import { useYo } from '../Adentro'
 import { A } from '../ruta'
 import { avisar, Boton, Elegir, fallo, Hoja, Llave } from '../comunes'
+import { AvisoDiario } from './AvisoDiario'
 import { MARCA } from '../marca'
 import { ElegirFigura } from './Ingresar'
 
@@ -20,7 +21,8 @@ export default function Ajustes() {
       <p><b>Tus estadísticas las ve</b></p>
       <Elegir etiqueta="Quién ve tus estadísticas" valor={yo.comparte} cambiar={v => cambia({ comparte: v })} opciones={[{ id: 'todos', nombre: 'Cualquiera' }, { id: 'grupos', nombre: 'Mis grupos' }, { id: 'nadie', nombre: 'Solo yo' }]} />
       <p className="nota">Tu mail, tu peso y tus calorías no los ve nadie en ningún caso.</p></section>
-    <section><h2>Recordatorio</h2><Llave valor={yo.recordatorio} cambiar={v => cambia({ recordatorio: v })} ayuda="Un mail cerca de las 18, solo si ese día no cargaste nada.">Avisarme si me olvido</Llave></section>
+    <section><h2>Recordatorio por mail</h2><Llave valor={yo.recordatorio} cambiar={v => cambia({ recordatorio: v })} ayuda="Un mail cerca de las 18, solo si ese día no cargaste nada.">Avisarme si me olvido</Llave></section>
+    {yo.avisos.clave && <section><h2>Aviso diario</h2><p>Una historia corta de un deportista argentino, distinta cada día.</p><AvisoDiario /></section>}
     <section><h2>Peso</h2><p>Es opcional y mejora la estimación de calorías de lo que cargues desde ahora. Sin peso usamos 70 kg.</p>
       <form className="unirse" onSubmit={e => e.preventDefault()}><label className="campo"><span>Peso en kg</span><input inputMode="decimal" value={peso} onChange={e => setPeso(e.target.value.replace(/[^\d.,]/g, ''))} placeholder="Sin cargar" /></label><Boton type="submit" tipo="suave" disabled={kg === yo.peso_kg || Number.isNaN(kg)} hacer={() => guardar({ peso_kg: kg }, kg ? 'Peso guardado' : 'Peso borrado')}>Guardar</Boton></form></section>
     <section><h2>Tus datos</h2><div className="fila"><Boton tipo="suave" hacer={async () => { const u = URL.createObjectURL(new Blob([JSON.stringify(await rpc('exportar_datos'), null, 2)], { type: 'application/json' })), a = document.createElement('a'); a.href = u; a.download = `${MARCA.nombre.toLowerCase()}-${yo.alias}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000) }}><Download />Descargar todo</Boton><Boton tipo="texto" className="peligro" onClick={() => setBorrar(true)}>Eliminar mi cuenta</Boton></div>

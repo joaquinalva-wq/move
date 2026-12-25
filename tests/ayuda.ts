@@ -5,10 +5,16 @@ import { randomUUID } from 'node:crypto'
 const raiz = new URL('../supabase/', import.meta.url)
 export const migraciones = readdirSync(new URL('migrations/', raiz)).sort()
 
-export async function base() {
+/** Las migraciones se corren una vez por archivo de pruebas; cada prueba recibe su propia copia limpia. */
+let molde: Promise<PGlite> | undefined
+async function armar() {
   const db = new PGlite()
   await db.exec(readFileSync(new URL('local/00_supabase_simulado.sql', raiz), 'utf8'))
   for (const m of migraciones) await db.exec(readFileSync(new URL('migrations/' + m, raiz), 'utf8'))
+  return db
+}
+export async function base() {
+  const db = await (await (molde ??= armar())).clone() as PGlite
 
   /** Llama a una función pública con el rol y la identidad reales, igual que Supabase. */
   async function como<T = any>(quien: string | null, fn: string, args: Record<string, unknown> = {}): Promise<T> {

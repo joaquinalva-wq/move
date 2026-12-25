@@ -1,8 +1,10 @@
 import { useState } from 'react'
-import { Flame, LogOut, Settings, ShieldCheck, Target } from 'lucide-react'
+import { Flame, HeartPulse, LogOut, Settings, ShieldCheck, Smartphone, Target } from 'lucide-react'
 import { motorDatos, useDatos } from '../datos'
 import { useYo, type Nivel } from '../Adentro'
 import { A } from '../ruta'
+import { useInstalacion } from '../instalacion'
+import { Instalar } from './Instalar'
 import { Boton, Esperando, fecha, fmt, Gigante, horas, plural, sumarDias, Vacio } from '../comunes'
 import { Figura, Icono } from '../Figura'
 import { Insignia } from '../Insignia'
@@ -11,10 +13,10 @@ import { Lista, type Actividad, type Catalogo } from './Inicio'
 interface Est { privado: boolean; persona: { id: string; alias: string; color: string; pose: string }; hoy: string; xp: number; nivel: Nivel; racha: number; desde: string | null; total: { minutos: number; actividades: number; dias: number; kcal?: number; metmin?: number }; promedio_dia: number; deportes: { id: string; nombre: string; pose: string; minutos: number; veces: number }[]; dia_semana: number[]; semanas: { inicio: string; xp: number; minutos: number }[]; calendario: Record<string, number>; estrellas: number; insignias: string[] }
 
 export function Yo() {
-  const yo = useYo(), { datos: h } = useDatos<Actividad[]>('historial', { p_antes: null, p_limite: 60 }), [todo, setTodo] = useState(false)
+  const yo = useYo(), { datos: h } = useDatos<Actividad[]>('historial', { p_antes: null, p_limite: 60 }), [todo, setTodo] = useState(false), instalada = useInstalacion() === 'fijada', [guia, setGuia] = useState(false)
   return <Perfil id={yo.id} propio pie={d => <>
     <section><h2>Historial</h2>{h?.length ? <><Lista l={todo ? h : h.slice(0, 8)} hoy={d.hoy} />{h.length > 8 && !todo && <Boton tipo="suave" onClick={() => setTodo(true)}>Ver más</Boton>}</> : <p>Todavía no cargaste nada.</p>}</section>
-    <nav className="opciones" aria-label="Opciones"><A href="/metas"><Target />Metas</A><A href="/ajustes"><Settings />Ajustes y privacidad</A>{yo.es_admin && <A href="/admin"><ShieldCheck />Administración</A>}<button onClick={async () => (await motorDatos()).salir()}><LogOut />Salir</button></nav></>} />
+    <nav className="opciones" aria-label="Opciones"><A href="/metas"><Target />Metas</A><A href="/salud"><HeartPulse />Moverse y comer bien</A><A href="/ajustes"><Settings />Ajustes y privacidad</A>{!instalada && <button onClick={() => setGuia(true)}><Smartphone />Fijar en el inicio</button>}{yo.es_admin && <A href="/admin"><ShieldCheck />Administración</A>}<button onClick={async () => (await motorDatos()).salir()}><LogOut />Salir</button></nav>{guia && <Instalar alCerrar={() => setGuia(false)} />}</>} />
 }
 export const Persona = ({ id }: { id: string }) => <Perfil id={id} />
 

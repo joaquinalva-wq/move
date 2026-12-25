@@ -26,11 +26,16 @@ De quien camina diez minutos a quien entrena todos los días. Primero personas s
 | Progreso | 7 niveles de 5 pasos, racha con descanso semanal, 14 insignias |
 | Estadísticas | XP, tiempo, días, deportes, energía, minutos equivalentes de la OMS, MET-minutos y fuerza. Las de otros, si comparten |
 | Ranking | Público y por grupo; semana, mes, año o total; por XP y, opcional, por otras medidas |
-| Grupos | Públicos o privados, con enlace y QR. Tipo grupo o empresa |
+| Grupos | Públicos o privados, con enlace y QR. Tipo grupo o empresa. Novedades, aplausos y total entre todos |
 | Competencias | Individuales o en equipos de 2, 3 o 4, con fechas, por XP |
+| Primeros pasos | En el inicio, uno por vez: cargar algo, fijar la app, activar el aviso, ponerse una meta y sumar a alguien |
+| Motivación propia | Esta semana contra la pasada a la misma altura y contra la mejor; historia del día |
+| Aviso diario | En el celular, a la hora elegida, una hazaña argentina distinta cada día |
+| Fijar en el inicio | Guía según sea iPhone, Android o computadora |
 | Recordatorio | Un mail a las 18 h, solo si no cargó nada. Se apaga en Ajustes |
 | Datos propios | Exportar todo y eliminar la cuenta |
 | Administración | Personas (renombrar, suspender, eliminar), deportes, reglas de XP y registro de cambios |
+| Moverse y comer bien | Gráficos que se tocan: minutos, pasos, plato, proteína, azúcar y agua, cada uno con su fuente |
 | Información | Cómo se calcula, bases y condiciones, privacidad |
 
 ## Lo que no se negocia

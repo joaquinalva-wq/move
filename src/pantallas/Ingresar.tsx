@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { ArrowLeft } from 'lucide-react'
-import { MODO_PRUEBA, motorDatos, rpc, refrescar } from '../datos'
+import { MODO_PRUEBA, motorDatos, rpc, refrescar, useDatos } from '../datos'
+import { encerrada, esIphone } from '../instalacion'
 import { Figura, Icono } from '../Figura'
-import { A } from '../ruta'
-import { avisar, Boton, Elegir, Llave, Marca } from '../comunes'
+import { A, enlace } from '../ruta'
+import { avisar, Avatar, Boton, copiar, cuando, Elegir, Llave, Marca } from '../comunes'
 import { MARCA } from '../marca'
 import { Pie } from './Pie'
 
@@ -15,23 +16,36 @@ const Marco = ({ pose, color = 'indigo', children }: { pose: string; color?: str
   <main>{children}<Pie /></main>
 </div>
 
-export function Ingresar() {
+/** Quién invita y a qué. Se ve antes de crear la cuenta, para que el enlace no parezca un anuncio. */
+function Invitacion({ codigo }: { codigo: string }) {
+  const { datos: i } = useDatos<any>('invitacion', { p_codigo: codigo })
+  if (!i?.invita) return null
+  const { alias, color, pose } = i.invita
+  return <div className="te-invita"><Avatar color={color} pose={pose} /><p><b>{alias}</b> {i.clase === 'actividad' ? <>dice que hicieron <b>{i.nombre.toLowerCase()}</b> juntos ({cuando(i.fecha, new Date().toLocaleDateString('sv')).toLowerCase()}). Entrá, confirmalo y suman doble.</> : i.clase === 'grupo' ? <>te invita al grupo <b>{i.nombre}</b>. Entrá y ya quedás adentro: se ven entre ustedes el alias, los puntos y lo que cargan.</> : <>te desafía en <b>{i.nombre}</b>. Entrá y sumate con todo lo que te muevas.</>}</p></div>
+}
+const QueEs = () => <p className="nota">En {MARCA.nombre} cargás lo que te movés, desde una caminata hasta un partido, y sumás puntos con tu gente. Gratis. <A href="/">Conocela en un minuto</A>.</p>
+
+export function Ingresar({ codigo: invitacion }: { codigo?: string }) {
   const [email, setEmail] = useState(''), [pedido, setPedido] = useState(false), [codigo, setCodigo] = useState('')
   if (MODO_PRUEBA) return <Marco pose="caminar">
     <h1>Entrá a probar {MARCA.nombre}</h1>
     <p>Este es el modo prueba: funciona todo, pero lo que cargues queda solo en este dispositivo y las otras personas son de ejemplo.</p>
+    {invitacion && <Invitacion codigo={invitacion} />}
     <Boton className="b-grande" hacer={async () => (await motorDatos()).probar!()}>Probar ahora</Boton>
+    <QueEs />
   </Marco>
   const pedir = async () => { await (await motorDatos()).pedirCodigo!(email.trim()); setPedido(true) }
   return <Marco pose="caminar">
     {!pedido ? <>
-      <h1>Entrá a {MARCA.nombre}</h1><p>Si es tu primera vez, la cuenta se crea sola.</p>
-      <Boton className="b-grande" hacer={async () => (await motorDatos()).google!()}>Seguir con Google</Boton>
+      <h1>Entrá a {MARCA.nombre}</h1>{invitacion && <Invitacion codigo={invitacion} />}<p>Si es tu primera vez, la cuenta se crea sola.</p>
+      {encerrada ? <div className="aviso-navegador"><p>Google no deja entrar desde adentro de otra app. Usá tu mail acá abajo, o abrí este enlace en {esIphone ? 'Safari' : 'Chrome'}.</p><Boton tipo="suave" hacer={() => copiar(enlace(invitacion ? 'i=' + invitacion : 'ir=inicio'))}>Copiar el enlace</Boton></div>
+        : <Boton className="b-grande" hacer={async () => (await motorDatos()).google!()}>Seguir con Google</Boton>}
       <form className="apilar" onSubmit={e => e.preventDefault()}>
         <label className="campo"><span>O con tu mail</span><input type="email" autoComplete="email" inputMode="email" required placeholder="nombre@correo.com" value={email} onChange={e => setEmail(e.target.value)} /></label>
         <Boton type="submit" tipo="suave" className="b-grande" disabled={!/^\S+@\S+\.\S+$/.test(email.trim())} hacer={pedir}>Mandame un código</Boton>
       </form>
       <p className="nota">Te llega un código de 6 números. No hay contraseña para acordarse.</p>
+      <QueEs />
     </> : <>
       <h1>Revisá tu mail</h1><p>Mandamos un código a <b>{email.trim()}</b>. Si no aparece en un minuto, mirá en correo no deseado.</p>
       <form className="apilar" onSubmit={e => e.preventDefault()}>

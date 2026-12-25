@@ -1,17 +1,17 @@
 /**
- * MOVE · Recordatorio de las 18 h
+ * MOVE · Aviso diario en el celular y recordatorio por mail de las 18 h
  * Va en https://script.google.com con la casilla de MOVE. Paso a paso: docs/PUESTA_EN_MARCHA.md, parte H.
  *
  * 1. Completar los tres datos de CONFIG (son públicos, no son secretos).
  * 2. Ejecutar "preparar" una sola vez y pegar en Supabase la línea que muestra el registro.
  * 3. Ejecutar "probarConmigo" para ver cómo llega el mail.
  *
- * La clave secreta la inventa este script y queda guardada en sus Propiedades: nunca se escribe acá.
+ * Las claves secretas las inventa este script y quedan guardadas en sus Propiedades: nunca se escriben acá.
  */
 const CONFIG = {
   SUPABASE_URL: '',   // https://xxxxxxxx.supabase.co
   CLAVE_PUBLICA: '',  // sb_publishable_...
-  SITIO: '',          // https://... (sin barra final)
+  SITIO: '',          // https://usuario.github.io/move (sin barra final)
   NOMBRE: 'MOVE',
 }
 
@@ -30,18 +30,50 @@ const MENSAJES = [
 function preparar() {
   revisarConfig_()
   const clave = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '')
-  PropertiesService.getScriptProperties().setProperty('CLAVE', clave)
+  const props = PropertiesService.getScriptProperties()
+  props.setProperty('CLAVE', clave)
+  // la clave de los avisos no se cambia nunca: si cambiara, todos los celulares dejarían de recibirlos
+  if (!props.getProperty('AVISOS')) props.setProperty('AVISOS', azar_())
   ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'enviarRecordatorios').forEach(t => ScriptApp.deleteTrigger(t))
   ScriptApp.newTrigger('enviarRecordatorios').timeBased().everyHours(1).create()
   const huella = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, clave, Utilities.Charset.UTF_8)
     .map(b => ('0' + (b & 255).toString(16)).slice(-2)).join('')
   console.log("Copiá esta línea entera en Supabase > SQL Editor y tocá Run:\n\n" +
-    "insert into app.ajustes (clave, valor) values ('recordatorio_sha256', '" + huella + "') on conflict (clave) do update set valor = excluded.valor;")
+    "insert into app.ajustes (clave, valor) values ('recordatorio_sha256', '" + huella + "'), ('aviso_clave_publica', '" + publica_(props.getProperty('AVISOS')) + "') on conflict (clave) do update set valor = excluded.valor;")
 }
 
-/** Corre sola cada hora. Supabase decide a quién le toca: son las 18 h donde vive y hoy no cargó nada. */
+/** Corre sola cada hora: primero los avisos al celular, después los mails. Si algo falla, lo otro sale igual. */
 function enviarRecordatorios() {
   revisarConfig_()
+  const errores = []
+  ;[enviarAvisos_, enviarMails_].forEach(f => { try { f() } catch (e) { errores.push(e.message) } })
+  if (errores.length) throw new Error(errores.join(' · '))
+}
+
+/**
+ * Despierta a los celulares que eligieron este horario. El aviso viaja vacío: el mensaje del día ya está en la app.
+ * Así ningún dato personal pasa por los servicios de Google, Apple, Mozilla o Microsoft que lo entregan.
+ */
+function enviarAvisos_() {
+  const secreta = PropertiesService.getScriptProperties().getProperty('AVISOS')
+  if (!secreta) throw new Error('Falta ejecutar "preparar" otra vez para activar los avisos.')
+  const publica = publica_(secreta), pases = {}, vencidos = [], fallas = []
+  const direcciones = llamar_('avisos', { p_vencidos: [], p_limite: 300 })
+  direcciones.forEach(d => {
+    try {
+      const origen = d.match(/^https:\/\/[^/]+/)[0]
+      pases[origen] = pases[origen] || pase_(origen, secreta)
+      const c = UrlFetchApp.fetch(d, { method: 'post', headers: { TTL: '21600', Urgency: 'normal', Authorization: 'vapid t=' + pases[origen] + ', k=' + publica }, muteHttpExceptions: true }).getResponseCode()
+      if (c === 404 || c === 410) vencidos.push(d); else if (c >= 300) fallas.push('respuesta ' + c + ' de ' + origen)
+    } catch (e) { fallas.push(e.message) }
+  })
+  if (vencidos.length) llamar_('avisos', { p_vencidos: vencidos, p_limite: 0 })
+  console.log('Avisos enviados: ' + (direcciones.length - vencidos.length - fallas.length) + '. Dispositivos que ya no existen: ' + vencidos.length + '.')
+  if (fallas.length) throw new Error(fallas.length + ' avisos no salieron. El primero: ' + fallas[0])
+}
+
+/** Supabase decide a quién le toca el mail: son las 18 h donde vive y hoy no cargó nada. */
+function enviarMails_() {
   const cupo = Math.max(0, Math.min(80, MailApp.getRemainingDailyQuota() - RESERVA))
   const personas = pedir_(cupo)
   const fallas = []
@@ -58,12 +90,13 @@ function probarConmigo() {
   console.log('Conexión correcta. Te mandamos un ejemplo a tu casilla.')
 }
 
-function pedir_(limite) {
+const pedir_ = limite => llamar_('recordatorios', { p_limite: limite })
+function llamar_(funcion, datos) {
   const clave = PropertiesService.getScriptProperties().getProperty('CLAVE')
   if (!clave) throw new Error('Falta ejecutar "preparar" una vez.')
-  const r = UrlFetchApp.fetch(CONFIG.SUPABASE_URL + '/rest/v1/rpc/recordatorios', {
+  const r = UrlFetchApp.fetch(CONFIG.SUPABASE_URL + '/rest/v1/rpc/' + funcion, {
     method: 'post', contentType: 'application/json', headers: { apikey: CONFIG.CLAVE_PUBLICA },
-    payload: JSON.stringify({ p_clave: clave, p_limite: limite }), muteHttpExceptions: true,
+    payload: JSON.stringify(Object.assign({ p_clave: clave }, datos)), muteHttpExceptions: true,
   })
   if (r.getResponseCode() !== 200) throw new Error('Supabase respondió ' + r.getResponseCode() + ': ' + r.getContentText().slice(0, 200))
   return JSON.parse(r.getContentText())
@@ -74,18 +107,62 @@ function enviar_(p) {
   const racha = p.racha > 1 ? 'Llevás ' + p.racha + ' días de racha.' : ''
   MailApp.sendEmail({
     to: p.email, name: CONFIG.NOMBRE, subject: m.asunto,
-    body: ['Hola, ' + p.alias + '.', m.texto, racha, 'Cargar: ' + CONFIG.SITIO + '/cargar', 'Para no recibir más este aviso: ' + CONFIG.SITIO + '/ajustes'].filter(Boolean).join('\n\n'),
+    body: ['Hola, ' + p.alias + '.', m.texto, racha, 'Cargar: ' + CONFIG.SITIO + '/?ir=cargar', 'Para no recibir más este aviso: ' + CONFIG.SITIO + '/?ir=ajustes'].filter(Boolean).join('\n\n'),
     htmlBody: '<div style="background:#F3F5FA;padding:32px 16px;font-family:Arial,Helvetica,sans-serif;color:#17123B">' +
       '<div style="max-width:440px;margin:0 auto;background:#ffffff;border-radius:16px;padding:32px">' +
       '<p style="margin:0 0 12px;font-size:22px;font-weight:bold">Hola, ' + limpiar_(p.alias) + '</p>' +
       '<p style="margin:0 0 12px;font-size:17px;line-height:1.5">' + m.texto + '</p>' +
       (racha ? '<p style="margin:0 0 12px;font-size:17px;font-weight:bold">' + racha + '</p>' : '') +
-      '<p style="margin:24px 0 0"><a href="' + CONFIG.SITIO + '/cargar" style="display:inline-block;background:#FF4A26;color:#17123B;padding:15px 28px;border-radius:99px;font-size:17px;font-weight:bold;text-decoration:none">Cargar y sumar XP</a></p></div>' +
-      '<p style="max-width:440px;margin:16px auto 0;font-size:13px;color:#544F78;text-align:center">Te avisamos una vez por día, solo si no cargaste nada. <a href="' + CONFIG.SITIO + '/ajustes" style="color:#3B2DD6">No recibir más</a></p></div>',
+      '<p style="margin:24px 0 0"><a href="' + CONFIG.SITIO + '/?ir=cargar" style="display:inline-block;background:#FF4A26;color:#17123B;padding:15px 28px;border-radius:99px;font-size:17px;font-weight:bold;text-decoration:none">Cargar y sumar XP</a></p></div>' +
+      '<p style="max-width:440px;margin:16px auto 0;font-size:13px;color:#544F78;text-align:center">Te avisamos una vez por día, solo si no cargaste nada. <a href="' + CONFIG.SITIO + '/?ir=ajustes" style="color:#3B2DD6">No recibir más</a></p></div>',
   })
 }
 
 function limpiar_(t) { return String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';') }
 function revisarConfig_() {
   ;['SUPABASE_URL', 'CLAVE_PUBLICA', 'SITIO'].forEach(k => { if (!CONFIG[k]) throw new Error('Completá ' + k + ' al principio del script.') })
+}
+
+// ───────────── Firma de los avisos (VAPID: curva P-256 y SHA-256) ─────────────
+// Google Apps Script no trae esta firma, así que está escrita acá. Una prueba la compara con la de Node.
+const P_ = 0xffffffff00000001000000000000000000000000ffffffffffffffffffffffffn
+const N_ = 0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551n
+const G_ = [0x6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296n, 0x4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5n]
+
+const mod_ = (a, m) => ((a % m) + m) % m
+function inverso_(a, m) {
+  let [r0, r1, s0, s1] = [mod_(a, m), m, 1n, 0n]
+  while (r1) { const q = r0 / r1; [r0, r1] = [r1, r0 - q * r1]; [s0, s1] = [s1, s0 - q * s1] }
+  return mod_(s0, m)
+}
+function sumar_(a, b) {
+  if (!a) return b
+  if (!b) return a
+  if (a[0] === b[0] && a[1] !== b[1]) return null
+  const k = mod_(a[0] === b[0] ? 3n * (a[0] * a[0] - 1n) * inverso_(2n * a[1], P_) : (b[1] - a[1]) * inverso_(b[0] - a[0], P_), P_)
+  const x = mod_(k * k - a[0] - b[0], P_)
+  return [x, mod_(k * (a[0] - x) - a[1], P_)]
+}
+function porG_(k) { let r = null, g = G_; for (; k; k >>= 1n) { if (k & 1n) r = sumar_(r, g); g = sumar_(g, g) } return r }
+
+const aHex_ = n => ('0'.repeat(64) + n.toString(16)).slice(-64)
+const hexABytes_ = h => h.match(/../g).map(x => { const b = parseInt(x, 16); return b > 127 ? b - 256 : b })
+const bytesANumero_ = b => BigInt('0x' + b.map(x => ('0' + (x & 255).toString(16)).slice(-2)).join(''))
+const b64_ = bytes => Utilities.base64EncodeWebSafe(bytes).replace(/=+$/, '')
+const sha_ = t => bytesANumero_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, t, Utilities.Charset.UTF_8))
+
+/** Número secreto: mezcla cuatro identificadores al azar de Google (más de 256 bits). */
+function azar_() {
+  for (;;) { const n = sha_([1, 2, 3, 4].map(() => Utilities.getUuid()).join('')); if (n > 0n && n < N_) return aHex_(n) }
+}
+function publica_(secreta) { const q = porG_(BigInt('0x' + secreta)); return b64_(hexABytes_('04' + aHex_(q[0]) + aHex_(q[1]))) }
+/** Pase firmado, válido 12 horas, para un solo servicio de entrega. */
+function pase_(origen, secreta) {
+  const parte = o => b64_(Utilities.newBlob(JSON.stringify(o)).getBytes())
+  const texto = parte({ typ: 'JWT', alg: 'ES256' }) + '.' + parte({ aud: origen, exp: Math.floor(Date.now() / 1000) + 43200, sub: CONFIG.SITIO })
+  const e = sha_(texto), d = BigInt('0x' + secreta)
+  for (;;) {
+    const k = BigInt('0x' + azar_()), r = mod_(porG_(k)[0], N_), s = mod_(inverso_(k, N_) * (e + r * d), N_)
+    if (r && s) return texto + '.' + b64_(hexABytes_(aHex_(r) + aHex_(s)))
+  }
 }

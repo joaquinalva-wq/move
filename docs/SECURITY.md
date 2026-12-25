@@ -11,7 +11,9 @@
 | Deducir el peso de alguien | Rankings con 70 kg para todos y sin calorías en perfiles ajenos |
 | Robo de contraseñas | No hay contraseñas |
 | Abusar del recordatorio | Exige una clave de 64 caracteres. En la base solo está su huella SHA-256 |
-| Incrustar el sitio en otro | Cabeceras en `public/_headers` |
+| Incrustar el sitio en otro | Cabeceras en `public/_headers`. **Solo rigen en Cloudflare**: GitHub Pages no permite configurarlas |
+| Espiar los avisos al celular | Viajan vacíos. La base solo acepta direcciones de los servicios de Google, Apple, Mozilla y Microsoft |
+| Repositorio público | No contiene claves ni datos de personas. La seguridad está en la base, no en esconder el código |
 
 `tests/privacidad.test.ts` comprueba permisos, privacidad y administración con los roles reales.
 
@@ -19,12 +21,12 @@
 
 | Dato | ¿Secreto? | Dónde vive |
 |---|---|---|
-| Dirección y clave pública de Supabase | No | Cloudflare, Apps Script |
+| Dirección y clave pública de Supabase | No | Variables de GitHub Actions, Apps Script |
 | Contraseña de la base | **Sí** | Administrador de contraseñas |
 | Clave `secret` / `service_role` | **Sí** | No se usa. No copiarla |
 | Contraseña de aplicación de Gmail | **Sí** | Supabase, SMTP |
 | Client secret de Google | **Sí** | Supabase, proveedor Google |
-| Clave del recordatorio | **Sí** | Propiedades del script |
+| Clave del recordatorio y clave privada de los avisos | **Sí** | Propiedades del script |
 
 Si uno se filtra: generar otro en su origen, reemplazarlo y anular el viejo. Para el recordatorio alcanza con ejecutar `preparar` de nuevo y pegar la línea nueva.
 

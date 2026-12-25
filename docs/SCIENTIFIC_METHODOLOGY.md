@@ -22,11 +22,18 @@ Recomendación para adultos: 150 a 300 minutos de actividad aeróbica moderada, 
 
 | Fuente | Qué se usa |
 |---|---|
-| [Garcia y otros, BJSM 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10423495/). 196 estudios, más de 30 millones de participantes | 150 min/sem de actividad moderada se asocian con 31 % menos mortalidad total, 29 % menos enfermedad cardiovascular, 15 % menos cáncer. Con 75 min: 23 %, 19 % y 10 % |
+| [Garcia y otros, BJSM 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10423495/). 196 estudios, más de 30 millones de participantes | 150 min/sem de actividad moderada se asocian con 31 % menos mortalidad total, 29 % menos mortalidad cardiovascular, 15 % menos mortalidad por cáncer. Con 75 min: 23 %, 19 % y 10 % |
 | [Pearce y otros, JAMA Psychiatry 2022](https://pubmed.ncbi.nlm.nih.gov/35416941/). 15 estudios, 191.130 personas | Media dosis: 18 % menos riesgo de depresión. Dosis completa: 25 % |
 | [Momma y otros, BJSM 2022](https://pubmed.ncbi.nlm.nih.gov/35228201/). 16 estudios | Fuerza: 10 a 17 % menos mortalidad total, enfermedad cardiovascular, cáncer, diabetes y cáncer de pulmón |
 | [OMS, actividad física](https://www.who.int/news-room/fact-sheets/detail/physical-activity) | Recomendaciones semanales |
 | [OMS, alimentación saludable](https://www.who.int/news-room/fact-sheets/detail/healthy-diet) | Frutas y verduras, azúcar, sal, integrales |
+| [Ding y otros, Lancet Public Health 2025](https://pubmed.ncbi.nlm.nih.gov/40713949/) | 7.000 pasos por día frente a 2.000: 47 % menos mortalidad total, 38 % menos demencia, 25 % menos enfermedad cardiovascular, 22 % menos síntomas de depresión, 14 % menos diabetes tipo 2 |
+| [Ding y otros, BJSM 2022](https://pubmed.ncbi.nlm.nih.gov/35811091/). 346.627 personas | Actividad y alimentación juntas: una no compensa la otra |
+| [Buffey y otros, Sports Medicine 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9325803/) | Cortar el tiempo sentado con caminatas cortas y la glucosa después de comer |
+| [ISSN, proteína 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5477153/) y [horarios](https://pmc.ncbi.nlm.nih.gov/articles/PMC5596471/) | 20 a 40 g de proteína por comida, cada 3 o 4 horas, en quien entrena |
+| [Guías Alimentarias para la Población Argentina](https://www.argentina.gob.ar/sites/default/files/bancos/2020-08/guias-alimentarias-para-la-poblacion-argentina.pdf) | Medio plato de verduras, ocho vasos de agua |
+| [Plato de Harvard](https://nutritionsource.hsph.harvard.edu/healthy-eating-plate/) | Reparto del resto del plato |
+| [FoodData Central](https://fdc.nal.usda.gov/) | Proteína y azúcar de cada alimento |
 | [Compendio 2024](https://pubmed.ncbi.nlm.nih.gov/38242596/) | Valores MET |
 
 ## Reglas para agregar un dato

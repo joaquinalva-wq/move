@@ -22,7 +22,7 @@ export function Landing() {
       <section className="cierre">
         <Figura pose="correr" ritmo={1.1} />
         <div><h2>El próximo rato que te muevas, contalo.</h2>
-          <p>Entrás con tu mail y un alias. No hay nada que instalar.</p>
+          <p>Entrás con tu mail y un alias. Funciona en cualquier celular, y si querés la dejás en el inicio como una app más.</p>
           <A href={dentro ? '/inicio' : '/ingresar'} className="b b-papel b-grande">{dentro ? 'Ir a mi inicio' : 'Empezar'}<ArrowRight /></A></div>
       </section>
     </main>
@@ -99,7 +99,7 @@ function Constancia() {
 
 function Salud() {
   const [d, setD] = useState(2), q = DOSIS[d]
-  const barra = (n: string, v: number | null) => <div className="baja"><span>{n}</span><div><i style={{ '--v': (v ?? 0) / 40 } as any} /></div><b>{v === null ? 'sin dato' : v === 0 ? 'referencia' : `${v} % menos`}</b></div>
+  const barra = (n: string, v: number) => <div className="baja"><span>{n}</span><div><i style={{ '--v': v / 40 } as any} /></div><b>{v === 0 ? 'referencia' : `${v} % menos`}</b></div>
   return <section className="salud" id="salud"><div className="ancho salud-dentro">
     <div className="texto"><h2>El primer rato es el que más cambia.</h2>
       <p>Al comparar a quienes se mueven con quienes no hacen nada, la diferencia más grande aparece al principio. Elegí cuántos minutos por semana:</p>
@@ -107,8 +107,8 @@ function Salud() {
       <p className="nota">Minutos semanales de actividad moderada, como caminar rápido.</p></div>
     <div className="salud-datos">
       <Figura pose={d === 0 ? 'yoga' : d < 2 ? 'caminar' : 'correr'} ritmo={[0.4, 0.8, 0.9, 1.3][d]} />
-      <div aria-live="polite">{barra('Muerte por cualquier causa', q.total)}{barra('Enfermedad cardiovascular', q.cardio)}{barra('Cáncer', q.cancer)}</div>
-      <p className="nota">Promedios de {FUENTES.garcia.muestra}. Describen poblaciones, no predicen lo que le va a pasar a una persona. <a href={FUENTES.garcia.url} target="_blank" rel="noreferrer">{FUENTES.garcia.cita}</a></p>
+      <div aria-live="polite">{barra('Muerte por cualquier causa', q.total)}{barra('Muerte cardiovascular', q.cardio)}{barra('Muerte por cáncer', q.cancer)}</div>
+      <p className="nota">Promedios de {FUENTES.garcia.muestra}. Describen poblaciones, no predicen lo que le va a pasar a una persona. <A href="/salud">Ver la curva completa</A>. <a href={FUENTES.garcia.url} target="_blank" rel="noreferrer">{FUENTES.garcia.cita}</a></p>
     </div>
     <ul className="salud-mas">
       <li><b>18 % menos riesgo de depresión</b> con la mitad de lo recomendado, unos 75 minutos por semana. <a href={FUENTES.pearce.url} target="_blank" rel="noreferrer">{FUENTES.pearce.cita}</a></li>
@@ -119,11 +119,12 @@ function Salud() {
 }
 function Comida() {
   return <section className="comida"><div className="ancho comida-dentro">
-    <div className="texto"><h2>Moverse es la mitad. La otra está en el plato.</h2>
-      <p>El deporte no compensa comer mal, ni al revés: se potencian. No hace falta una dieta, alcanza con estas referencias de la OMS para adultos.</p>
+    <div className="texto"><h2>Moverse y comer bien rinden más juntos.</h2>
+      <p>Una cosa no compensa la otra. No hace falta una dieta, alcanza con estas referencias de la OMS para adultos.</p>
       <Plato /></div>
     <dl>{PLATO.map(x => <div key={x.que}><dt><b>{x.cuanto}</b> {x.que}</dt><dd>{x.como}</dd></div>)}
-      <p className="nota"><a href={FUENTES.comida.url} target="_blank" rel="noreferrer">{FUENTES.comida.cita}</a>. Información general: ante una condición de salud, consultá a un profesional.</p></dl>
+      <p className="nota"><a href={FUENTES.comida.url} target="_blank" rel="noreferrer">{FUENTES.comida.cita}</a>. Información general: ante una condición de salud, consultá a un profesional.</p>
+      <A className="b b-papel" href="/salud">Armá tu plato y mirá los números<ArrowRight /></A></dl>
   </div></section>
 }
 /** Tomate, hoja, pan, zanahoria y legumbres, con los mismos planos que la figura. */
@@ -140,7 +141,7 @@ function Juntos() {
   return <section className="juntos ancho">
     <div className="texto"><h2>Se sostiene mejor con otros.</h2>
       <p>Armá un grupo con tus amigos, tu curso o tu trabajo y mandá el enlace. O lanzá una competencia: de a uno o en equipos de dos, tres o cuatro, con fecha de cierre y ranking de XP.</p>
-      <p>En los rankings solo se ve tu alias y tus puntos. Si no querés aparecer, lo elegís al entrar.</p></div>
+      <p>En los rankings solo se ve tu alias y tus puntos, y si no querés aparecer lo elegís al entrar. Dentro de tu grupo se ve, además, qué actividad cargaste.</p></div>
     <figure className="podio"><div className="cols">{EJEMPLO.map(([n, xp, poses], i) => <div className="col" key={n} style={{ '--h': xp / 1840 } as any}><span className="par">{poses.map(p => i ? <Icono key={p} pose={p} /> : <Figura key={p} pose={p} />)}</span><span>{fmt(xp)}</span><small>{n}</small></div>)}</div><figcaption>Ejemplo de una competencia en equipos de dos.</figcaption></figure>
   </section>
 }

@@ -38,7 +38,7 @@ export default function Metodo() {
       <p>Por eso contamos minutos equivalentes: los de actividades aeróbicas de 3 a 5,9 MET valen uno y los de 6 MET o más valen dos. Lo que está por debajo de 3 MET suma XP pero no entra en esta cuenta.</p>
       <p>Los MET-minutos son los MET de cada actividad por sus minutos. Es la unidad que se usa en investigación para comparar actividades distintas.</p></> },
     { id: 'estudios', titulo: 'Estudios que citamos', cuerpo: <>
-      <p><F f="garcia" />: {FUENTES.garcia.muestra}. Frente a no hacer actividad, el equivalente a 150 minutos semanales de actividad moderada se asoció con 31 % menos de mortalidad por cualquier causa, 29 % menos de enfermedad cardiovascular y 15 % menos de cáncer. Con 75 minutos, 23 %, 19 % y 10 %.</p>
+      <p><F f="garcia" />: {FUENTES.garcia.muestra}. Frente a no hacer actividad, el equivalente a 150 minutos semanales de actividad moderada se asoció con 31 % menos de mortalidad por cualquier causa, 29 % menos de muertes por enfermedad cardiovascular y 15 % menos de muertes por cáncer. Con 75 minutos, 23 %, 19 % y 10 %.</p>
       <p><F f="pearce" />: {FUENTES.pearce.muestra}. La mitad de la dosis recomendada se asoció con 18 % menos de riesgo de depresión y la dosis completa, con 25 %.</p>
       <p><F f="momma" />: {FUENTES.momma.muestra}. Hacer actividades de fuerza se asoció con entre 10 y 17 % menos de mortalidad total, enfermedad cardiovascular, cáncer total, diabetes y cáncer de pulmón.</p>
       <p>Son estudios que siguen a grupos grandes y comparan. Muestran una asociación, no prueban por sí solos que la actividad sea la causa, y no se pueden aplicar como un porcentaje a una persona. Por eso la app nunca te va a decir que tu riesgo bajó tanto.</p></> },

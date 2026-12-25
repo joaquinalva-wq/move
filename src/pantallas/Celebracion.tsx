@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { enlace } from '../ruta'
 import { Copy, Share2, Undo2, UserPlus } from 'lucide-react'
 import qrcode from 'qrcode-generator'
 import { hacer, MODO_PRUEBA, motorDatos, refrescar, rpc } from '../datos'
@@ -55,12 +56,12 @@ export function JugarJuntos({ actividad, alCerrar }: { actividad: Actividad; alC
     rpc('crear_partido', { p_actividad: actividad.id }).then(async ({ codigo }) => { await mirar(codigo); if (vivo) t = window.setInterval(() => { if (document.visibilityState === 'visible') mirar(codigo).catch(() => { /* reintenta en 4 s */ }) }, 4000) }).catch(e => vivo && setError(e.message))
     return () => { vivo = false; clearInterval(t); refrescar() }
   }, [actividad.id])
-  const url = p ? `${location.origin}/p/${p.codigo}` : '', otros = p?.jugadores?.filter(j => j.id !== p.creador.id) ?? []
+  const url = p ? enlace('p=' + p.codigo) : '', otros = p?.jugadores?.filter(j => j.id !== p.creador.id) ?? []
   return <Hoja titulo="Vale doble para los dos" alCerrar={alCerrar}>
     {error ? <p role="alert">{error}</p> : !p ? <p>Armando el código…</p> : <>
       <p>Que la otra persona escanee esto o abra el enlace y cargue lo suyo. Cuando confirmes, los minutos en común suman ×2.</p>
       <Qr texto={url} /><p className="codigo-grande">{p.codigo}</p>
-      <div className="fila"><Boton hacer={() => compartir(`Hicimos ${actividad.nombre.toLowerCase()} juntos. Cargalo acá y sumamos doble:`, url)}><Share2 />Compartir</Boton><Boton tipo="suave" hacer={() => copiar(url)}><Copy />Copiar enlace</Boton></div>
+      <div className="fila"><Boton hacer={() => compartir(`Hicimos ${actividad.nombre.toLowerCase()} juntos. Confirmalo en MOVE y sumamos doble:`, url)}><Share2 />Compartir</Boton><Boton tipo="suave" hacer={() => copiar(url)}><Copy />Copiar enlace</Boton></div>
       <ul className="lista jugadores" aria-live="polite">{otros.map(j => <li key={j.id}><Avatar color={j.color} pose={j.pose} /><span><b>{j.alias}</b><small>{horas(j.minutos)}</small></span>
         {j.confirmado ? <em>×2</em> : <Boton tipo="xp" hacer={async () => { await hacer('responder_partido', { p_codigo: p.codigo, p_usuario: j.id, p_ok: true }); setP(await rpc('ver_partido', { p_codigo: p.codigo })); avisar(`Confirmado con ${j.alias}: vale doble`) }}>Estuvo conmigo</Boton>}</li>)}</ul>
       {!otros.length && <p className="nota">Todavía no se sumó nadie. Podés cerrar: te avisamos en el inicio cuando haya alguien para confirmar.</p>}

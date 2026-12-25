@@ -43,7 +43,7 @@ create table app.deporte_met (
 create table app.perfiles (
   id uuid primary key references auth.users on delete cascade,
   alias text not null check (alias ~ '^[[:alnum:]_.áéíóúüñÁÉÍÓÚÜÑ-]{3,20}$'),
-  color text not null default 'bermellon',
+  color text not null default 'indigo',
   pose text not null default 'correr',
   peso_kg numeric(5,1) check (peso_kg between 20 and 350),
   zona text not null default 'America/Argentina/Buenos_Aires',
@@ -184,6 +184,27 @@ create table app.equipo_miembros (
   primary key (competencia, usuario)
 );
 create index em_equipo on app.equipo_miembros (equipo);
+
+-- Un aplauso por persona y por actividad.
+create table app.aplausos (
+  actividad uuid not null references app.actividades on delete cascade,
+  usuario uuid not null references app.perfiles on delete cascade,
+  creado timestamptz not null default now(),
+  primary key (actividad, usuario)
+);
+create index aplausos_usuario on app.aplausos (usuario);
+
+-- Aviso diario: la dirección que da el navegador para despertar a ese dispositivo.
+-- Solo se aceptan los servicios de Google, Apple, Mozilla y Microsoft: el script no llama a ninguna otra dirección.
+create table app.avisos (
+  endpoint text primary key check (char_length(endpoint) <= 1000
+    and endpoint ~ '^https://([a-z0-9-]+\.)*(googleapis\.com|google\.com|push\.apple\.com|push\.services\.mozilla\.com|notify\.windows\.com)/'),
+  usuario uuid not null references app.perfiles on delete cascade,
+  hora int not null default 9 check (hora in (9, 13, 19)),
+  enviado date,
+  creado timestamptz not null default now()
+);
+create index avisos_usuario on app.avisos (usuario);
 
 create table app.auditoria (
   id bigint generated always as identity primary key,

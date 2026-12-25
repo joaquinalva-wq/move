@@ -7,5 +7,5 @@ export const MARCA = {
   /** Casilla de contacto que aparece en las bases y en privacidad. Completar antes de publicar. */
   contacto: '',
   /** Fecha de la última versión de las bases y la política de privacidad. */
-  legales: '24 de diciembre de 2026',
+  legales: '25 de diciembre de 2026',
 }

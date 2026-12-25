@@ -7,7 +7,8 @@ flowchart LR
   C -->|SMTP| D[Gmail de MOVE]
   E[Apps Script, cada hora] -->|recordatorios con clave| B
   E -->|mail de las 18 h| F[Persona]
-  G[GitHub main] -->|publica solo| H[Cloudflare: archivos estáticos] --> A
+  E -->|aviso diario, vacío| I[Google, Apple, Mozilla, Microsoft] --> F
+  G[GitHub main] -->|pruebas y publicación| H[GitHub Pages: archivos estáticos] --> A
 ```
 
 **La idea central:** el navegador pregunta y dibuja; Postgres decide. No hay servidor propio.
@@ -39,13 +40,19 @@ Si cambia una migración, la base de prueba se rearma sola y se pierden sus dato
 | `supabase/migrations/` | Tablas, catálogo, motor de XP y funciones públicas |
 | `supabase/plantillas/` | Mail con el código |
 | `supabase/local/` | Solo para pruebas. Nunca en Supabase |
-| `apps-script/` | Recordatorio diario |
+| `supabase/instalar.sql` | Las migraciones en un solo archivo. Se genera con `npm run sql` |
+| `src/mensajes.json` | Las 60 historias del aviso diario |
+| `src/avisos.ts`, `src/instalacion.ts` | Avisos al celular y fijar en el inicio |
+| `.github/workflows/publicar.yml` | Pruebas y publicación automática |
+| `apps-script/` | Aviso al celular y recordatorio por mail |
 | `tests/` | Pruebas contra un Postgres real en memoria |
 
 ## Rutas
 
-Públicas: `/`, `/bases`, `/privacidad`, `/metodo`, `/i/código` (invitación a grupo o competencia), `/p/código` (actividad compartida).
+Públicas: `/`, `/bases`, `/privacidad`, `/metodo`, `/salud`, `/i/código` (invitación a grupo o competencia), `/p/código` (actividad compartida).
 Con cuenta: `/inicio`, `/cargar`, `/ranking`, `/metas`, `/grupos`, `/grupo/id`, `/competencia/id`, `/yo`, `/persona/id`, `/ajustes`, `/admin`.
+
+Los enlaces que se comparten van siempre por la raíz (`/?i=`, `/?p=`, `/?ir=`) y `src/ruta.tsx` los traduce. La carpeta de publicación se define con `BASE` y la dirección pública con `SITIO`.
 
 ## Qué pasa al cargar una actividad
 
@@ -58,6 +65,10 @@ Con cuenta: `/inicio`, `/cargar`, `/ranking`, `/metas`, `/grupos`, `/grupo/id`, 
 ## Pruebas
 
 `npm test` levanta Postgres en memoria, corre las migraciones y llama a las funciones con los mismos roles que usa Supabase. Cubre XP, topes, repetición, metas, racha, ×2, competencias, permisos, privacidad, administración, catálogo MET y el script de Google con sus servicios simulados.
+
+## Aviso diario
+
+Apps Script pregunta cada hora a `avisos` a qué dispositivos les toca y les manda una señal vacía, firmada. `sw.js` se despierta y muestra la historia del día, que ya tiene guardada; es la misma que aparece en el inicio. Los dispositivos que ya no existen se borran solos.
 
 ## Sin conexión y versiones nuevas
 

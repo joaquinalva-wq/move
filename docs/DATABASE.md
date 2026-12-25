@@ -7,7 +7,7 @@ Todo está en el esquema privado `app`, que la API no expone. La web llama funci
 | Tabla | Guarda |
 |---|---|
 | `reglas` | Versiones de las reglas de XP. Una sola activa |
-| `ajustes` | Clave y valor. Hoy, la huella de la clave del recordatorio |
+| `ajustes` | Clave y valor. Hoy, la huella de la clave del recordatorio y la clave pública de los avisos |
 | `niveles`, `insignias` | Catálogos de progreso |
 | `deportes`, `deporte_met` | 50 deportes y sus tres MET oficiales con código |
 | `perfiles` | Alias, figura, color, peso opcional, zona, privacidad, permiso de administración |
@@ -18,6 +18,8 @@ Todo está en el esquema privado `app`, que la API no expone. La web llama funci
 | `insignias_ganadas` | Insignias por persona |
 | `grupos`, `grupo_miembros` | Grupos y empresas |
 | `competencias`, `equipos`, `equipo_miembros` | Competencias de 1 a 4 por equipo |
+| `aplausos` | Quién aplaudió qué actividad. No da XP |
+| `avisos` | Dispositivos con aviso diario y su horario |
 | `auditoria` | Cada acción de administración |
 
 Borrar una persona de `auth.users` elimina en cascada todo lo suyo. Los grupos y competencias que creó pasan a otro integrante.
@@ -41,16 +43,17 @@ El total de una persona es la suma de sus líneas. Corregir es agregar una líne
 | Actividad | `catalogo`, `cargar_actividad`, `borrar_actividad`, `historial`, `inicio`, `estadisticas` |
 | ×2 | `crear_partido`, `ver_partido`, `sumarse_partido`, `responder_partido` |
 | Metas | `mis_metas`, `simular_meta`, `fijar_meta` |
-| Social | `ranking`, `mis_grupos`, `crear_grupo`, `invitacion`, `unirse_grupo`, `quitar_de_grupo` |
+| Social | `ranking`, `mis_grupos`, `crear_grupo`, `invitacion`, `unirse_grupo`, `quitar_de_grupo`, `novedades`, `aplaudir` |
 | Competencias | `crear_competencia`, `ver_competencia`, `unirse_competencia`, `salir_competencia` |
 | Administración | `admin_panel`, `admin_persona`, `admin_deporte`, `admin_reglas` |
-| Automático | `recordatorios(p_clave, p_limite)` |
+| Avisos | `avisar_alta`, `avisar_baja` |
+| Automático | `recordatorios`, `avisos` |
 
-Sin cuenta solo se pueden llamar `catalogo`, `invitacion` y `recordatorios` (esta última exige la clave).
+Sin cuenta solo se pueden llamar `catalogo`, `invitacion`, `recordatorios` y `avisos` (las dos últimas exigen la clave).
 
 ## Cambiar la base
 
-Mientras no exista el proyecto real, se editan los cuatro archivos. Después, cada cambio es un archivo nuevo:
+Mientras no exista el proyecto real, se editan los cuatro archivos y se corre `npm run sql` para rehacer `supabase/instalar.sql`. Después, cada cambio es un archivo nuevo:
 
 1. Crear `supabase/migrations/0005_que_hace.sql`.
 2. Correr `npm test`; el modo prueba lo toma solo.

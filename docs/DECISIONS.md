@@ -21,7 +21,14 @@
 | 17 | Google o código por mail, sin contraseñas | Menos fricción y nada que filtrar. |
 | 18 | Códigos por SMTP de Gmail; recordatorios por Apps Script | Pedido: Gmail y Apps Script. El código de ingreso lo manda Supabase, que necesita SMTP. El aviso diario es una tarea programada, justo lo que hace Apps Script. |
 | 19 | El recordatorio pide solo tantas personas como mails le quedan | Gmail gratis admite 100 por día por script. Nadie queda marcado como avisado sin haber recibido el mail. |
-| 20 | Cloudflare para publicar | Archivos estáticos gratis y sin límite de visitas, y se publica con cada cambio en GitHub. |
+| 20 | GitHub Pages con repositorio público durante el piloto; después, privado y Cloudflare | Pedido del dueño. No suma otra cuenta para empezar. Pages gratis exige repositorio público. |
 | 21 | No se pregunta la edad | Pedido del dueño. Las bases presumen autorización de un mayor. |
 | 22 | Dirección visual propia, sin mostrar opciones | Pedido: "la mejor de las propuestas, no me muestres". Ver `DESIGN.md`. |
 | 23 | Solo tema claro | Se usa al aire libre y la identidad se apoya en planos de color sobre papel. |
+| 24 | El aviso diario cuenta hechos, no citas | Muchas frases célebres están mal atribuidas. Cada historia de `src/mensajes.json` es una hazaña comprobable con sus palabras propias. |
+| 25 | El aviso viaja vacío y el texto ya está en la app | Ningún dato personal pasa por Google, Apple, Mozilla o Microsoft, y alcanza con Apps Script para enviarlo. |
+| 26 | Los enlaces para compartir van por la raíz (`/?i=`, `/?p=`, `/?ir=`) | En Pages las rutas profundas responden 404 y WhatsApp no mostraría la vista previa. |
+| 27 | Quien llega por una invitación queda adentro al registrarse | Un paso menos: ya aceptó al tocar el enlace y ver quién invita. |
+| 28 | Quien está solo compite contra su propia semana | El ranking motiva a quien va arriba; la comparación propia sirve a cualquiera. No descuenta nada si baja. |
+| 29 | En los grupos se ve la actividad, sin calorías, y se aplaude | Da vida al grupo sin exponer el peso. Los aplausos no dan XP, para que nadie los canjee. |
+| 30 | Una sola instalación de base (`supabase/instalar.sql`) | Cuatro archivos en orden eran cuatro oportunidades de error para quien no programa. |

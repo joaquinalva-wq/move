@@ -9,9 +9,8 @@ Todo lo necesario está en GitHub: código, base de datos, decisiones y guías. 
    | Cuenta | Para qué |
    |---|---|
    | Claude | Seguir trabajando. Es la misma cuenta en las dos computadoras. |
-   | GitHub (`joaquinalva-wq`) | El código |
+   | GitHub (`joaquinalva-wq`) | El código y el sitio publicado |
    | Gmail de MOVE | Mails, Supabase, Google y Apps Script |
-   | Cloudflare | El sitio publicado |
 
 2. No borres nada hasta terminar la parte B.
 
@@ -35,7 +34,7 @@ No hay claves que trasladar: MOVE arranca en modo prueba sin ninguna. Si querés
 
 ## C. Cuando la nueva ya funciona
 
-1. En la vieja, cerrá sesión en Claude, GitHub, Google, Supabase y Cloudflare.
+1. En la vieja, cerrá sesión en Claude, GitHub, Google y Supabase.
 2. En GitHub, **Settings > Applications**, quitá los accesos que no reconozcas.
 3. Recién ahí, restaurá Windows o entregala.
 

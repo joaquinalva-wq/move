@@ -2,7 +2,9 @@
 
 -- ───────────── Perfil ─────────────
 create function public.yo() returns jsonb language sql stable security definer set search_path = '' as $$
-  select to_jsonb(p) - 'recordado' || jsonb_build_object('xp', app.xp_total(p.id), 'nivel', app.nivel(app.xp_total(p.id)), 'racha', app.racha(p.id))
+  select to_jsonb(p) - 'recordado' || jsonb_build_object('xp', app.xp_total(p.id), 'nivel', app.nivel(app.xp_total(p.id)), 'racha', app.racha(p.id),
+      -- clave: la pública de los avisos (vacía si todavía no se configuraron) · hora: la elegida, si tiene algún dispositivo avisando
+      'avisos', jsonb_build_object('clave', (select valor from app.ajustes where clave = 'aviso_clave_publica'), 'hora', (select max(hora) from app.avisos where usuario = p.id)))
   from app.perfiles p where p.id = auth.uid()
 $$;
 
@@ -17,7 +19,7 @@ begin
   if exists (select 1 from app.perfiles where lower(alias) = lower(a)) then raise exception 'Ese alias ya está tomado. Probá con otro.'; end if;
   if not exists (select 1 from pg_catalog.pg_timezone_names where name = p_zona) then p_zona := 'America/Argentina/Buenos_Aires'; end if;
   insert into app.perfiles (id, alias, en_ranking, color, pose, zona)
-  values (u, a, coalesce(p_en_ranking, false), left(coalesce(p_color, 'bermellon'), 20), left(coalesce(p_pose, 'correr'), 20), p_zona);
+  values (u, a, coalesce(p_en_ranking, false), left(coalesce(p_color, 'indigo'), 20), left(coalesce(p_pose, 'correr'), 20), p_zona);
   return public.yo();
 end $$;
 
@@ -258,6 +260,12 @@ begin
   return public.yo() || jsonb_build_object('hoy', h,
     'xp_hoy', (select coalesce(sum(puntos), 0) from app.xp where usuario = u and fecha = h),
     'xp_semana', (select coalesce(sum(puntos), 0) from app.xp where usuario = u and fecha >= s),
+    -- Vos contra vos: la semana pasada hasta este mismo día, y tu mejor semana anterior.
+    'xp_pasada', (select coalesce(sum(puntos), 0) from app.xp where usuario = u and fecha between s - 7 and h - 7),
+    'xp_record', (select coalesce(max(t.p), 0) from (select sum(puntos) p from app.xp where usuario = u and fecha < s group by app.inicio_periodo('semana', fecha)) t),
+    'aplausos', (select jsonb_build_object('cantidad', count(*), 'de', coalesce((jsonb_agg(distinct p.alias))->0, 'null'), 'personas', count(distinct p.id))
+      from app.aplausos z join app.actividades a on a.id = z.actividad join app.perfiles p on p.id = z.usuario where a.usuario = u and z.creado > now() - interval '7 days'),
+    'grupos', (select count(*) from app.grupo_miembros where usuario = u),
     'semana', (select jsonb_agg(jsonb_build_object('fecha', d::date,
         'xp', (select coalesce(sum(puntos), 0) from app.xp where usuario = u and fecha = d::date),
         'minutos', (select coalesce(sum(minutos), 0) from app.actividades where usuario = u and fecha = d::date),
@@ -360,8 +368,9 @@ end $$;
 create function public.invitacion(p_codigo text) returns jsonb language sql stable security definer set search_path = '' as $$
   -- Lo mínimo para mostrar "te invitaron a…" antes de ingresar.
   select coalesce(
-    (select jsonb_build_object('clase', 'grupo', 'id', g.id, 'nombre', g.nombre, 'miembros', (select count(*) from app.grupo_miembros where grupo = g.id)) from app.grupos g where g.codigo = upper(btrim(p_codigo))),
-    (select jsonb_build_object('clase', 'competencia', 'id', c.id, 'nombre', c.nombre, 'tamanio', c.tamanio) from app.competencias c where c.codigo = upper(btrim(p_codigo))))
+    (select jsonb_build_object('clase', 'grupo', 'id', g.id, 'nombre', g.nombre, 'miembros', (select count(*) from app.grupo_miembros where grupo = g.id), 'invita', app.ficha(g.duenio) - 'id') from app.grupos g where g.codigo = upper(btrim(p_codigo))),
+    (select jsonb_build_object('clase', 'competencia', 'id', c.id, 'nombre', c.nombre, 'tamanio', c.tamanio, 'inicio', c.inicio, 'fin', c.fin, 'invita', app.ficha(c.duenio) - 'id') from app.competencias c where c.codigo = upper(btrim(p_codigo))),
+    (select jsonb_build_object('clase', 'actividad', 'nombre', d.nombre, 'pose', d.pose, 'fecha', p.fecha, 'invita', app.ficha(p.creador) - 'id') from app.partidos p join app.deportes d on d.id = p.deporte where p.codigo = upper(btrim(p_codigo))))
 $$;
 
 create function public.unirse_grupo(p_codigo text) returns jsonb language plpgsql security definer set search_path = '' as $$
@@ -383,6 +392,31 @@ begin
     select usuario into nuevo from app.grupo_miembros where grupo = p_grupo order by desde limit 1;
     if nuevo is null then delete from app.grupos where id = p_grupo; else update app.grupos set duenio = nuevo where id = p_grupo; end if;
   end if;
+end $$;
+
+-- Lo último que hizo el grupo. Cada persona decide en Ajustes si comparte su actividad; acá se respeta.
+create function public.novedades(p_grupo uuid) returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare u uuid := app.usuario(); h date := app.hoy(u); s date := app.inicio_periodo('semana', h);
+begin
+  if not exists (select 1 from app.grupo_miembros where grupo = p_grupo and usuario = u) then raise exception 'No sos parte de ese grupo.'; end if;
+  return jsonb_build_object(
+    'juntos', (select jsonb_build_object('personas', count(*), 'activas', count(*) filter (where t.m > 0), 'minutos', coalesce(sum(t.m), 0))
+      from (select (select coalesce(sum(a.minutos), 0) from app.actividades a where a.usuario = m.usuario and a.fecha >= s) m
+        from app.grupo_miembros m join app.perfiles p on p.id = m.usuario where m.grupo = p_grupo and p.estado = 'activo') t),
+    'actividades', (select coalesce(jsonb_agg(app.ficha(q.usuario) || jsonb_build_object('actividad', q.id, 'deporte', q.nombre, 'pose_deporte', q.pose, 'minutos', q.minutos, 'fecha', q.fecha, 'soy_yo', q.usuario = u,
+        'aplausos', (select count(*) from app.aplausos where actividad = q.id), 'aplaudi', exists (select 1 from app.aplausos where actividad = q.id and usuario = u)) order by q.fecha desc, q.creada desc), '[]')
+      from (select a.*, d.nombre, d.pose from app.actividades a join app.grupo_miembros m on m.usuario = a.usuario and m.grupo = p_grupo join app.deportes d on d.id = a.deporte
+        where a.fecha > h - 14 and app.puede_ver(u, a.usuario) order by a.fecha desc, a.creada desc limit 20) q));
+end $$;
+
+create function public.aplaudir(p_actividad uuid) returns jsonb language plpgsql security definer set search_path = '' as $$
+declare u uuid := app.usuario(); d uuid;
+begin
+  select usuario into d from app.actividades where id = p_actividad;
+  if d is null or d = u or not app.comparten_grupo(u, d) or not app.puede_ver(u, d) then raise exception 'No encontramos esa actividad.'; end if;
+  delete from app.aplausos where actividad = p_actividad and usuario = u;
+  if not found then insert into app.aplausos values (p_actividad, u) on conflict do nothing; end if;
+  return (select jsonb_build_object('aplausos', count(*), 'aplaudi', coalesce(bool_or(usuario = u), false)) from app.aplausos where actividad = p_actividad);
 end $$;
 
 -- ───────────── Competencias por equipos (1 a 4) ─────────────
@@ -505,13 +539,54 @@ begin
   insert into app.auditoria (admin, accion, detalle) values (u, 'reglas', v);
 end $$;
 
+-- ───────────── Aviso diario en el celular ─────────────
+create function public.avisar_alta(p_endpoint text, p_hora int) returns void language plpgsql security definer set search_path = '' as $$
+declare u uuid := app.usuario();
+begin
+  if p_hora is null or p_hora not in (9, 13, 19) then raise exception 'Elegí uno de los tres horarios.'; end if;
+  begin
+    insert into app.avisos (endpoint, usuario, hora) values (p_endpoint, u, p_hora)
+      on conflict (endpoint) do update set usuario = excluded.usuario, hora = excluded.hora;
+  exception when check_violation or not_null_violation then raise exception 'Este navegador no permite avisos. Probá con Chrome, Edge, Firefox o Safari.';
+  end;
+  -- un solo horario por persona, en todos sus dispositivos (hasta cinco)
+  update app.avisos set hora = p_hora where usuario = u;
+  delete from app.avisos where endpoint in (select endpoint from app.avisos where usuario = u order by (endpoint = p_endpoint) desc, creado desc offset 5);
+end $$;
+
+create function public.avisar_baja(p_endpoint text) returns void language sql security definer set search_path = '' as $$
+  delete from app.avisos where endpoint = p_endpoint and usuario = auth.uid()
+$$;
+
+create function app.con_clave(p_clave text) returns void language plpgsql stable set search_path = '' as $$
+begin
+  if p_clave is null or length(p_clave) < 32 or not exists (select 1 from app.ajustes where clave = 'recordatorio_sha256' and valor = encode(sha256(convert_to(p_clave, 'UTF8')), 'hex')) then
+    raise exception 'No autorizado.'; end if;
+end $$;
+revoke all on function app.con_clave(text) from public, anon, authenticated;
+
+-- Lo llama Google Apps Script cada hora: borra los dispositivos que ya no existen y devuelve a quiénes les toca ahora.
+create function public.avisos(p_clave text, p_vencidos text[], p_limite int) returns jsonb language plpgsql security definer set search_path = '' as $$
+declare r jsonb;
+begin
+  perform app.con_clave(p_clave);
+  delete from app.avisos where endpoint = any(p_vencidos);
+  with q as (
+    update app.avisos v set enviado = app.hoy(v.usuario) where v.endpoint in (
+      select x.endpoint from app.avisos x join app.perfiles p on p.id = x.usuario
+      where p.estado = 'activo' and x.enviado is distinct from app.hoy(p.id) and extract(hour from now() at time zone p.zona) between x.hora and x.hora + 2
+      order by x.enviado nulls first limit greatest(0, least(500, coalesce(p_limite, 0))))
+    returning v.endpoint)
+  select coalesce(jsonb_agg(endpoint), '[]') into r from q;
+  return r;
+end $$;
+
 -- ───────────── Recordatorio de las 18 h (lo llama Google Apps Script) ─────────────
 -- p_limite: el cupo de mails que le queda hoy a la casilla. Solo se marca como avisado a quien va a recibirlo.
 create function public.recordatorios(p_clave text, p_limite int default 80) returns jsonb language plpgsql security definer set search_path = '' as $$
 declare r jsonb;
 begin
-  if p_clave is null or length(p_clave) < 32 or not exists (select 1 from app.ajustes where clave = 'recordatorio_sha256' and valor = encode(sha256(convert_to(p_clave, 'UTF8')), 'hex')) then
-    raise exception 'No autorizado.'; end if;
+  perform app.con_clave(p_clave);
   with q as (
     update app.perfiles p set recordado = app.hoy(p.id) from auth.users z
     where p.id in (select id from app.perfiles x where x.recordatorio and x.estado = 'activo' and x.recordado is distinct from app.hoy(x.id)
@@ -528,9 +603,10 @@ do $$ declare f record; begin
   for f in select p.oid::regprocedure s, p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public' and p.proname in ('yo','crear_perfil','actualizar_perfil','exportar_datos','borrar_cuenta','catalogo','cargar_actividad','borrar_actividad','historial',
       'crear_partido','ver_partido','sumarse_partido','responder_partido','mis_metas','simular_meta','fijar_meta','inicio','estadisticas','ranking','mis_grupos','crear_grupo','invitacion',
-      'unirse_grupo','quitar_de_grupo','crear_competencia','ver_competencia','unirse_competencia','salir_competencia','admin_panel','admin_persona','admin_deporte','admin_reglas','recordatorios') loop
+      'unirse_grupo','quitar_de_grupo','crear_competencia','ver_competencia','unirse_competencia','salir_competencia','admin_panel','admin_persona','admin_deporte','admin_reglas','recordatorios',
+      'novedades','aplaudir','avisar_alta','avisar_baja','avisos') loop
     execute format('revoke all on function %s from public, anon, authenticated', f.s);
-    if f.proname <> 'recordatorios' then execute format('grant execute on function %s to authenticated', f.s); end if;
-    if f.proname in ('invitacion','recordatorios','catalogo') then execute format('grant execute on function %s to anon', f.s); end if;
+    if f.proname not in ('recordatorios','avisos') then execute format('grant execute on function %s to authenticated', f.s); end if;
+    if f.proname in ('invitacion','recordatorios','avisos','catalogo') then execute format('grant execute on function %s to anon', f.s); end if;
   end loop;
 end $$;

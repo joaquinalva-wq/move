@@ -67,7 +67,7 @@ $$;
 create function app.dias_activos(u uuid, d date, h date) returns table (fecha date, minutos int)
 language sql stable set search_path = '' as $$
   select a.fecha, sum(a.minutos)::int from app.actividades a
-  where a.usuario = u and a.fecha between d and h group by a.fecha having sum(a.minutos) >= 10
+  where a.usuario = u and a.fecha between d and h group by a.fecha having sum(a.minutos) >= (select (valores->>'dia_activo_minutos')::int from app.reglas where activa)
 $$;
 
 create function app.progreso_meta(u uuid, p text, i date, t text) returns int language sql stable set search_path = '' as $$

@@ -11,6 +11,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "iconos": "node scripts/iconos.mjs",
+    "sql": "node scripts/instalar-sql.mjs",
     "test": "node --import tsx --test tests/*.test.ts"
   },
   "dependencies": {

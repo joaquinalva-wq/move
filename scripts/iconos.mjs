@@ -44,3 +44,22 @@ for (const lado of [180, 192, 512]) {
     Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), trozo('IHDR', cab), trozo('IDAT', deflateSync(filas, { level: 9 })), trozo('IEND', Buffer.alloc(0)),
   ]))
 }
+
+// Insignia de los avisos en Android: solo la forma, blanca sobre transparente (el sistema la tiñe).
+{
+  const lado = 96, S = 4, filas = Buffer.alloc((lado * 4 + 1) * lado)
+  for (let y = 0; y < lado; y++) for (let x = 0; x < lado; x++) {
+    let n = 0
+    for (let a = 0; a < S; a++) for (let b = 0; b < S; b++) {
+      // la M ocupa el lienzo casi entero: a 24 px tiene que leerse
+      const px = 76 + ((x + (a + .5) / S) * 376) / lado, py = 64 + ((y + (b + .5) / S) * 376) / lado
+      if ((px - CX) ** 2 + (py - CY) ** 2 <= R * R || enM(px, py)) n++
+    }
+    filas.set([255, 255, 255, Math.round((n * 255) / (S * S))], y * (lado * 4 + 1) + 1 + x * 4)
+  }
+  const cab = Buffer.alloc(13)
+  cab.writeUInt32BE(lado, 0); cab.writeUInt32BE(lado, 4); cab.set([8, 6, 0, 0, 0], 8)
+  writeFileSync(new URL('../public/insignia.png', import.meta.url), Buffer.concat([
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), trozo('IHDR', cab), trozo('IDAT', deflateSync(filas, { level: 9 })), trozo('IEND', Buffer.alloc(0)),
+  ]))
+}

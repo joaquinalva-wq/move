@@ -1,0 +1,58 @@
+# Publica MOVE en GitHub Pages cada vez que llega un cambio a main.
+# Primero corre todas las pruebas: si algo falla, el sitio publicado queda como estaba.
+name: Publicar
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+jobs:
+  armar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # En un dominio propio: variables SITIO (sin barra final) y BASE (/).
+      BASE: ${{ vars.BASE || format('/{0}/', github.event.repository.name) }}
+      SITIO: ${{ vars.SITIO || format('https://{0}.github.io/{1}', github.repository_owner, github.event.repository.name) }}
+      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_CLAVE_PUBLICA: ${{ vars.VITE_SUPABASE_CLAVE_PUBLICA }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Avisar si falta conectar Supabase
+        if: ${{ vars.VITE_SUPABASE_URL == '' || vars.VITE_SUPABASE_CLAVE_PUBLICA == '' }}
+        run: echo "::warning::Faltan las variables de Supabase. El sitio sale en modo prueba, cada persona ve solo sus datos."
+      - run: npm run build
+      # Pages no conoce las pantallas de la app: con esta copia, /grupos o una invitación abren igual.
+      - run: cp dist/index.html dist/404.html
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  publicar:
+    needs: armar
+    # Con el repositorio privado, el plan gratuito no permite publicar: solo se prueba.
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v5
