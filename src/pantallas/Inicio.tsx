@@ -4,7 +4,7 @@ import { hacer, refrescar, rpc, useDatos } from '../datos'
 import type { Perfil } from '../Adentro'
 import { A, ir } from '../ruta'
 import { avisar, Avatar, Boton, cuando, Esperando, Estrellas, Fallo, fecha, fmt, Gigante, horas, plural } from '../comunes'
-import { Icono } from '../Figura'
+import { Figura, Icono } from '../Figura'
 import { ESFUERZOS, xpBase, type Esfuerzo, type Reglas } from '../reglas'
 import { celebrar } from './Celebracion'
 import { Meta, type TMeta } from './Metas'
@@ -33,7 +33,7 @@ export default function Inicio() {
         <p className="marcador-nivel"><b>XP</b><span>{n.nombre}, paso {n.paso} de 5</span>{n.hasta && <span>Faltan {fmt(n.hasta - d.xp)} para {n.siguiente}</span>}</p>
         <div className="cols semana" role="img" aria-label={'XP por día: ' + d.semana.map(x => `${fecha(x.fecha, { weekday: 'long' })} ${x.xp}`).join(', ')}>
           {d.semana.map(x => <div key={x.fecha} className={'col' + (x.fecha === d.hoy ? ' hoy' : '') + (x.fecha > d.hoy ? ' falta' : '')} style={{ '--h': x.xp / max } as any}>
-            {x.pose && <Icono pose={x.pose} />}{x.xp > 0 ? <span>{x.xp}</span> : <span className="cero" />}<small>{fecha(x.fecha, { weekday: 'narrow' })}</small></div>)}
+            {x.fecha === d.hoy ? <Figura pose={x.pose ?? 'caminar'} ritmo={x.pose ? 0.8 : 0.45} /> : x.pose && <Icono pose={x.pose} />}{x.xp > 0 ? <span>{x.xp}</span> : <span className="cero" />}<small>{fecha(x.fecha, { weekday: 'narrow' })}</small></div>)}
         </div>
       </div>
     </section>

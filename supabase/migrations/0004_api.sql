@@ -214,7 +214,7 @@ $$;
 
 create function public.fijar_meta(p_periodo text, p_inicio date, p_tipo text, p_objetivo int, p_repetir boolean) returns jsonb
 language plpgsql security definer set search_path = '' as $$
-declare u uuid := app.usuario(); h date := app.hoy(u); i date; f date; largo int; alta date; ya app.metas;
+declare u uuid := app.usuario(); h date := app.hoy(u); i date; f date; largo int; alta date; ya app.metas; va int; quedan int;
 begin
   if p_periodo not in ('semana','mes','anio') or p_tipo not in ('dias','minutos') then raise exception 'Meta no válida.'; end if;
   i := app.inicio_periodo(p_periodo, coalesce(p_inicio, h)); f := app.fin_periodo(p_periodo, i); largo := f - i + 1;
@@ -222,6 +222,9 @@ begin
   if i > h + 400 then raise exception 'Elegí un período más cercano.'; end if;
   if p_objetivo is null or p_objetivo < 1 or (p_tipo = 'dias' and p_objetivo > largo) or (p_tipo = 'minutos' and p_objetivo > largo * 300) then
     raise exception 'Revisá el número de la meta.'; end if;
+  -- Piso de una vez por semana: sin esto, 'un día en el año' valdría el premio anual.
+  if p_objetivo < (case p_tipo when 'dias' then 1 else 30 end) * (case p_periodo when 'semana' then 1 when 'mes' then 4 else 52 end) then
+    raise exception 'Esa meta es muy baja: poné al menos %.', case when p_tipo = 'dias' then 'un día activo por semana' else '30 minutos por semana' end; end if;
   perform pg_advisory_xact_lock(hashtext('xp:' || u));
   select * into ya from app.metas where usuario = u and periodo = p_periodo and inicio = i;
   if ya.cumplida is not null then raise exception 'Esta meta ya la cumpliste. La próxima la podés subir.'; end if;
@@ -229,6 +232,10 @@ begin
   select (creado at time zone zona)::date into alta from app.perfiles where id = u;
   if h - i >= (largo + 1) / 2 and alta < i then
     raise exception 'Ya pasó la mitad del período. Fijá la meta del próximo.'; end if;
+  va := app.progreso_meta(u, p_periodo, i, p_tipo); quedan := f - greatest(h, i) + 1;
+  if va >= p_objetivo then raise exception 'Con lo que ya hiciste, esa meta está cumplida. Subila un poco.'; end if;
+  if p_objetivo - va > quedan * (case p_tipo when 'dias' then 1 else 300 end) then
+    raise exception 'Ya no quedan días suficientes. Fijá la meta del próximo período.'; end if;
   insert into app.metas (usuario, periodo, inicio, tipo, objetivo, estrellas)
   values (u, p_periodo, i, p_tipo, p_objetivo, app.estrellas(p_periodo, i, p_tipo, p_objetivo))
   on conflict (usuario, periodo, inicio) do update set tipo = excluded.tipo, objetivo = excluded.objetivo, estrellas = excluded.estrellas;

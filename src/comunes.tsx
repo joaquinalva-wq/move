@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom'
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 import { Figura, Icono } from './Figura'
@@ -67,12 +68,13 @@ export const Llave = ({ valor, cambiar, children, ayuda }: { valor: boolean; cam
 export function Hoja({ alCerrar, titulo, children, clase = '' }: { alCerrar: () => void; titulo: string; children: ReactNode; clase?: string }) {
   const d = useRef<HTMLDialogElement>(null)
   useEffect(() => { const x = d.current!; if (!x.open) x.showModal(); return () => x.close() }, [])
-  return <dialog ref={d} className={'hoja ' + clase} aria-label={titulo} onCancel={e => { e.preventDefault(); alCerrar() }} onClick={e => { if (e.target === d.current) alCerrar() }}>
+  // Va directo al body: si no, hereda los colores de la tapa desde donde se abre.
+  return createPortal(<dialog ref={d} className={'hoja ' + clase} aria-label={titulo} onCancel={e => { e.preventDefault(); alCerrar() }} onClick={e => { if (e.target === d.current) alCerrar() }}>
     <div className="hoja-dentro">
       <header><h2>{titulo}</h2><button className="redondo" aria-label="Cerrar" onClick={alCerrar}><X /></button></header>
       {children}
     </div>
-  </dialog>
+  </dialog>, document.body)
 }
 export const Fallo = ({ error, recargar }: { error: string; recargar: () => void }) => <div className="vacio" role="alert"><Icono pose="yoga" /><h2>No pudimos cargar esto</h2><p>{error}</p><Boton onClick={recargar}>Probar de nuevo</Boton></div>
 export const Esperando = ({ texto = 'Entrando en calor…' }: { texto?: string }) => <div className="vacio esperando"><Figura pose="caminar" /><p>{texto}</p></div>
@@ -105,7 +107,7 @@ export function Gigante({ valor, progreso, antes = '', max = 220, desde }: { val
     return () => ro.disconnect()
   }, [valor, ancho, max])
   return <div ref={caja} className="gigante" style={{ fontSize: tam, fontStretch: ancho + '%' }}>
-    <span ref={regla} className="regla" aria-hidden="true">{antes + fmt(valor)}</span>
+    <span ref={regla} className="regla" style={{ fontStretch: ancho + '%' }} aria-hidden="true">{antes + fmt(valor)}</span>
     <span aria-hidden="true">{antes + fmt(n)}</span><span className="solo-lector">{antes + fmt(valor)} XP</span>
   </div>
 }

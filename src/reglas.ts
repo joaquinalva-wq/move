@@ -9,7 +9,8 @@ export const REGLAS = {
 }
 export type Reglas = typeof REGLAS
 export type Esfuerzo = keyof Reglas['factor']
-export const xpBase = (minutos: number, esfuerzo: Esfuerzo, r: Reglas = REGLAS) => Math.round(Math.min(minutos, r.tope_minutos) * r.por_minuto * r.factor[esfuerzo])
+/** El paso por toFixed evita que 103,5 quede en 103,4999 y se vea un punto menos que en el servidor. */
+export const xpBase = (minutos: number, esfuerzo: Esfuerzo, r: Reglas = REGLAS) => Math.round(+(Math.min(minutos, r.tope_minutos) * r.por_minuto * r.factor[esfuerzo]).toFixed(4))
 export const ESFUERZOS: { id: Esfuerzo; nombre: string; ayuda: string }[] = [
   { id: 'suave', nombre: 'Suave', ayuda: 'Podía charlar tranquilo' },
   { id: 'medio', nombre: 'Medio', ayuda: 'Hablaba entrecortado' },

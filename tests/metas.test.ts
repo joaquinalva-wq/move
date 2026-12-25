@@ -5,11 +5,11 @@ import { base } from './ayuda'
 test('metas: estrellas por exigencia, premio único y reversible', async () => {
   const { como, persona, cargar, hoy } = await base()
   const u = await persona('Fer')
-  const m = await como(u, 'fijar_meta', { p_periodo: 'mes', p_inicio: hoy, p_tipo: 'minutos', p_objetivo: 60, p_repetir: true })
+  const m = await como(u, 'fijar_meta', { p_periodo: 'mes', p_inicio: hoy, p_tipo: 'minutos', p_objetivo: 120, p_repetir: true })
   assert.equal(m.metas[0].estrellas, 1)
-  assert.equal(m.fijas.mes.objetivo, 60)
-  const r = await cargar(u, 'bici', 'suave', 60)
-  assert.equal(r.ganado, 120 + 30 + 200)
+  assert.equal(m.fijas.mes.objetivo, 120)
+  const r = await cargar(u, 'bici', 'suave', 120)
+  assert.equal(r.ganado, 180 + 30 + 200)
   assert.equal(r.metas[0].periodo, 'mes')
   await assert.rejects(como(u, 'fijar_meta', { p_periodo: 'mes', p_inicio: hoy, p_tipo: 'dias', p_objetivo: 28, p_repetir: false }), /ya la cumpliste/)
   await como(u, 'borrar_actividad', { p_id: r.actividad.id })
@@ -17,6 +17,19 @@ test('metas: estrellas por exigencia, premio único y reversible', async () => {
   const sim = async (p: string, t: string, o: number) => (await como(u, 'simular_meta', { p_periodo: p, p_inicio: hoy, p_tipo: t, p_objetivo: o })).estrellas
   assert.deepEqual(await Promise.all([1, 3, 4, 5, 6].map(n => sim('semana', 'dias', n))), [1, 2, 3, 4, 5])
   assert.deepEqual(await Promise.all([60, 90, 150, 225, 300].map(n => sim('semana', 'minutos', n))), [1, 2, 3, 4, 5])
+})
+
+test('metas: no se puede ganar el premio con una meta regalada, ya hecha o imposible', async () => {
+  const { db, como, persona, cargar, hoy } = await base()
+  const u = await persona('Lola')
+  const fijar = (p: string, t: string, o: number) => como(u, 'fijar_meta', { p_periodo: p, p_inicio: hoy, p_tipo: t, p_objetivo: o, p_repetir: false })
+  for (const [p, t, o] of [['anio', 'dias', 1], ['anio', 'dias', 51], ['mes', 'dias', 3], ['anio', 'minutos', 1559], ['semana', 'minutos', 29]] as const) await assert.rejects(fijar(p, t, o), /muy baja/, p + t + o)
+  await cargar(u, 'caminar', 'suave', 60)
+  await assert.rejects(fijar('semana', 'dias', 1), /ya hiciste/)
+  await assert.rejects(fijar('semana', 'minutos', 60), /ya hiciste/)
+  const quedan = (await db.query<{ n: number }>("select app.fin_periodo('semana', $1::date) - $1::date + 1 n", [hoy])).rows[0].n
+  if (quedan < 7) await assert.rejects(fijar('semana', 'dias', 7), quedan < 6 ? /suficientes/ : /^/)
+  assert.equal((await como(u, 'yo')).xp, 120 + 30)
 })
 
 test('racha: un descanso por semana no la corta', async () => {

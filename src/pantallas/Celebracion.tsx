@@ -37,7 +37,7 @@ function Fiesta({ r }: { r: Resultado }) {
       <div className="avance"><div style={{ '--a': Math.max(0, desde), '--b': hasta } as any}><i /></div><p>{n.hasta ? `Faltan ${fmt(n.hasta - r.ahora)} XP para ${n.siguiente}` : 'Llegaste al nivel más alto'}</p></div>
       {r.insignias.length > 0 && <div className="ganadas">{r.insignias.map(i => <div key={i.id}><Insignia id={i.id} forma={i.forma} /><p><b>{i.nombre}</b>{i.detalle}</p></div>)}</div>}
       <div className="fiesta-pie">
-        <Boton className="b-grande" onClick={() => setPartido(true)}><UserPlus />¿Lo hiciste con alguien? Vale ×2</Boton>
+        <Boton className="b-grande" onClick={() => setPartido(true)}><UserPlus />¿Fue con alguien? Vale ×2</Boton>
         <Boton tipo="papel" className="b-grande" onClick={cerrar}>Seguir</Boton>
         <Boton tipo="texto" hacer={async () => { await hacer('borrar_actividad', { p_id: r.actividad.id }); cerrar(); avisar('Deshecho. No se sumó nada.') }}><Undo2 />Deshacer</Boton>
       </div>

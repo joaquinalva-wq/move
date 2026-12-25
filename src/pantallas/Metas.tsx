@@ -37,30 +37,30 @@ export default function Metas() {
 function Nueva({ d }: { d: Datos }) {
   const [per, setPer] = useState<Periodo | 'todas'>('todas'), base: Periodo = per === 'todas' ? 'semana' : per
   const [tipo, setTipo] = useState<'dias' | 'minutos'>('dias'), [obj, setObj] = useState(3), [rep, setRep] = useState(true), [sim, setSim] = useState<{ estrellas: number; premio: number }>()
-  const max = tipo === 'dias' ? LARGO[base] : { semana: 600, mes: 2600, anio: 31000 }[base], salto = tipo === 'dias' ? (base === 'anio' ? 5 : 1) : { semana: 15, mes: 60, anio: 600 }[base]
+  const min = tipo === 'dias' ? { semana: 1, mes: 4, anio: 52 }[base] : { semana: 30, mes: 120, anio: 1800 }[base], max = tipo === 'dias' ? LARGO[base] : { semana: 600, mes: 2600, anio: 31200 }[base], salto = tipo === 'dias' ? (base === 'anio' ? 5 : 1) : { semana: 15, mes: 60, anio: 600 }[base]
   useEffect(() => { const f = d.fijas[base]; if (f && per !== 'todas') { setTipo(f.tipo); setObj(f.objetivo) } else setObj(tipo === 'dias' ? { semana: 3, mes: 12, anio: 150 }[base] : { semana: 150, mes: 600, anio: 7800 }[base]) }, [per])
   useEffect(() => { let vivo = true; rpc('simular_meta', { p_periodo: base, p_inicio: d.hoy, p_tipo: tipo, p_objetivo: obj }).then(x => vivo && setSim(x), () => { /* la vista previa es opcional; al guardar se avisa */ }); return () => { vivo = false } }, [base, tipo, obj])
   const cambiarTipo = (t: 'dias' | 'minutos') => { setTipo(t); setObj(t === 'dias' ? { semana: 3, mes: 12, anio: 150 }[base] : { semana: 150, mes: 600, anio: 7800 }[base]) }
-  const poner = (n: number) => setObj(Math.max(1, Math.min(max, n)))
+  const poner = (n: number) => setObj(Math.max(min, Math.min(max, n)))
   const guardar = async () => {
     const para: Periodo[] = per === 'todas' ? ['semana', 'mes', 'anio'] : [per], proximas: string[] = []
     for (const q of para) {
       const o = Math.min(per === 'todas' ? Math.round(obj * POR[q]) : obj, tipo === 'dias' ? (q === 'mes' ? 28 : LARGO[q]) : 1e6), arg = { p_periodo: q, p_tipo: tipo, p_objetivo: o, p_repetir: rep }
       try { await rpc('fijar_meta', { ...arg, p_inicio: d.hoy }) } catch (e) {
         // Pasada la mitad (o ya cumplida), vale desde el próximo período.
-        if (!/mitad|cumpliste/.test((e as Error).message)) throw e
+        if (!(per === 'todas' ? /mitad|cumpli|suficientes/ : /mitad|cumpliste|suficientes/).test((e as Error).message)) throw e
         await rpc('fijar_meta', { ...arg, p_inicio: proximo(q, d.hoy) }); proximas.push({ semana: 'la semana que viene', mes: 'el mes que viene', anio: 'el año que viene' }[q])
       }
     }
     await hacer('mis_metas')
-    avisar(proximas.length ? `Guardado. Arranca ${proximas.join(' y ')}, porque este período ya va por la mitad o está cumplido.` : 'Meta puesta. A moverse.')
+    avisar(proximas.length ? `Guardado. Arranca ${proximas.join(' y ')}, porque a este ya no le quedan días suficientes o está cumplido.` : 'Meta puesta. A moverse.')
   }
   return <section className="nueva-meta"><h2>Poner una meta</h2>
     <Elegir etiqueta="Período de la meta" valor={per} cambiar={setPer} opciones={[{ id: 'todas', nombre: 'Todas' }, { id: 'semana', nombre: 'Semana' }, { id: 'mes', nombre: 'Mes' }, { id: 'anio', nombre: 'Año' }]} />
     {per === 'todas' && <p className="nota">El mismo ritmo semanal para la semana, el mes y el año.</p>}
     <Elegir etiqueta="Qué medir" clase="chicos" valor={tipo} cambiar={cambiarTipo} opciones={[{ id: 'dias', nombre: 'Días que me muevo' }, { id: 'minutos', nombre: 'Minutos' }]} />
     <div className="minutos"><button className="redondo" aria-label="Menos" onClick={() => poner(obj - salto)}><Minus /></button><label><output>{tipo === 'dias' ? obj : horas(obj)}</output><span>{tipo === 'dias' ? 'días' : ''} por {{ semana: 'semana', mes: 'mes', anio: 'año' }[base]}</span></label><button className="redondo" aria-label="Más" onClick={() => poner(obj + salto)}><Plus /></button></div>
-    <label className="deslizar"><span className="solo-lector">Objetivo</span><input type="range" min={salto} max={max} step={salto} value={obj} style={{ '--p': (obj - salto) / (max - salto) } as any} onChange={e => poner(+e.target.value)} /></label>
+    <label className="deslizar"><span className="solo-lector">Objetivo</span><input type="range" min={min} max={max} step={tipo === 'dias' ? 1 : salto} value={obj} style={{ '--p': (obj - min) / (max - min) } as any} onChange={e => poner(+e.target.value)} /></label>
     <div className="vale"><Estrellas n={sim?.estrellas ?? 0} /><p>{sim ? <><b>+{fmt(sim.premio)} XP</b> cada {{ semana: 'semana', mes: 'mes', anio: 'año' }[base]} que la cumplas</> : ' '}</p></div>
     <Llave valor={rep} cambiar={setRep} ayuda="Se renueva sola en cada período.">Repetir siempre</Llave>
     <Boton className="b-grande" hacer={guardar}>Comprometerme</Boton>

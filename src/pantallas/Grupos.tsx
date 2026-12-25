@@ -20,13 +20,13 @@ export function Grupos() {
   const h = hoyLocal()
   return <div className="ancho-app grupos">
     <h1>Grupos</h1>
-    <section><div className="titulo"><h2>Competencias</h2><Boton tipo="suave" onClick={() => setAbre('competencia')}><Plus />Lanzar una</Boton></div>
+    <section><div className="titulo"><h2>Competencias</h2><Boton tipo="suave" onClick={() => setAbre('competencia')}><Plus />Lanzar</Boton></div>
       {d.competencias.length ? <div className="competencias">{d.competencias.map(c => <A href={'/competencia/' + c.id} key={c.id} className={c.fin < h ? 'fin' : ''}>
         <span className="competencia-figs">{['correr', 'salto', 'raqueta', 'patada'].slice(0, Math.max(2, c.tamanio)).map(p => <Icono key={p} pose={p} />)}</span>
         <span><b>{c.nombre}</b><small>{tam(c.tamanio)}, {c.tamanio === 1 ? plural(c.equipos, 'participante', 'participantes') : plural(c.equipos, 'equipo', 'equipos')}</small><small>{c.fin < h ? 'Terminó el ' + fecha(c.fin) : c.inicio > h ? 'Empieza el ' + fecha(c.inicio) : 'Hasta el ' + fecha(c.fin)}{c.participo ? '. Estás adentro' : ''}</small></span><ArrowRight /></A>)}</div>
         : <p>De a uno o en equipos de dos, tres o cuatro, con fecha de cierre. Lanzá la primera.</p>}
     </section>
-    <section><div className="titulo"><h2>Tus grupos</h2><Boton tipo="suave" onClick={() => setAbre('grupo')}><Plus />Crear grupo</Boton></div>
+    <section><div className="titulo"><h2>Tus grupos</h2><Boton tipo="suave" onClick={() => setAbre('grupo')}><Plus />Crear</Boton></div>
       {d.mios.length ? <div className="grupos-l">{d.mios.map(g => <A key={g.id} href={'/grupo/' + g.id} data-c={g.color}><b>{g.nombre}</b><small>{plural(g.miembros, 'persona', 'personas')}, {g.tipo === 'empresa' ? 'empresa' : g.publico ? 'público' : 'privado'}</small></A>)}</div>
         : <p>Un grupo tiene su propio ranking. Creá uno para tus amigos, tu curso o tu trabajo.</p>}
       <form className="unirse" onSubmit={e => e.preventDefault()}><label className="campo"><span>¿Te pasaron un código?</span><input value={cod} maxLength={10} autoCapitalize="characters" placeholder="PADEL234" onChange={e => setCod(e.target.value.toUpperCase().trim())} /></label>

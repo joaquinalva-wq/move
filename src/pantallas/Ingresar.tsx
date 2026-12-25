@@ -10,8 +10,8 @@ import { Pie } from './Pie'
 export const COLORES = [['indigo', 'Índigo'], ['rosa', 'Rosa'], ['celeste', 'Celeste'], ['oro', 'Oro'], ['verde', 'Verde']] as const
 export const FIGURAS = ['correr', 'caminar', 'patada', 'raqueta', 'bici', 'nadar', 'baile', 'yoga', 'fuerza', 'salto', 'boxeo', 'trepar', 'patinar', 'golf', 'remo']
 
-const Marco = ({ pose, children }: { pose: string; children: React.ReactNode }) => <div className="puerta">
-  <aside><A href="/"><Marca /></A><i className="plano-a" /><Figura pose={pose} /></aside>
+const Marco = ({ pose, color = 'indigo', children }: { pose: string; color?: string; children: React.ReactNode }) => <div className="puerta">
+  <aside data-c={color}><A href="/"><Marca /></A><i className="plano-a" /><Figura pose={pose} /></aside>
   <main>{children}<Pie /></main>
 </div>
 
@@ -45,7 +45,7 @@ export function Ingresar() {
 
 export function CrearPerfil() {
   const [alias, setAlias] = useState(''), [color, setColor] = useState('indigo'), [pose, setPose] = useState('correr'), [rk, setRk] = useState(true)
-  return <Marco pose={pose}>
+  return <Marco pose={pose} color={color}>
     <h1>¿Cómo te llamamos?</h1>
     <form className="apilar" onSubmit={e => e.preventDefault()}>
       <label className="campo"><span>Alias</span><input autoFocus autoComplete="nickname" maxLength={20} placeholder="Entre 3 y 20 letras, sin espacios" value={alias} onChange={e => setAlias(e.target.value.replace(/\s/g, ''))} /></label>

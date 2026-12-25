@@ -89,7 +89,7 @@ function Constancia() {
   const col = (xp: number, pose: string, clave: number | string) => <div className="col" key={clave} style={{ '--h': xp / una } as any}><Icono pose={pose} /><span>{xp}</span></div>
   return <section className="constancia ancho">
     <div className="texto"><h2>Cinco caminatas le ganan a un día heroico.</h2>
-      <p>El puntaje está armado para eso. Caminar 20 minutos cinco días suma más que matarse 90 minutos el sábado y desaparecer. Lo que construye el hábito es volver.</p></div>
+      <p>El puntaje está armado para eso. Caminar 20 minutos cinco días suma más que exprimirse 90 minutos el sábado y desaparecer. Lo que construye el hábito es volver.</p></div>
     <div className="duelo">
       <figure><div className="cols">{[0, 1, 2, 3, 4].map(i => col(dia, 'caminar', i))}</div><figcaption><b>{fmt(dia * 5)} XP</b>Cinco caminatas suaves de 20 minutos</figcaption></figure>
       <figure><div className="cols">{col(una, 'correr', 'u')}</div><figcaption><b>{fmt(una)} XP</b>Una sesión fuerte de 90 minutos</figcaption></figure>
