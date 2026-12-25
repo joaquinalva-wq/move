@@ -38,6 +38,8 @@ jobs:
       - run: npm run build
       # Pages no conoce las pantallas de la app: con esta copia, /grupos o una invitación abren igual.
       - run: cp dist/index.html dist/404.html
+      # Las públicas llevan archivo propio: con el 404 se ven bien, pero Google las lee como "no encontradas".
+      - run: for p in privacidad bases metodo salud; do cp dist/index.html "dist/$p.html"; done
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

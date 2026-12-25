@@ -94,11 +94,17 @@ En Supabase:
    | Username | la casilla de MOVE |
    | Password | las 16 letras de la parte A, sin espacios |
 
-3. **Authentication > Emails > Templates**: en **Confirm sign up** y en **Magic link or OTP**, las dos, pegá el contenido de [codigo.html](../supabase/plantillas/codigo.html). Asunto de ambas:
+3. **Authentication > Emails > Templates.** Son dos plantillas, **Confirm sign up** (primer ingreso) y **Magic link or OTP** (los siguientes). En cada una, lo mismo:
+   - **Subject:** borrá lo que hay y pegá:
 
-   ```
-   Tu código para entrar a MOVE: {{ .Token }}
-   ```
+     ```
+     Tu código para entrar a MOVE: {{ .Token }}
+     ```
+
+   - **Body**, pestaña **Source:** clic adentro, Ctrl+A, borrar, y pegar todo el contenido de [codigo.html](../supabase/plantillas/codigo.html).
+   - En **Preview** se ve el diseño. **Save changes**.
+
+   `{{ .Token }}` va tal cual: Supabase lo reemplaza por el código de cada persona. Si queda el texto original, llega un enlace en vez del código y nadie puede entrar.
 
 4. **Authentication > Sign In / Providers > Email**: que esté activado, y que el largo del código (**Email OTP length**) sea `6`.
 5. **Authentication > Rate Limits**: al activar el SMTP propio queda en 30 mails por hora. Subilo a `100`. Si vas a sumar un curso o una empresa entera a la vez, pediles que entren con Google.
@@ -120,7 +126,17 @@ En Supabase:
    - **Authorized redirect URIs:** la *Callback URL* que copiaste de Supabase.
    - Al crear, Google muestra **Client ID** y **Client secret**.
 5. Volvé a la pestaña de Supabase, activá Google, pegá los dos datos y guardá.
-6. En Google, **Audience > Publish app**, para que pueda entrar cualquiera.
+6. En Google, **Branding** (*Información de la marca*), completá y guardá:
+
+   | Campo | Valor |
+   |---|---|
+   | Página principal de la aplicación | `https://joaquinalva-wq.github.io/move/` |
+   | Política de Privacidad | `https://joaquinalva-wq.github.io/move/privacidad` |
+   | Condiciones del Servicio | `https://joaquinalva-wq.github.io/move/bases` |
+   | Dominios autorizados | `joaquinalva-wq.github.io`, sin `https://` ni `/move`. Si ya figura uno de `supabase.co`, dejalo. |
+   | Contacto del desarrollador | la casilla de MOVE |
+
+7. **Audience** (*Público*) **> Publish app** (*Publicar app*), para que pueda entrar cualquiera. Sin el punto 6, el botón aparece gris.
 
 **Comprobación.** Cerrá sesión en MOVE y entrá con Google.
 
@@ -184,7 +200,7 @@ Un mensaje posible:
 Con el plan gratuito, al volver privado el repositorio **GitHub Pages se despublica**. El orden es:
 
 1. Publicar en Cloudflare (ya está preparado en `wrangler.jsonc` y admite repositorio privado): <https://dash.cloudflare.com>, **Workers & Pages > Create application > GitHub**, repositorio `move`, nombre `move`, **Build command** `npm run build`, **Deploy command** `npx wrangler deploy`. En **Build variables** van las dos de la parte D más `SITIO`, con la dirección nueva sin barra final.
-2. Cambiar la dirección en E.1, F.4 y H.3.
+2. Cambiar la dirección en E.1, F.4, F.6 y H.3.
 3. Probar la dirección nueva, avisar a todos y recién ahí pasar el repositorio a privado.
 
 Los datos no se tocan: siguen en Supabase. **Sí cambia para cada persona:** tiene que ingresar otra vez, volver a fijar la app y activar de nuevo el aviso, porque para el celular es otro sitio. Con un dominio propio desde el principio, eso no pasa.
