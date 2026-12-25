@@ -2,11 +2,11 @@ import { useMemo, useState } from 'react'
 import { ArrowLeft, ArrowRight, CalendarPlus, Check, MapPin, MessageCircle, Plus, Share2, Trash2 } from 'lucide-react'
 import { hacer, useDatos } from '../datos'
 import { A, enlace, ir, useRuta } from '../ruta'
-import { avisar, Avatar, Boton, compartir, Confirmar, Elegir, Esperando, Fallo, fecha, fmt, guardado, horas, plural, sumarDias, Vacio } from '../comunes'
+import { avisar, Avatar, Boton, compartir, Confirmar, Elegir, Esperando, Fallo, fecha, fmt, guardado, horas, plural, sumarDias, Vacio, UN } from '../comunes'
 import { Cuadro, Figura, poseDe } from '../Figura'
 import { cuandoPlan, lleno, van, type Ficha, type Plan } from '../comunidad'
 import { useYo } from '../Adentro'
-import { xpBase } from '../reglas'
+import { kcalDe, opcionesDe } from '../reglas'
 import { ElegirDeporte } from './Cargar'
 import { Juntos } from './Juntos'
 import { PlanFila } from './PlanFila'
@@ -100,7 +100,7 @@ function Formulario({ d, cat, dia: pedido }: { d: Catalogo['deportes'][number]; 
       <Elegir etiqueta="Cupo" clase="chicos" valor={cupo} cambiar={setCupo} opciones={[0, ...new Set([2, 4, 6, 10, ...(CUPO[d.id] ? [CUPO[d.id]] : [])])].sort((a, b) => a - b).map(n => ({ id: n, nombre: n || 'Sin límite' }))} />
       <label className="campo"><span>Algo que sumar (opcional)</span><input value={nota} maxLength={140} onChange={e => setNota(e.target.value)} placeholder="Ritmo tranquilo, unos 5 km" /></label>
     </section>
-    <div className="plan-publicar"><p>{diaLargo(dia, hoy)} a las {hora(h || '--:--')}{zona.trim() && `, ${zona.trim()}`}. Al hacerlo sumás unos <b className="ancha-chica">{fmt(xpBase(min, 'medio', cat.reglas))} XP</b>, y con alguien más valen doble.</p>
+    <div className="plan-publicar"><p>{diaLargo(dia, hoy)} a las {hora(h || '--:--')}{zona.trim() && `, ${zona.trim()}`}.{UN === 'kcal' && <> Al hacerlo sumás unas <b className="ancha-chica">{fmt(kcalDe(opcionesDe(d).find(o => o.defecto)!.met, min))} kcal</b>.</>}</p>
       {zona.trim().length < 2 && <p>Falta la zona. <button type="button" className="enlace" onClick={() => document.getElementById('zona')?.focus()}>Completarla</button></p>}
       {tarde && h && <p className="mal-texto" role="alert">Esa hora ya pasó. Elegí una más adelante.</p>}
       <Boton type="submit" tipo="xp" className="b-grande" disabled={!h || tarde || zona.trim().length < 2} hacer={async () => {

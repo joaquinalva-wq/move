@@ -6,6 +6,9 @@ import { MARCA } from './marca'
 
 // ── Palabras y números ──
 export const fmt = (n: number) => Math.round(n).toLocaleString('es-AR')
+/** Con qué se mide todo. Mientras la base no tenga la actualización 0006, sus números siguen siendo XP y se los llama así. */
+export let UN = 'kcal'
+export const usarUnidad = (u?: string) => { UN = u === 'kcal' ? 'kcal' : 'XP' }
 export const horas = (m: number) => m < 60 ? `${fmt(m)}\u00a0min` : `${fmt(Math.floor(m / 60))}\u00a0h${m % 60 ? `\u00a0${m % 60}\u00a0min` : ''}`
 export const plural = (n: number, uno: string, varios: string) => `${fmt(n)} ${n === 1 ? uno : varios}`
 const dia = (iso: string) => new Date(iso.slice(0, 10) + 'T12:00:00')
@@ -103,7 +106,7 @@ export function useContado(valor: number, ms = 1100, desde?: number) {
   }, [valor])
   return n
 }
-/** El XP tan grande como entre en su lugar. Cuenta desde donde estaba. */
+/** El número tan grande como entre en su lugar. Cuenta desde donde estaba. */
 export function Gigante({ valor, antes = '', max = 220, desde }: { valor: number; antes?: string; max?: number; desde?: number }) {
   const caja = useRef<HTMLDivElement>(null), regla = useRef<HTMLSpanElement>(null), [tam, setTam] = useState(80), n = useContado(valor, 1100, desde)
   useLayoutEffect(() => {
@@ -112,8 +115,8 @@ export function Gigante({ valor, antes = '', max = 220, desde }: { valor: number
     return () => ro.disconnect()
   }, [valor, antes, max])
   return <div ref={caja} className="gigante" style={{ fontSize: tam }}>
-    <span ref={regla} className="regla" aria-hidden="true">{antes + fmt(valor)}<small>XP</small></span>
-    <span aria-hidden="true">{antes + fmt(n)}<small>XP</small></span><span className="solo-lector">{antes + fmt(valor)} XP</span>
+    <span ref={regla} className="regla" aria-hidden="true">{antes + fmt(valor)}<small>{UN}</small></span>
+    <span aria-hidden="true">{antes + fmt(n)}<small>{UN}</small></span><span className="solo-lector">{antes + fmt(valor)} {UN}</span>
   </div>
 }
 export async function copiar(texto: string) {

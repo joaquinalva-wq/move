@@ -1,6 +1,6 @@
 # MOVE
 
-**Todo lo que te movés, suma.** Aplicación web para cargar cualquier actividad física en segundos y convertirla en XP: niveles, metas con estrellas, rankings, grupos, competencias por equipos y ×2 por moverse con otra persona.
+**Todo lo que te movés, suma.** Aplicación web para cargar cualquier actividad física en segundos y ver cuántas calorías gastaste: niveles, metas con estrellas, rankings, grupos, competencias por equipos y planes para moverse con otros.
 
 ## Probarla ahora
 
@@ -23,7 +23,7 @@ Abrir <http://localhost:5180>, **Ingresar** y **Probar ahora**. Es el modo prueb
 | Publicarla con usuarios reales | [Puesta en marcha](docs/PUESTA_EN_MARCHA.md) |
 | Seguir desde otra computadora | [Computadora nueva](docs/COMPUTADORA_NUEVA.md) |
 | Saber qué es y qué se decidió | [Producto](docs/PRODUCT_SPEC.md) · [Decisiones](docs/DECISIONS.md) · [Hoja de ruta](docs/ROADMAP.md) |
-| Entender los puntos | [XP y metas](docs/GAMIFICATION.md) |
+| Entender las calorías y las metas | [Calorías y metas](docs/GAMIFICATION.md) |
 | Entender los números de salud | [Metodología](docs/SCIENTIFIC_METHODOLOGY.md) |
 | Ver cómo está hecha | [Arquitectura](docs/ARCHITECTURE.md) · [Base de datos](docs/DATABASE.md) · [Seguridad](docs/SECURITY.md) · [Diseño](DESIGN.md) |
 

@@ -6,7 +6,7 @@ PWA gamificada de actividad física. El dueño es docente y **no programa**: hab
 | Tarea | Documento |
 |---|---|
 | Qué es, qué se decidió, qué falta | `docs/PRODUCT_SPEC.md`, `docs/DECISIONS.md`, `docs/ROADMAP.md` |
-| XP, metas, estrellas, racha | `docs/GAMIFICATION.md` |
+| Calorías, metas, estrellas, racha | `docs/GAMIFICATION.md` |
 | Base y funciones | `docs/ARCHITECTURE.md`, `docs/DATABASE.md`, `docs/SECURITY.md` |
 | Números de salud y calorías | `docs/SCIENTIFIC_METHODOLOGY.md` |
 | Cualquier pantalla | `PRODUCT.md`, `DESIGN.md` |
@@ -17,14 +17,14 @@ PWA gamificada de actividad física. El dueño es docente y **no programa**: hab
 - Sin `VITE_SUPABASE_URL` corre en **modo prueba**: Postgres real (PGlite) en el navegador con las mismas migraciones. No hace falta Supabase para desarrollar.
 
 ## Reglas que no se rompen
-1. **El servidor calcula.** XP, kcal, estrellas, permisos y rankings salen de funciones Postgres. `src/reglas.ts` es solo una vista previa y una prueba controla que coincida.
-2. **Todo XP pasa por `app.recalcular` y `app.ajustar_xp`.** Nunca un `insert` directo en `app.xp`; el libro no se edita ni se borra.
+1. **El servidor calcula.** Calorías, estrellas, permisos y rankings salen de funciones Postgres. `src/reglas.ts` es solo una vista previa y una prueba controla que coincida.
+2. **Se compite por kcal.** El libro sigue llamándose `app.xp`, pero desde la 0006 cada punto es 1 kcal activa. Todo pasa por `app.recalcular` y `app.ajustar_xp`: nunca un `insert` directo; el libro no se edita ni se borra. En pantalla no se dice "XP" (la unidad sale de `UN`, `src/comunes.tsx`).
 3. **La web solo llama funciones `public.*`**, nunca tablas. Función nueva: `security definer`, `set search_path = ''`, sumarla a la lista de permisos del final de la migración y a `tests/privacidad.test.ts`.
-4. **Migraciones:** `0001` a `0004` ya están instaladas en el Supabase real (25 de diciembre de 2026): no se editan más. La `0005` ya se publicó: tampoco. Cada cambio es un archivo nuevo, `0006_...sql` en adelante; `npm run sql` arma `actualizar-0006.sql`, que el dueño pega una vez en el SQL Editor. La web se publica antes que la base: lo nuevo tiene que funcionar sin ella (`useNueva()`).
+4. **Migraciones:** `0001` a `0004` están instaladas en el Supabase real (25 de diciembre de 2026); `0005` y `0006` ya se publicaron. Ninguna se edita más. Cada cambio es un archivo nuevo, `0007_...sql` en adelante; `npm run sql` arma `actualizar-0007.sql`, que el dueño pega una vez en el SQL Editor. La web se publica antes que la base: lo nuevo tiene que funcionar sin ella (`useNueva()`, `UN`).
 5. **MET oficiales sin modificar** y con código del Compendio 2024. Dato de salud: con fuente verificada, como asociación poblacional, jamás "tu riesgo bajó X %".
-6. **El ×2 multiplica solo XP**, nunca kcal ni salud. No cumplir una meta nunca quita XP.
+6. **Las calorías del ranking se calculan con 70 kg para todos**, sin bonos, topes ni premios: son solo las que se gastaron. Moverse juntos da marca e insignias; las metas, estrellas. No cumplir una meta nunca quita nada.
 7. **Privacidad:** en rankings, solo alias, figura, nivel y puntos. Nunca mail, peso ni kcal personales de otros.
-8. **El naranja es la energía:** XP, acción principal y ropa del atleta (salvo la ropa ganada por nivel, `src/ropas.ts`). Nada más. Nombre y contacto solo en `src/marca.ts`.
+8. **El naranja es la energía:** calorías, acción principal y ropa del atleta (salvo la ropa ganada por nivel, `src/ropas.ts`). Nada más. Nombre y contacto solo en `src/marca.ts`.
 9. Sin testimonios ni cifras inventadas. Una frase entra en `src/frases.json` solo si es textual y tiene enlace a la fuente. Sin culpa ni lenguaje de "cuerpo ideal".
 10. **Secretos nunca en el repo, que es público durante el piloto.** Al navegador solo llega la clave pública.
 11. Sin servicios pagos ni cambios destructivos sobre infraestructura sin permiso del dueño. No tocar sus otros proyectos de Supabase.

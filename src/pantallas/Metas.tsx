@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Check, Minus, Plus } from 'lucide-react'
 import { hacer, rpc, useDatos } from '../datos'
-import { avisar, Boton, Elegir, Esperando, Estrellas, Fallo, fecha, fmt, horas, Llave, PERIODOS, plural, sumarDias, type Periodo } from '../comunes'
+import { avisar, Boton, Elegir, Esperando, Estrellas, Fallo, fecha, horas, Llave, PERIODOS, plural, sumarDias, type Periodo } from '../comunes'
 import { Figura } from '../Figura'
 
-export interface TMeta { id: string; periodo: Periodo; inicio: string; fin: string; tipo: 'dias' | 'minutos'; objetivo: number; estrellas: number; cumplida: boolean; progreso: number; premio: number }
+export interface TMeta { id: string; periodo: Periodo; inicio: string; fin: string; tipo: 'dias' | 'minutos'; objetivo: number; estrellas: number; cumplida: boolean; progreso: number }
 interface Datos { hoy: string; metas: TMeta[]; fijas: Partial<Record<Periodo, { tipo: 'dias' | 'minutos'; objetivo: number }>>; estrellas: number }
 const frase = (m: Pick<TMeta, 'tipo' | 'objetivo'>) => m.tipo === 'dias' ? plural(m.objetivo, 'día activo', 'días activos') : horas(m.objetivo)
 export const rotulo = (m: Pick<TMeta, 'periodo' | 'inicio'>) => m.periodo === 'semana' ? 'Semana del ' + fecha(m.inicio, { day: 'numeric', month: 'long' }) : m.periodo === 'mes' ? fecha(m.inicio, { month: 'long' }) : m.inicio.slice(0, 4)
@@ -15,7 +15,7 @@ export const Meta = ({ m }: { m: TMeta }) => {
     <header><h3>{PERIODOS[m.periodo]}: {frase(m)}</h3><Estrellas n={m.cumplida ? m.estrellas : 0} de={m.estrellas} /></header>
     {puntos ? <div className="marcas" role="img" aria-label={`${m.progreso} de ${m.objetivo}`}>{Array.from({ length: m.objetivo }, (_, i) => <i key={i} className={i < m.progreso ? 'si' : ''} />)}</div>
       : <div className="tira" role="img" aria-label={`${Math.round(k * 100)} por ciento`}><i style={{ '--v': k } as any} /></div>}
-    <p>{m.cumplida ? <><Check />Cumplida: +{fmt(m.premio)} XP</> : <>{m.tipo === 'dias' ? `Vas ${m.progreso}` : `Vas ${horas(m.progreso)}`}, hasta el {fecha(m.fin, { day: 'numeric', month: 'long' })}. Vale {fmt(m.premio)} XP.</>}</p>
+    <p>{m.cumplida ? <><Check />Cumplida: {plural(m.estrellas, 'estrella', 'estrellas')}</> : <>{m.tipo === 'dias' ? `Vas ${m.progreso}` : `Vas ${horas(m.progreso)}`}, hasta el {fecha(m.fin, { day: 'numeric', month: 'long' })}. Vale {plural(m.estrellas, 'estrella', 'estrellas')}.</>}</p>
   </article>
 }
 
@@ -36,7 +36,7 @@ export default function Metas() {
 }
 function Nueva({ d }: { d: Datos }) {
   const [per, setPer] = useState<Periodo | 'todas'>('todas'), base: Periodo = per === 'todas' ? 'semana' : per
-  const [tipo, setTipo] = useState<'dias' | 'minutos'>('dias'), [obj, setObj] = useState(3), [rep, setRep] = useState(true), [sim, setSim] = useState<{ estrellas: number; premio: number }>()
+  const [tipo, setTipo] = useState<'dias' | 'minutos'>('dias'), [obj, setObj] = useState(3), [rep, setRep] = useState(true), [sim, setSim] = useState<{ estrellas: number }>()
   const min = tipo === 'dias' ? { semana: 1, mes: 4, anio: 52 }[base] : { semana: 30, mes: 120, anio: 1800 }[base], max = tipo === 'dias' ? LARGO[base] : { semana: 600, mes: 2600, anio: 31200 }[base], salto = tipo === 'dias' ? (base === 'anio' ? 5 : 1) : { semana: 15, mes: 60, anio: 600 }[base]
   useEffect(() => { const f = d.fijas[base]; if (f && per !== 'todas') { setTipo(f.tipo); setObj(f.objetivo) } else setObj(tipo === 'dias' ? { semana: 3, mes: 12, anio: 150 }[base] : { semana: 150, mes: 600, anio: 7800 }[base]) }, [per])
   useEffect(() => { let vivo = true; rpc('simular_meta', { p_periodo: base, p_inicio: d.hoy, p_tipo: tipo, p_objetivo: obj }).then(x => vivo && setSim(x), () => { /* la vista previa es opcional; al guardar se avisa */ }); return () => { vivo = false } }, [base, tipo, obj])
@@ -61,7 +61,7 @@ function Nueva({ d }: { d: Datos }) {
     <Elegir etiqueta="Qué medir" clase="chicos" valor={tipo} cambiar={cambiarTipo} opciones={[{ id: 'dias', nombre: 'Días que me muevo' }, { id: 'minutos', nombre: 'Minutos' }]} />
     <div className="minutos"><button className="redondo" aria-label="Menos" onClick={() => poner(obj - salto)}><Minus /></button><label><output>{tipo === 'dias' ? obj : horas(obj)}</output><span>{tipo === 'dias' ? 'días' : ''} por {{ semana: 'semana', mes: 'mes', anio: 'año' }[base]}</span></label><button className="redondo" aria-label="Más" onClick={() => poner(obj + salto)}><Plus /></button></div>
     <label className="deslizar"><span className="solo-lector">Objetivo</span><input type="range" min={min} max={max} step={tipo === 'dias' ? 1 : salto} value={obj} style={{ '--p': (obj - min) / (max - min) } as any} onChange={e => poner(+e.target.value)} /></label>
-    <div className="vale"><Estrellas n={sim?.estrellas ?? 0} /><p>{sim ? <><b>+{fmt(sim.premio)} XP</b> cada {{ semana: 'semana', mes: 'mes', anio: 'año' }[base]} que la cumplas</> : ' '}</p></div>
+    <div className="vale"><Estrellas n={sim?.estrellas ?? 0} /><p>{sim ? <><b>{plural(sim.estrellas, 'estrella', 'estrellas')}</b> cada {{ semana: 'semana', mes: 'mes', anio: 'año' }[base]} que la cumplas</> : ' '}</p></div>
     <Llave valor={rep} cambiar={setRep} ayuda="Se renueva sola en cada período.">Repetir siempre</Llave>
     <Boton className="b-grande" hacer={guardar}>Comprometerme</Boton>
   </section>

@@ -34,7 +34,7 @@ export async function base() {
   }
   const hoy = (await db.query<{ d: string }>(`select ((now() at time zone 'America/Argentina/Buenos_Aires')::date)::text d`)).rows[0].d
   const dia = (n: number) => { const d = new Date(hoy + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10) }
-  const cargar = (u: string, deporte: string, esfuerzo: string, minutos: number, n = 0, clave = randomUUID()) =>
-    como(u, 'cargar_actividad', { p_deporte: deporte, p_esfuerzo: esfuerzo, p_minutos: minutos, p_fecha: dia(n), p_clave: clave })
+  const cargar = (u: string, deporte: string, esfuerzo: string | null, minutos: number, n = 0, clave = randomUUID(), dato: number | null = null) =>
+    como(u, 'cargar_actividad', { p_deporte: deporte, p_esfuerzo: esfuerzo, p_minutos: minutos, p_fecha: dia(n), p_clave: clave, p_dato: dato })
   return { db, como, persona, cargar, hoy, dia }
 }

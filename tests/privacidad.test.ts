@@ -35,18 +35,15 @@ test('privacidad: sin puerta trasera a tablas, perfiles ni peso', async () => {
   await assert.rejects(como(b, 'admin_panel', { p_buscar: '' }), /solo para quien administra/)
 })
 
-test('administración: suspender, reglas versionadas, auditoría y borrado', async () => {
+test('administración: suspender, auditoría y borrado', async () => {
   const { db, como, persona, cargar } = await base()
   const [jefe, z] = [await persona('Jefe'), await persona('Zoe')]
   await db.query('update app.perfiles set es_admin = true where id = $1', [jefe])
-  const r = await cargar(z, 'caminar', 'suave', 20)
-  await como(jefe, 'admin_reglas', { p_valores: { por_minuto: 5 } })
-  assert.equal((await cargar(z, 'caminar', 'suave', 20)).ganado, 100, 'lo nuevo usa la regla nueva y lo viejo no cambia')
-  assert.equal(r.ganado, 70)
+  await cargar(z, 'caminar', 'suave', 20)
   await como(jefe, 'admin_persona', { p_id: z, p_accion: 'suspender', p_valor: null })
   await assert.rejects(cargar(z, 'caminar', 'suave', 20), /suspendida/)
   await assert.rejects(como(jefe, 'admin_persona', { p_id: jefe, p_accion: 'borrar', p_valor: null }), /propia cuenta/)
   await como(jefe, 'admin_persona', { p_id: z, p_accion: 'borrar', p_valor: null })
   const p = await como(jefe, 'admin_panel', { p_buscar: '' })
-  assert.equal(p.personas, 1); assert.equal(p.actividades, 0); assert.equal(p.auditoria.length, 3)
+  assert.equal(p.personas, 1); assert.equal(p.actividades, 0); assert.equal(p.auditoria.length, 2)
 })

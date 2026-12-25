@@ -2,7 +2,7 @@
 
 ## 1. Para salir a la luz
 - [x] Supabase real, ingreso con código y con Google, y recordatorio por mail.
-- [ ] Correr la [actualización de la base](PUESTA_EN_MARCHA.md) (parte C).
+- [ ] Correr las [actualizaciones de la base](PUESTA_EN_MARCHA.md) 0005 y 0006, en ese orden (parte C).
 - [ ] Confirmar el aviso diario en un Android y en un iPhone reales.
 - [ ] Conectar el Garmin de quien administra (parte K): se probó con respuestas simuladas, falta con una clave real.
 - [x] Completar el mail de contacto.
@@ -27,7 +27,7 @@
 - [ ] Alta masiva por invitación.
 
 ## Límites conocidos
-- El panel permite activar, desactivar y renombrar deportes, pero no crear: cada uno necesita sus tres valores MET oficiales. Se agregan en una migración.
+- El panel permite activar, desactivar y renombrar deportes, pero no crear: cada uno necesita sus valores MET oficiales. Se agregan en una migración.
 - Avisos al celular: hasta 300 por hora con Apps Script. En iPhone, solo con la app fijada en el inicio.
 - Las frases son 24 y después se repiten.
 - Hasta 100 recordatorios por día con Gmail gratuito. Con más usuarios hace falta un servicio de envío.

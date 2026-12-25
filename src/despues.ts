@@ -16,10 +16,10 @@ const CONSEJOS: [(h: Hecho) => boolean, Consejo][] = [
   [() => true, { titulo: 'Para comer hoy', texto: 'Medio plato de verduras y una fruta de postre. Con eso al mediodía y a la noche estás cerca de los 400 gramos diarios que recomienda la OMS.', fuente: 'comida' }],
 ]
 /** Un consejo que corresponde a lo que se cargó. Cambia de una actividad a otra, pero es siempre el mismo para la misma. */
-export function consejo(a: { id: string; deporte: string; minutos: number; esfuerzo: string }, cat?: Catalogo): Consejo | null {
+export function consejo(a: { id: string; deporte: string; minutos: number; met: number }, cat?: Catalogo): Consejo | null {
   const d = cat?.deportes.find(x => x.id === a.deporte)
   if (!d) return null
-  const h: Hecho = { deporte: a.deporte, minutos: a.minutos, fuerza: d.fuerza, aerobico: d.aerobico, met: d.met[a.esfuerzo as 'medio']?.valor ?? 4 }
+  const h: Hecho = { deporte: a.deporte, minutos: a.minutos, fuerza: d.fuerza, aerobico: d.aerobico, met: a.met }
   const sirven = CONSEJOS.filter(([va]) => va(h)).map(([, c]) => c)
   return sirven[[...a.id].reduce((s, c) => s + c.charCodeAt(0), 0) % sirven.length]
 }

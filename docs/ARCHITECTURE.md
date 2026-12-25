@@ -37,13 +37,13 @@ Si cambia una migración, la base de prueba se rearma sola y se pierden sus dato
 | `src/Figura.tsx`, `src/atletas.json`, `public/atleta/` | El atleta animado: componente, medidas e imágenes |
 | `scripts/atleta/` | Modelo 3D y gestos. Generan las imágenes con `npm run atleta` |
 | `src/salud.ts` | Datos de salud con fuente |
-| `src/reglas.ts` | Copia de las reglas para la vista previa del XP |
+| `src/reglas.ts` | Copia de las reglas para la vista previa de las calorías |
 | `src/estilos.css` | Todo el estilo |
-| `supabase/migrations/` | Tablas, catálogo, motor de XP y funciones públicas |
+| `supabase/migrations/` | Tablas, catálogo, motor de calorías y funciones públicas |
 | `supabase/plantillas/` | Mail con el código |
 | `supabase/local/` | Solo para pruebas. Nunca en Supabase |
 | `supabase/instalar.sql` | Las migraciones en un solo archivo. Se genera con `npm run sql` |
-| `supabase/actualizar-0005.sql` | Lo mismo, para una base que ya está andando. Uno por cada migración posterior a la instalación |
+| `supabase/actualizar-0005.sql`, `actualizar-0006.sql` | Lo mismo, para una base que ya está andando. Uno por cada migración posterior a la instalación |
 | `src/frases.json` | 24 frases textuales de deportistas argentinos, con medio y enlace. Las usan el inicio y el aviso |
 | `src/comunidad.ts` | Mensajes sin leer, planes próximos, desafío y lo que llegó del reloj, en una sola consulta |
 | `src/reloj.ts` | Lee archivos FIT, TCX, GPX y ZIP en el dispositivo |
@@ -64,14 +64,14 @@ Los enlaces que se comparten van siempre por la raíz (`/?i=`, `/?p=`, `/?plan=`
 ## Qué pasa al cargar una actividad
 
 1. La pantalla llama a `cargar_actividad` con una clave única: un doble toque no carga dos veces.
-2. Postgres valida, busca el MET, calcula energía y guarda.
-3. `app.recalcular(persona, fecha)` toma un candado por persona y rehace el día: actividades, ×2, día activo, metas e insignias.
+2. Postgres valida, busca el MET (por la velocidad o los vatios; si no hay, por la opción elegida), calcula energía y guarda.
+3. `app.recalcular(persona, fecha)` toma un candado por persona y rehace el día: calorías de cada actividad, metas e insignias.
 4. `app.ajustar_xp` compara lo que hay en el libro con lo que debería haber y agrega solo la diferencia.
 5. Vuelve el resultado y arranca el festejo.
 
 ## Pruebas
 
-`npm test` levanta Postgres en memoria, corre las migraciones y llama a las funciones con los mismos roles que usa Supabase. Cubre XP, topes, repetición, metas, racha, ×2, competencias, permisos, privacidad, administración, catálogo MET y el script de Google con sus servicios simulados.
+`npm test` levanta Postgres en memoria, corre las migraciones y llama a las funciones con los mismos roles que usa Supabase. Cubre calorías, intensidad, repetición, metas, racha, actividades compartidas, paso de XP a calorías, competencias, permisos, privacidad, administración, catálogo MET y el script de Google con sus servicios simulados.
 
 ## Aviso diario
 
@@ -81,14 +81,18 @@ El aviso figura activo solo si coinciden el celular y el servidor. Si algo falla
 
 ## Reloj
 
-Dos caminos que terminan en las mismas reglas de XP:
+Dos caminos que terminan en las mismas reglas:
 
 - **Archivo, para cualquiera.** `src/reloj.ts` lo lee en el dispositivo y completa la pantalla de carga; la persona confirma. El archivo no se sube.
 - **Garmin automático, para quien administra.** `garmin.gs` cambia la clave personal por un pase de 24 horas, pide los últimos tres días y llama a `reloj`, que exige la misma clave que `recordatorios`. `app.importar` descarta lo ya traído (`app.externas`) y lo que la persona ya cargó a mano, traduce el tipo (`app.tipos_reloj`) y pasa por `app.insertar_actividad` y `app.recalcular`.
 
 ## Web nueva con base anterior
 
-La web se publica sola; la base se actualiza a mano. Por eso las pantallas nuevas preguntan con `useNueva()` si la base ya tiene la 0005 y, si no, muestran lo de antes.
+La web se publica sola; la base se actualiza a mano. Por eso las pantallas nuevas preguntan con `useNueva()` si la base ya tiene la 0005 y, si no, muestran lo de antes. La unidad también la dice la base: `yo()` devuelve `unidad` desde la 0006, y mientras no venga la app sigue mostrando XP y suave, medio y fuerte.
+
+## La sesión
+
+Queda guardada en el dispositivo y se renueva sola. Si no hay señal o el servidor tarda, la app espera y reintenta: solo vuelve a pedir el mail cuando el servidor dice que la sesión ya no vale, o al tocar «Salir». En iPhone, el ícono del inicio guarda su sesión aparte de Safari: hay que entrar una vez desde el ícono.
 
 ## Sin conexión y versiones nuevas
 

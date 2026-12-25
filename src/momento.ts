@@ -1,4 +1,4 @@
-import { fmt, horas, plural } from './comunes'
+import { fmt, horas, plural, UN } from './comunes'
 import { cuandoPlan, van, type Comunidad, type Resumen } from './comunidad'
 import type { DatosInicio } from './pantallas/Inicio'
 import type { Reglas } from './reglas'
@@ -8,8 +8,8 @@ export interface Momento { texto: string; detalle?: string; href?: string }
 
 export function momento(d: DatosInicio, r: Reglas, com?: Comunidad, resumen?: Resumen, ahora = new Date()): Momento {
   const hora = ahora.toTimeString().slice(0, 5), activo = r.dia_activo_minutos, hoy = d.semana.find(x => x.fecha === d.hoy), quieto = (hoy?.minutos ?? 0) < activo
-  if (!d.xp) return { texto: 'Diez minutos y arrancás', detalle: `Una caminata corta ya es un día en movimiento: +${r.dia_activo} XP extra.` }
-  if (resumen?.actividades) return { texto: 'Tu semana está lista', detalle: `${plural(resumen.dias, 'día', 'días')} en movimiento y ${fmt(resumen.xp)} XP. Miralo en medio minuto.`, href: '/semana' }
+  if (!d.xp) return { texto: 'Diez minutos y arrancás', detalle: `Una caminata corta ya cuenta como un día en movimiento.` }
+  if (resumen?.actividades) return { texto: 'Tu semana está lista', detalle: `${plural(resumen.dias, 'día', 'días')} en movimiento y ${fmt(resumen.xp)} ${UN}. Miralo en medio minuto.`, href: '/semana' }
 
   const plan = com?.planes.find(p => p.voy && p.fecha === d.hoy)
   if (plan) {
@@ -19,19 +19,19 @@ export function momento(d: DatosInicio, r: Reglas, com?: Comunidad, resumen?: Re
   }
 
   const meta = d.metas.find(m => !m.cumplida && (m.tipo === 'dias' ? m.objetivo - m.progreso === 1 && quieto : m.objetivo - m.progreso <= 40))
-  if (meta) return { texto: meta.tipo === 'dias' ? 'Te falta un día para tu meta' : `Te faltan ${horas(meta.objetivo - meta.progreso)} para tu meta`, detalle: `${meta.tipo === 'dias' ? 'Si te movés hoy, la cumplís' : 'Es una salida corta'}: +${fmt(meta.premio)} XP.` }
+  if (meta) return { texto: meta.tipo === 'dias' ? 'Te falta un día para tu meta' : `Te faltan ${horas(meta.objetivo - meta.progreso)} para tu meta`, detalle: `${meta.tipo === 'dias' ? 'Si te movés hoy, la cumplís' : 'Es una salida corta'}.` }
 
   if (quieto) {
-    if (!d.racha) return { texto: 'Diez minutos y arranca tu racha', detalle: `Un día en movimiento suma +${r.dia_activo} XP extra.` }
+    if (!d.racha) return { texto: 'Diez minutos y arranca tu racha', detalle: 'Una caminata corta ya cuenta como un día en movimiento.' }
     // Un descanso por semana no corta la racha (docs/GAMIFICATION.md).
     const libre = !d.semana.some(x => x.fecha < d.hoy && x.minutos < activo)
     if (libre && d.racha > 2 && hora >= '21:00') return { texto: 'Hoy podés descansar', detalle: `Tu racha de ${d.racha} días sigue igual: tenés un descanso por semana.` }
-    return { texto: `Diez minutos y tu racha llega a ${d.racha + 1}`, detalle: libre ? 'Y si hoy toca descansar, no se corta: tenés un descanso por semana.' : `Un día en movimiento suma +${r.dia_activo} XP extra.` }
+    return { texto: `Diez minutos y tu racha llega a ${d.racha + 1}`, detalle: libre ? 'Y si hoy toca descansar, no se corta: tenés un descanso por semana.' : 'Una caminata corta alcanza.' }
   }
 
   const nivel = d.nivel.hasta ? d.nivel.hasta - d.xp : Infinity, record = d.xp_record - d.xp_semana, oms = 150 - (d.salud?.equivalentes ?? 0), fuerza = 2 - (d.salud?.dias_fuerza ?? 0)
-  if (nivel <= 200) return { texto: `A ${fmt(nivel)} XP de ${d.nivel.siguiente}`, detalle: 'Ahí te espera el nivel siguiente.', href: '/niveles' }
-  if (d.xp_record > 0 && record >= 0 && record <= 150) return { texto: `A ${fmt(record + 1)} XP de tu mejor semana`, detalle: `Tu marca es ${fmt(d.xp_record)}.` }
+  if (nivel <= 200) return { texto: `A ${fmt(nivel)} ${UN} de ${d.nivel.siguiente}`, detalle: 'Ahí te espera el nivel siguiente.', href: '/niveles' }
+  if (d.xp_record > 0 && record >= 0 && record <= 150) return { texto: `A ${fmt(record + 1)} ${UN} de tu mejor semana`, detalle: `Tu marca es ${fmt(d.xp_record)}.` }
   if (oms > 0) return { texto: 'Hoy ya te moviste', detalle: `Con ${oms} minutos moderados más, llegás a lo que recomienda la OMS por semana.` }
   if (fuerza > 0) return { texto: 'Hoy ya te moviste', detalle: `Te ${fuerza === 1 ? 'falta un día' : 'faltan dos días'} de fuerza para completar la recomendación de la OMS.` }
   return { texto: 'Semana completa', detalle: 'Llegaste a lo que recomienda la OMS en minutos y en fuerza.' }

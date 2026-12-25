@@ -5,7 +5,7 @@
 | Riesgo | Protección |
 |---|---|
 | Leer datos ajenos | Tablas en un esquema que la API no expone, sin permisos para la web y con RLS sin políticas. Cada función controla quién pregunta |
-| Inventarse XP | El navegador manda deporte, esfuerzo, minutos y fecha. El cálculo es de Postgres |
+| Inventarse calorías | El navegador manda deporte, distancia u opción, minutos y fecha. El cálculo es de Postgres, que rechaza velocidades y vatios imposibles |
 | Cobrar dos veces | Clave única por carga, candado por persona y libro que solo agrega diferencias |
 | Hacerse administrador | `es_admin` solo cambia por SQL, desde el panel de Supabase |
 | Deducir el peso de alguien | Rankings con 70 kg para todos y sin calorías en perfiles ajenos |

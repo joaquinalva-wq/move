@@ -7,26 +7,28 @@ La misma explicación, para usuarios, está en la app en `/metodo`.
 - **MET:** del Compendio 2024 de Actividades Físicas para Adultos, con su código, **sin modificar**. `tests/met-oficiales.json` guarda los valores publicados y una prueba compara todo el catálogo contra ellos.
 - **Energía activa:** `(MET − 1) × 3,5 × kg × minutos / 200`. Es la que se muestra. Resta el reposo, que se gasta igual sentado; por eso da menos que otras aplicaciones.
 - **Energía total:** `MET × 3,5 × kg × minutos / 200`.
-- **Peso:** el que cargó la persona, opcional; si no, 70 kg. En rankings siempre 70 kg.
+- **Peso:** el que cargó la persona, opcional; si no, 70 kg. En rankings, niveles y totales, siempre 70 kg: así se compara lo que se hizo y nadie puede deducir el peso de otro.
 - "Aproximada" señala las actividades que no figuran con ese nombre en el Compendio y usan la más parecida.
+
+## Intensidad: de lo más exacto a lo menos
+
+Nadie elige "suave, medio o fuerte". En este orden:
+
+1. **Una medida.** Caminar, correr, bici, patín y natación: distancia y tiempo dan la velocidad. Bici fija y remo: los vatios promedio del tablero. El Compendio tiene un MET por escalón y se usa el que ya se alcanzó, sin interpolar. Se rechazan velocidades y vatios imposibles.
+2. **Qué hiciste.** Opciones con las palabras del Compendio, que cualquiera puede comprobar: partido o entrenamiento, dobles o singles, con subidas o en llano.
+3. **La prueba del habla**, donde no hay otra referencia: si podías charlar, moderado; si solo salían palabras sueltas, intenso. Es la que recomiendan los [CDC](https://www.cdc.gov/physical-activity-basics/measuring/index.html).
+
+Los límites de velocidad son los más bajos de cada fila del Compendio, pasados de millas por hora a km/h. Qué opción aparece marcada de entrada, los máximos creíbles y las frases cortas son decisiones de MOVE.
 
 ## Lo que llega del reloj
 
-Se usan el deporte, la duración y la velocidad. Las calorías del reloj no se importan: MOVE calcula las suyas igual para todos. El esfuerzo sale de la velocidad media en los tres deportes donde el Compendio la usa para distinguir intensidades; en el resto se toma **medio**.
-
-| km/h | Suave | Medio | Fuerte |
-|---|---|---|---|
-| Correr | menos de 8 | 8 a 9,6 | 9,7 o más |
-| Caminar | menos de 4,5 | 4,5 a 5,5 | 5,6 o más |
-| Bici | menos de 16 | 16 a 22,4 | 22,5 o más |
-
-Los cortes son una decisión de MOVE a partir de esos rangos de velocidad. Con el archivo, la persona puede cambiar el esfuerzo antes de guardar.
+Se usan el deporte, la duración y la distancia, con los mismos escalones de arriba. En los deportes sin distancia se toma la opción habitual; con el archivo, la persona puede cambiarla antes de guardar. Las calorías del reloj no se importan: MOVE calcula las suyas igual para todos.
 
 ## Semana según la OMS
 
 Recomendación para adultos: 150 a 300 minutos de actividad aeróbica moderada, o 75 a 150 de vigorosa, más fuerza dos o más días.
 
-- **Minutos equivalentes:** aeróbicas de 3 a 5,9 MET valen 1; de 6 o más, 2; por debajo de 3, no cuentan (pero suman XP).
+- **Minutos equivalentes:** aeróbicas de 3 a 5,9 MET valen 1; de 6 o más, 2; por debajo de 3, no cuentan (pero suman calorías).
 - **MET-minutos:** MET × minutos. **MET marginales-hora:** (MET − 1) × horas, la unidad de Garcia 2023.
 - **Fuerza:** días de la semana con al menos una actividad de fuerza.
 
@@ -57,4 +59,4 @@ Recomendación para adultos: 150 a 300 minutos de actividad aeróbica moderada, 
 
 ## Lo que no se puede afirmar
 
-El gasto real varía mucho entre personas de igual peso. El esfuerzo es autopercibido. Los estudios son observacionales. El XP es un puntaje de juego, no una medida de salud.
+El gasto real varía mucho entre personas de igual peso. Sin distancia ni vatios, la intensidad depende de lo que la persona elige. Los estudios son observacionales. Más calorías no es igual a más salud: por eso la semana de la OMS se muestra aparte.

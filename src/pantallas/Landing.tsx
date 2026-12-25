@@ -4,11 +4,9 @@ import { Frases } from './Frases'
 import { Cuadro, Figura } from '../Figura'
 import { A } from '../ruta'
 import { Elegir, Estrellas, fmt, guardado, Marca } from '../comunes'
-import { ESFUERZOS, REGLAS, RITMO, xpBase, type Esfuerzo } from '../reglas'
+import { animo, kcalDe, MET_5K, MET_CAMINATA, PORTADA } from '../reglas'
 import { DOSIS, FUENTES, PLATO } from '../salud'
 import { Pie } from './Pie'
-
-const DEPORTES = [['caminar', 'Caminar'], ['patada', 'Fútbol'], ['raqueta', 'Pádel'], ['bici', 'Bici'], ['fuerza', 'Gimnasio'], ['baile', 'Bailar'], ['nadar', 'Nadar'], ['yoga', 'Yoga'], ['correr', 'Correr'], ['trepar', 'Escaleras']] as const
 
 export function Landing() {
   const dentro = !!guardado.leer('dentro')
@@ -33,28 +31,27 @@ export function Landing() {
 }
 
 function Entrada({ dentro }: { dentro: boolean }) {
-  const [pose, setPose] = useState('patada'), [min, setMin] = useState(45), [esf, setEsf] = useState<Esfuerzo>('medio'), tocado = useRef(false)
+  const [cual, setCual] = useState(1), [min, setMin] = useState(45), tocado = useRef(false)
   // Hasta que la persona elige, el atleta va cambiando de deporte: todo cuenta.
   useEffect(() => {
-    const t = setInterval(() => { if (!tocado.current && document.visibilityState === 'visible') setPose(p => DEPORTES[(DEPORTES.findIndex(d => d[0] === p) + 1) % DEPORTES.length][0]) }, 4200)
+    const t = setInterval(() => { if (!tocado.current && document.visibilityState === 'visible') setCual(i => (i + 1) % PORTADA.length) }, 4200)
     return () => clearInterval(t)
   }, [])
-  const xp = xpBase(min, esf), toque = () => { tocado.current = true }
+  const [, pose, , met, como] = PORTADA[cual], toque = () => { tocado.current = true }
   return <header className="entrada">
     <div className="tapa"><Marca /><nav aria-label="Principal"><a href="#como">Cómo funciona</a><a href="#salud">Salud</a><A href={dentro ? '/inicio' : '/ingresar'} className="b b-fantasma">{dentro ? 'Mi inicio' : 'Entrar'}</A></nav></div>
     <div className="entrada-escena">
       <div className="entrada-texto">
         <h1><span>Todo lo que </span><span>te movés, </span><span>suma.</span></h1>
-        <p>Contá qué hiciste y cuánto tiempo. En segundos se vuelve XP, el puntaje de tu constancia.</p>
+        <p>Contá qué hiciste y cuánto tiempo. En segundos sabés cuántas calorías sumaste.</p>
       </div>
-      <Figura pose={pose} ritmo={RITMO[esf]} rastro={5} ropa="blanca" titulo="Un atleta en movimiento que deja una imagen de cada paso que dio" />
+      <Figura pose={pose} ritmo={animo(met)} rastro={5} ropa="blanca" titulo="Un atleta en movimiento que deja una imagen de cada paso que dio" />
     </div>
     <form className="prueba-xp" onSubmit={e => e.preventDefault()} aria-label="Probá cuánto suma"><div className="prueba-dentro">
-      <div className="fichas" role="group" aria-label="Actividad">{DEPORTES.map(([p, n]) => <button type="button" key={p} aria-pressed={p === pose} onClick={() => { toque(); setPose(p) }}>{n}</button>)}</div>
+      <div className="fichas" role="group" aria-label="Actividad">{PORTADA.map(([id, , n], i) => <button type="button" key={id} aria-pressed={i === cual} onClick={() => { toque(); setCual(i) }}>{n}</button>)}</div>
       <div className="prueba-fila">
         <label className="deslizar"><span><b>{min}</b> minutos</span><input type="range" min={5} max={90} step={5} value={min} style={{ '--p': (min - 5) / 85 } as any} onChange={e => { toque(); setMin(+e.target.value) }} /></label>
-        <Elegir etiqueta="Esfuerzo" valor={esf} opciones={ESFUERZOS.map(({ id, nombre }) => ({ id, nombre }))} cambiar={v => { toque(); setEsf(v) }} />
-        <output className="placa-xp">+{xp} <small>XP</small></output>
+        <output className="placa-xp"><span>+{kcalDe(met, min)} <small>kcal</small></span><i>{como}</i></output>
         <A href={dentro ? '/cargar' : '/ingresar'} className="b b-xp b-grande">Empezar<ArrowRight /></A>
       </div>
     </div></form>
@@ -62,10 +59,10 @@ function Entrada({ dentro }: { dentro: boolean }) {
 }
 
 const PASOS = [
-  { pose: 'raqueta', titulo: 'Contás qué hiciste', texto: 'Elegís entre 50 actividades, ponés los minutos y qué tanto te costó. Vale el partido del martes y vale la caminata al súper. Te creemos: nadie te pide pruebas.' },
-  { pose: 'salto', titulo: 'Se convierte en XP', texto: `Cada minuto da ${REGLAS.por_minuto} XP, un poco más si te esforzaste. Y cada día que te movés al menos ${REGLAS.dia_activo_minutos} minutos te llevás ${REGLAS.dia_activo} XP extra. Con XP subís de Primer paso a Leyenda del movimiento, y lo ganado no se pierde.` },
-  { pose: 'baile', titulo: 'Con alguien, vale doble', texto: 'Compartís un código o un enlace, la otra persona carga lo suyo y vos confirmás. Los minutos que hicieron juntos suman el doble para los dos.' },
-  { pose: 'trepar', titulo: 'Te ponés metas', texto: 'Por semana, por mes o por año, iguales o distintas. Cuanto más exigente la meta, más estrellas y más XP cuando la cumplís. Si no llegás, no perdés nada: empezás otra.' },
+  { pose: 'raqueta', titulo: 'Contás qué hiciste', texto: 'Elegís entre 50 actividades, ponés los minutos y listo. Vale el partido del martes y vale la caminata al súper. Te creemos: nadie te pide pruebas.' },
+  { pose: 'salto', titulo: 'Se convierte en calorías', texto: `Si mediste la distancia, sale tu velocidad y de ahí las calorías: 5 km en 30 minutos son ${kcalDe(MET_5K, 30)}. Si no la mediste, elegís la frase que cuenta cómo fue. Con lo que sumás vas de Primer paso a Leyenda del movimiento, y no se pierde.` },
+  { pose: 'baile', titulo: 'Con alguien cuesta menos faltar', texto: 'Publicás cuándo y dónde vas a moverte y quien quiera se suma. Después compartís un código y queda como hecho juntos, con insignias que solo se ganan de a dos.' },
+  { pose: 'trepar', titulo: 'Te ponés metas', texto: 'Por semana, por mes o por año, iguales o distintas. Cuanto más exigente la meta, más estrellas cuando la cumplís. Si no llegás, no perdés nada: empezás otra.' },
 ]
 function ComoFunciona() {
   const [paso, setPaso] = useState(0), lista = useRef<HTMLOListElement>(null)
@@ -78,22 +75,22 @@ function ComoFunciona() {
   return <section className="como" id="como">
     <div className="como-fijo" aria-hidden="true">
       <div className={'como-figuras' + (paso === 2 ? ' dos' : '')}><Figura pose={p.pose} />{paso > 0 && <Figura pose="baile" ropa="negra" />}</div>
-      <div className="como-extra">{paso === 1 ? <span className="como-xp">+120</span> : paso === 2 ? <span className="como-xp">×2</span> : paso === 3 ? <Estrellas n={4} /> : null}</div>
+      <div className="como-extra">{paso === 1 ? <span className="como-xp">+{kcalDe(MET_5K, 30)}</span> : paso === 3 ? <Estrellas n={4} /> : null}</div>
     </div>
     <div className="como-pasos"><h2>Así funciona</h2><ol ref={lista}>{PASOS.map((q, i) => <li key={q.titulo} data-n={i} className={i === paso ? 'activo' : ''}><h3>{q.titulo}</h3><p>{q.texto}</p></li>)}</ol></div>
   </section>
 }
 
 function Constancia() {
-  const dia = xpBase(20, 'suave') + REGLAS.dia_activo, una = xpBase(90, 'fuerte') + REGLAS.dia_activo
+  const dia = kcalDe(MET_CAMINATA, 30), una = kcalDe(PORTADA.find(p => p[0] === 'correr')![3], 60)
   return <section className="constancia"><div className="ancho">
-    <div className="texto"><h2>Cinco caminatas le ganan a un día heroico.</h2>
-      <p>El puntaje está armado para eso. Caminar 20 minutos cinco días suma más que exprimirse 90 minutos el sábado y desaparecer. Lo que construye el hábito es volver.</p></div>
+    <div className="texto"><h2>Cinco caminatas le ganan a una hora de trote.</h2>
+      <p>Media hora a paso rápido, cinco días, gasta más que correr una hora el sábado y desaparecer. Y son 150 minutos, justo lo que la OMS recomienda por semana.</p></div>
     <div className="duelo">
       <figure className="gana"><div className="duelo-fila" style={{ '--v': 1 } as any}>{[0, 1, 2, 3, 4].map(i => <span key={i} style={{ '--i': i } as any}><Cuadro pose="caminar" i={i * 5} /></span>)}</div>
-        <figcaption><b>{fmt(dia * 5)} XP</b>Cinco caminatas suaves de 20 minutos</figcaption></figure>
+        <figcaption><b>{fmt(dia * 5)} kcal</b>Cinco caminatas rápidas de 30 minutos</figcaption></figure>
       <figure><div className="duelo-fila" style={{ '--v': una / (dia * 5) } as any}><span style={{ '--i': 0 } as any}><Cuadro pose="correr" ropa="negra" /></span></div>
-        <figcaption><b>{fmt(una)} XP</b>Una sesión fuerte de 90 minutos</figcaption></figure>
+        <figcaption><b>{fmt(una)} kcal</b>Una hora de trote</figcaption></figure>
     </div>
   </div></section>
 }
@@ -139,9 +136,9 @@ const EJEMPLO = [['Pádel jueves', 1840, ['raqueta', 'caminar']], ['Las del fond
 function Juntos() {
   return <section className="juntos"><div className="ancho">
     <div className="texto"><h2>Se sostiene mejor con otros.</h2>
-      <p>Armá un grupo con tus amigos, tu curso o tu trabajo y mandá el enlace. O lanzá una competencia: de a uno o en equipos de dos, tres o cuatro, con fecha de cierre y ranking de XP.</p>
-      <p>En los rankings solo se ve tu alias y tus puntos, y si no querés aparecer lo elegís al entrar. Dentro de tu grupo se ve, además, qué actividad cargaste.</p></div>
+      <p>Armá un grupo con tus amigos, tu curso o tu trabajo y mandá el enlace. O lanzá una competencia: de a uno o en equipos de dos, tres o cuatro, con fecha de cierre y ranking de calorías.</p>
+      <p>En los rankings solo se ve tu alias y tus calorías, calculadas como si todos pesaran 70 kg, y si no querés aparecer lo elegís al entrar. Dentro de tu grupo se ve, además, qué actividad cargaste.</p></div>
     <figure><div className="carriles">{EJEMPLO.map(([n, xp, poses], i) => <div className="carril" key={n} style={{ '--v': xp / EJEMPLO[0][1] } as any}><p><b>{n}</b><em>{fmt(xp)}</em></p><div className="carril-pista"><i /><span>{poses.map(p => <Cuadro key={p} pose={p} ropa={i ? 'negra' : 'naranja'} />)}</span></div></div>)}</div>
-      <figcaption>Ejemplo de una competencia en equipos de dos, en XP.</figcaption></figure>
+      <figcaption>Ejemplo de una competencia en equipos de dos, en calorías.</figcaption></figure>
   </div></section>
 }

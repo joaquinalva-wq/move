@@ -6,6 +6,7 @@ export const FUENTES = {
   garcia: { cita: 'Garcia y otros, British Journal of Sports Medicine, 2023', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10423495/', muestra: '196 estudios con más de 30 millones de participantes' },
   pearce: { cita: 'Pearce y otros, JAMA Psychiatry, 2022', url: 'https://pubmed.ncbi.nlm.nih.gov/35416941/', muestra: '15 estudios con 191.130 personas' },
   momma: { cita: 'Momma y otros, British Journal of Sports Medicine, 2022', url: 'https://pubmed.ncbi.nlm.nih.gov/35228201/', muestra: '16 estudios' },
+  habla: { cita: 'CDC, cómo medir la intensidad', url: 'https://www.cdc.gov/physical-activity-basics/measuring/index.html', muestra: '' },
   oms: { cita: 'OMS, actividad física', url: 'https://www.who.int/news-room/fact-sheets/detail/physical-activity', muestra: '' },
   comida: { cita: 'OMS, alimentación saludable, 2026', url: 'https://www.who.int/news-room/fact-sheets/detail/healthy-diet', muestra: '' },
   ding: { cita: 'Ding y otros, British Journal of Sports Medicine, 2022', url: 'https://pubmed.ncbi.nlm.nih.gov/35811091/', muestra: '346.627 personas del Reino Unido' },

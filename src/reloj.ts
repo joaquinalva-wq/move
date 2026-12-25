@@ -1,4 +1,4 @@
-import type { Esfuerzo } from './reglas'
+import type { Medible } from './reglas'
 
 /** Lee el archivo que exporta un reloj (FIT, TCX o GPX, también dentro de un ZIP). Todo pasa en el teléfono: el archivo no se sube. */
 export interface Traida { deporte: string | null; minutos: number; fecha: string; inicio: number; kmh: number | null }
@@ -12,10 +12,11 @@ const TIPOS: [string, RegExp][] = [
   ['marciales', /martial/], ['esqui', /ski|snowboard/], ['patin', /skating/], ['caballo', /horse/], ['golf', /^golf/], ['soga', /jump_rope/], ['bailar', /dance|dancing/]]
 export const deporteDe = (tipo: string) => { const t = tipo.trim().toLowerCase().replace(/[\s-]+/g, '_'); return /transition|wheelchair/.test(t) ? null : TIPOS.find(x => x[1].test(t))?.[0] ?? null }
 
-/** Mismos cortes que app.esfuerzo_reloj: solo cuando el Compendio usa la velocidad para ese deporte. La persona lo puede cambiar. */
-export function esfuerzoDe(deporte: string | null, kmh: number | null): Esfuerzo {
-  const c = ({ correr: [8, 9.7], caminar: [4.5, 5.6], bici: [16, 22.5] } as Record<string, number[]>)[deporte ?? '']
-  return !c || !kmh ? 'medio' : kmh >= c[1] ? 'fuerte' : kmh >= c[0] ? 'medio' : 'suave'
+/** Igual que app.dato_reloj: los kilómetros o los metros de pileta que recorriste. Null si ese deporte no se mide por distancia. */
+export function datoDe(d: Pick<Medible, 'medida' | 'tope'>, kmh: number | null, minutos: number): number | null {
+  if (!kmh || !d.tope || d.medida !== 'km' && d.medida !== 'm') return null
+  const n = d.medida === 'km' ? Math.round(+(Math.min(kmh, d.tope) * minutos / 60 * 100).toFixed(6)) / 100 : Math.round(+(Math.min(kmh / 0.06, d.tope) * minutos).toFixed(6))
+  return n || null
 }
 
 const NO_ES = 'No pudimos leer ese archivo. Tiene que ser el que exporta el reloj: FIT, TCX o GPX.'

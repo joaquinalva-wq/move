@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ArrowLeft } from 'lucide-react'
 import { MODO_PRUEBA, motorDatos, rpc, refrescar, useDatos } from '../datos'
-import { encerrada, esIphone } from '../instalacion'
+import { encerrada, esApp, esIphone } from '../instalacion'
 import { Cuadro, Figura, Icono, Retrato, type Look } from '../Figura'
 import { CUERPOS, PEINADOS } from '../ropas'
 import { A, enlace } from '../ruta'
@@ -22,9 +22,9 @@ function Invitacion({ codigo }: { codigo: string }) {
   const { datos: i } = useDatos<any>('invitacion', { p_codigo: codigo })
   if (!i?.invita) return null
   const { alias } = i.invita
-  return <div className="te-invita"><Avatar de={i.invita} /><p><b>{alias}</b> {i.clase === 'actividad' ? <>dice que hicieron <b>{i.nombre.toLowerCase()}</b> juntos ({cuando(i.fecha, new Date().toLocaleDateString('sv')).toLowerCase()}). Entrá, confirmalo y suman doble.</> : i.clase === 'grupo' ? <>te invita al grupo <b>{i.nombre}</b>. Entrá y ya quedás adentro: se ven entre ustedes el alias, los puntos y lo que cargan.</> : <>te desafía en <b>{i.nombre}</b>. Entrá y sumate con todo lo que te muevas.</>}</p></div>
+  return <div className="te-invita"><Avatar de={i.invita} /><p><b>{alias}</b> {i.clase === 'actividad' ? <>dice que hicieron <b>{i.nombre.toLowerCase()}</b> juntos ({cuando(i.fecha, new Date().toLocaleDateString('sv')).toLowerCase()}). Entrá y sumá lo tuyo.</> : i.clase === 'grupo' ? <>te invita al grupo <b>{i.nombre}</b>. Entrá y ya quedás adentro: se ven entre ustedes el alias, los puntos y lo que cargan.</> : <>te desafía en <b>{i.nombre}</b>. Entrá y sumate con todo lo que te muevas.</>}</p></div>
 }
-const QueEs = () => <p className="nota">En {MARCA.nombre} cargás lo que te movés, desde una caminata hasta un partido, y sumás puntos con tu gente. Gratis. <A href="/">Conocela en un minuto</A>.</p>
+const QueEs = () => <p className="nota">En {MARCA.nombre} cargás lo que te movés, desde una caminata hasta un partido, y sumás calorías con tu gente. Gratis. <A href="/">Conocela en un minuto</A>.</p>
 
 const APlan = () => <p className="invita-plan"><b>Te invitaron a un plan.</b> Entrá y lo ves enseguida: qué, cuándo, dónde y quiénes van.</p>
 export function Ingresar({ codigo: invitacion, plan }: { codigo?: string; plan?: boolean }) {
@@ -37,16 +37,19 @@ export function Ingresar({ codigo: invitacion, plan }: { codigo?: string; plan?:
     <QueEs />
   </Marco>
   const pedir = async () => { await (await motorDatos()).pedirCodigo!(email.trim()); setPedido(true) }
+  // En el iPhone, la app fijada abre a Google en otra ventana y a veces no vuelve: ahí el código por mail va primero.
+  const mailPrimero = esIphone && esApp()
   return <Marco pose="caminar">
     {!pedido ? <>
       <h1>Entrá a {MARCA.nombre}</h1>{invitacion && <Invitacion codigo={invitacion} />}{plan && <APlan />}<p>Si es tu primera vez, la cuenta se crea sola.</p>
       {encerrada ? <div className="aviso-navegador"><p>Google no deja entrar desde adentro de otra app. Usá tu mail acá abajo, o abrí este enlace en {esIphone ? 'Safari' : 'Chrome'}.</p><Boton tipo="suave" hacer={() => copiar(enlace(invitacion ? 'i=' + invitacion : 'ir=inicio'))}>Copiar el enlace</Boton></div>
-        : <Boton className="b-grande" hacer={async () => (await motorDatos()).google!()}>Seguir con Google</Boton>}
+        : !mailPrimero && <Boton className="b-grande" hacer={async () => (await motorDatos()).google!()}>Seguir con Google</Boton>}
       <form className="apilar" onSubmit={e => e.preventDefault()}>
-        <label className="campo"><span>O con tu mail</span><input type="email" autoComplete="email" inputMode="email" required placeholder="nombre@correo.com" value={email} onChange={e => setEmail(e.target.value)} /></label>
+        <label className="campo"><span>{mailPrimero ? 'Tu mail' : 'O con tu mail'}</span><input type="email" autoComplete="email" inputMode="email" required placeholder="nombre@correo.com" value={email} onChange={e => setEmail(e.target.value)} /></label>
         <Boton type="submit" tipo="suave" className="b-grande" disabled={!/^\S+@\S+\.\S+$/.test(email.trim())} hacer={pedir}>Mandame un código</Boton>
       </form>
-      <p className="nota">Te llega un código de 6 números. No hay contraseña para acordarse.</p>
+      <p className="nota">Te llega un código de 6 números, sin contraseña. Es una sola vez: este dispositivo te recuerda.</p>
+      {mailPrimero && <Boton tipo="texto" hacer={async () => (await motorDatos()).google!()}>Prefiero entrar con Google</Boton>}
       <QueEs />
     </> : <>
       <h1>Revisá tu mail</h1><p>Mandamos un código a <b>{email.trim()}</b>. Si no aparece en un minuto, mirá en correo no deseado.</p>
@@ -66,7 +69,7 @@ export function CrearPerfil() {
     <form className="apilar" onSubmit={e => e.preventDefault()}>
       <label className="campo"><span>Alias</span><input autoFocus autoComplete="nickname" maxLength={20} placeholder="Entre 3 y 20 letras, sin espacios" value={alias} onChange={e => setAlias(e.target.value.replace(/\s/g, ''))} /></label>
       <div className="apilar"><h2>Tu atleta</h2><p>Se mueve con vos en todo MOVE. Lo cambiás cuando quieras.</p><ElegirLook look={look} cambiar={c => setLook({ ...look, ...c })} /><ElegirColor color={color} setColor={setColor} /></div>
-      <Llave valor={rk} cambiar={setRk} ayuda="Solo se ven tu alias y tus puntos. Lo podés cambiar cuando quieras.">Aparecer en el ranking público</Llave>
+      <Llave valor={rk} cambiar={setRk} ayuda="Se ven tu alias y tus calorías, calculadas como si todos pesaran 70 kg. Lo podés cambiar cuando quieras.">Aparecer en el ranking público</Llave>
       <Boton type="submit" className="b-grande" disabled={alias.length < 3} hacer={async () => {
         await rpc('crear_perfil', { p_alias: alias, p_en_ranking: rk, p_color: color, p_pose: 'correr', p_zona: Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Argentina/Buenos_Aires' })
         await rpc('actualizar_perfil', { p_cambios: look }).catch(fallo)

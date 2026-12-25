@@ -1,31 +1,23 @@
-# XP, metas y recompensas
+# Calorías, metas y recompensas
 
-Las reglas viven en `app.reglas`, con versión. Cambiarlas desde el panel crea una versión nueva: cada actividad conserva la fórmula con la que se cargó. Los topes diarios, el premio por día y el de metas usan la versión vigente.
+Hay un solo número: las **calorías activas**, las que se gastan por encima de estar quieto. Con ellas se sube de nivel y se arma el ranking. Reemplazaron a los XP con la actualización 0006.
 
-## XP de una actividad
+## Las calorías de una actividad
 
-`minutos (hasta 90) × 2 × esfuerzo`, redondeado.
+`(MET − 1) × 70 kg × horas`, redondeado. El MET sale de la distancia, los vatios o qué se hizo: ver [metodología](SCIENTIFIC_METHODOLOGY.md).
 
-| Esfuerzo | Multiplica | Cómo se reconoce |
-|---|---|---|
-| Suave | 1 | Podía charlar tranquilo |
-| Medio | 1,15 | Hablaba entrecortado |
-| Fuerte | 1,3 | No podía hablar |
+Ejemplo: correr 5 km en 30 minutos son 10 km/h, 9,3 MET: 8,3 × 70 × 0,5 = **291 kcal**.
 
-| Además | Valor |
-|---|---|
-| Tope de actividades por día | 400 XP |
-| Día activo, con 10 minutos o más | +30 XP, una vez por día |
-| Días para atrás | 7 |
-| Máximo por carga y por día | 600 y 1.440 minutos |
+- **70 kg para todos.** Compara lo que se hizo, no el cuerpo. En "Yo" cada uno ve además las suyas con su peso.
+- **Sin bonos, topes ni premios.** Son solo las que se gastaron.
+- **Día activo:** 10 minutos o más. Cuenta para la racha y las metas.
+- **Límites de carga:** hasta 7 días atrás, 600 minutos por actividad y 1.440 por día.
 
-Ejemplo: 45 minutos a esfuerzo medio, primera carga del día: 45 × 2 × 1,15 = 104, más 30 = **134 XP**.
-
-## ×2 por moverse juntos
+## Hecho juntos
 
 1. Quien cargó genera un código. 2. La otra persona se suma y carga lo suyo. 3. Quien creó confirma.
 
-El bono de cada uno es el XP base de los **minutos en común**, y nunca supera su propio XP de la actividad: el máximo es ×2, sean dos o cuarenta. El bono queda fuera del tope de 400. No cambia calorías ni salud.
+Las dos actividades quedan marcadas como hechas juntos y cuentan para las insignias. No cambia las calorías de nadie.
 
 ## Metas
 
@@ -39,21 +31,20 @@ Por días activos o por minutos, para la semana (lunes a domingo), el mes o el a
 | 4 | menos de 80 % | 225 a menos de 300 |
 | 5 | 80 % o más | 300 o más |
 
-| Premio por estrella | Semana 40 | Mes 200 | Año 1.500 |
-|---|---|---|---|
+Una meta cumplida da sus estrellas. No suma calorías.
 
-Reglas para que no se pueda hacer trampa:
+Reglas para que las estrellas valgan:
 
 - **Piso:** días, 1 por semana, 4 por mes, 52 por año. Minutos, 30, 120 y 1.560.
 - No se acepta una meta ya alcanzada ni una para la que no quedan días.
 - Se fija en la primera mitad del período, salvo quien recién llega.
 - Una sola meta por período. "Repetir" la vuelve a crear en cada uno.
-- El premio se cobra una vez. Si se borra una actividad y la meta deja de cumplirse, se revierte.
+- Si se borra una actividad y la meta deja de cumplirse, las estrellas se van.
 - No llegar nunca descuenta.
 
 ## Niveles
 
-| Nivel | Desde |
+| Nivel | Desde, en kcal |
 |---|---|
 | Primer paso | 0 |
 | En movimiento | 500 |
@@ -67,7 +58,7 @@ Cada uno se divide en cinco pasos, para que siempre haya algo cerca.
 
 ## La ropa del atleta
 
-Se gana al subir de nivel: naranja y blanca desde el principio, negra en el 2, azul en el 3, verde en el 4, celeste y blanca en el 5, naranja y negra en el 6 y dorada en el 7. Es solo estética: no cambia el XP.
+Se gana al subir de nivel: naranja y blanca desde el principio, negra en el 2, azul en el 3, verde en el 4, celeste y blanca en el 5, naranja y negra en el 6 y dorada en el 7. Es solo estética: no cambia las calorías.
 
 ## Racha
 
@@ -75,7 +66,7 @@ Días activos seguidos. Un día de descanso por semana no la corta y el día de 
 
 ## Insignias
 
-Arrancaste · Tres en la semana · Semana entera (racha 7) · Ya es costumbre (racha 30) · De a dos · Siempre hay equipo (10 compartidas) · Curioso (5 deportes) · Todoterreno (10) · Diez, cincuenta y cien horas · Semana recomendada (150 minutos equivalentes) · Lo dijiste, lo hiciste (primera meta) · Diamante (meta de 5 estrellas). Una vez ganadas, no se pierden.
+Arrancaste · Tres en la semana · Semana entera (racha 7) · Ya es costumbre (racha 30) · De a dos · Siempre hay equipo (10 compartidas) · Curioso (5 deportes) · Todoterreno (10) · Diez, cincuenta y cien horas · Semana recomendada (150 minutos equivalentes) · Lo dijiste, lo hiciste (primera meta) · Diamante (meta de 5 estrellas) · Empuje de grupo (desafío de la semana). Una vez ganadas, no se pierden.
 
 ## Desafío de la semana
 
@@ -88,14 +79,14 @@ Lo cumple el grupo entero, no una persona contra otra. Hace falta un grupo de do
 | 3 | 3 días activos por persona, sumados |
 | 4 | Que n personas se muevan al menos dos días |
 
-Al cumplirse, quien aportó una actividad esa semana suma **50 XP**, una sola vez aunque esté en varios grupos. No se pierde por lo que borre otra persona.
+Al cumplirse, quien aportó una actividad esa semana gana la insignia **Empuje de grupo**. No se pierde por lo que borre otra persona.
 
 ## Ligas
 
-Cada lunes se arman grupos de unas diez personas con un ritmo parecido en las cuatro semanas anteriores. Solo entra quien aparece en el ranking público. No dan XP.
+Cada lunes se arman grupos de unas diez personas con un ritmo parecido en las cuatro semanas anteriores. Solo entra quien aparece en el ranking público. No suman calorías.
 
 ## Rankings y competencias
 
-- Los rankings de semana y de mes no cuentan premios de metas más largas: una meta anual no decide la semana.
-- Las competencias no cuentan premios de metas ni de desafíos. Solo actividad, día activo y ×2.
+- Por calorías, minutos o días activos. Las competencias, por calorías.
+- Solo cuenta la actividad cargada, así que una semana, un mes y una competencia se miden igual.
 - Equipos de 1 a 4 personas, hasta 366 días.

@@ -2,12 +2,13 @@ import { useMemo, useRef, useState } from 'react'
 import { ArrowLeft, Minus, Plus, Search, Watch } from 'lucide-react'
 import { hacer, useDatos } from '../datos'
 import { ir, useRuta } from '../ruta'
-import { avisar, Boton, cuando, Elegir, Esperando, Fallo, fecha, guardado, sumarDias } from '../comunes'
+import { avisar, Boton, cuando, Elegir, Esperando, Fallo, fecha, fmt, guardado, sumarDias, UN } from '../comunes'
 import { Figura, Icono, poseDe } from '../Figura'
 import { useYo } from '../Adentro'
-import { ESFUERZOS, RITMO, xpBase, type Esfuerzo } from '../reglas'
-import { claveDe, esfuerzoDe, leerReloj, type Traida } from '../reloj'
+import { animo, kcalDe } from '../reglas'
+import { claveDe, datoDe, leerReloj, type Traida } from '../reloj'
 import { celebrar } from './Celebracion'
+import { Intensidad, useIntensidad } from './Intensidad'
 import type { Catalogo, DatosInicio } from './Inicio'
 
 const pelar = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
@@ -28,7 +29,7 @@ export default function Cargar() {
   </div>
 }
 type DelReloj = Traida & { clave: string }
-/** Trae el archivo que exporta el reloj. Se lee en el teléfono y completa el tiempo, el día y el esfuerzo; la persona revisa y suma. */
+/** Trae el archivo que exporta el reloj. Se lee en el teléfono y completa el tiempo, el día y la distancia; la persona revisa y suma. */
 function TraerDelReloj({ cat, traida, alTraer }: { cat: Catalogo; traida: DelReloj | null; alTraer: (r: DelReloj) => void }) {
   const [mal, setMal] = useState('')
   return <div className="del-reloj">
@@ -55,50 +56,49 @@ export function ElegirDeporte({ cat, id, alElegir }: { cat: Catalogo; id?: strin
   return <>
       <label className="buscar"><Search /><span className="solo-lector">Buscar actividad</span><input type="search" placeholder="Buscar: pádel, escaleras, yoga…" value={q} onChange={e => setQ(e.target.value)} /></label>
       {grupos.map(([c, l]) => <div key={c || 'b'}>{c && <h2>{c}</h2>}<div className="deportes">{l.map(d => <button key={d.id} aria-pressed={d.id === id} onClick={() => alElegir(d.id)}><Icono pose={poseDe(d.id, d.pose)} /><span>{d.nombre}</span></button>)}</div></div>)}
-      {!hallados.length && <p>No la tenemos con ese nombre. Elegí la que más se parezca: lo que cuenta es el tiempo y tu esfuerzo.</p>}
+      {!hallados.length && <p>No la tenemos con ese nombre. Elegí la que más se parezca: las calorías van a dar parecido.</p>}
   </>
 }
 
 function Detalle({ d, cat, reloj }: { d: Catalogo['deportes'][number]; cat: Catalogo; reloj: DelReloj | null }) {
-  const antes = JSON.parse(guardado.leer('ultima.' + d.id) ?? 'null') as { m: number; e: Esfuerzo } | null
-  const [min, setMin] = useState(reloj?.minutos ?? antes?.m ?? 45), [esf, setEsf] = useState<Esfuerzo>(reloj ? esfuerzoDe(d.id, reloj.kmh) : antes?.e ?? 'medio'), [hoy] = useState(hoyLocal), [dia, setDia] = useState(reloj?.fecha ?? hoy), [otros, setOtros] = useState(!!reloj && reloj.fecha < sumarDias(hoy, -1))
-  const clave = useRef(reloj?.clave ?? crypto.randomUUID()), xp = xpBase(min || 0, esf, cat.reglas), poner = (m: number) => setMin(Math.max(1, Math.min(600, m)))
+  const antes = JSON.parse(guardado.leer('ultima.' + d.id) ?? 'null') as { m: number; e?: string; d?: number | null } | null
+  const [min, setMin] = useState(reloj?.minutos ?? antes?.m ?? 45), [hoy] = useState(hoyLocal), [dia, setDia] = useState(reloj?.fecha ?? hoy), [otros, setOtros] = useState(!!reloj && reloj.fecha < sumarDias(hoy, -1))
+  const clave = useRef(reloj?.clave ?? crypto.randomUUID()), i = useIntensidad(d, min, reloj ? { dato: datoDe(d, reloj.kmh, reloj.minutos) } : { dato: antes?.d, esfuerzo: antes?.e }), kcal = i.met ? kcalDe(i.met, min || 0) : 0, poner = (m: number) => setMin(Math.max(1, Math.min(600, m)))
   const dias = Array.from({ length: cat.reglas.dias_atras + 1 }, (_, i) => sumarDias(hoy, -i))
-  const { datos: mio } = useDatos<DatosInicio>('inicio'), efecto = mio ? queLogra(d, esf, min, dia, xp, mio, cat) : []
+  const { datos: mio } = useDatos<DatosInicio>('inicio'), efecto = mio ? queLogra(d, i.met, min, dia, kcal, mio, cat) : []
   return <section className="detalle">
-    <div className="detalle-escena"><button className="redondo volver" aria-label="Elegir otra actividad" onClick={() => ir('/cargar', true)}><ArrowLeft /></button><Figura pose={poseDe(d.id, d.pose)} ritmo={RITMO[esf]} /><h2>{d.nombre}</h2></div>
+    <div className="detalle-escena"><button className="redondo volver" aria-label="Elegir otra actividad" onClick={() => ir('/cargar', true)}><ArrowLeft /></button><Figura pose={poseDe(d.id, d.pose)} ritmo={animo(i.met ?? 5)} /><h2>{d.nombre}</h2></div>
     <div className="detalle-datos">
       {reloj && <p className="vino-del-reloj"><Watch />Esto dice tu reloj. Revisalo y sumá.</p>}
       <div className="minutos"><button className="redondo" aria-label="5 minutos menos" onClick={() => poner(min - 5)}><Minus /></button>
         <label><input type="number" inputMode="numeric" min={1} max={600} value={min || ''} onChange={e => setMin(Math.min(600, Math.abs(Math.trunc(+e.target.value))))} aria-label="Minutos" /><span>minutos</span></label>
         <button className="redondo" aria-label="5 minutos más" onClick={() => poner(min + 5)}><Plus /></button></div>
       <Elegir etiqueta="Minutos rápidos" clase="chicos" valor={min} cambiar={setMin} opciones={[15, 30, 45, 60, 90].map(m => ({ id: m, nombre: String(m) }))} />
-      <h3>¿Cuánto te costó?</h3>
-      <Elegir etiqueta="Esfuerzo" clase="esfuerzo" valor={esf} cambiar={setEsf} opciones={ESFUERZOS} />
+      {d.nota && <p className="nota">{d.nota}</p>}
+      <Intensidad d={d} min={min} i={i} />
       <h3>¿Cuándo?</h3>
       {otros ? <Elegir etiqueta="Día" clase="chicos dias" valor={dia} cambiar={setDia} opciones={dias.map(x => ({ id: x, nombre: x === hoy ? 'Hoy' : fecha(x, { weekday: 'short', day: 'numeric' }) }))} />
         : <Elegir etiqueta="Día" clase="chicos" valor={dia} cambiar={v => v === 'mas' ? setOtros(true) : setDia(v)} opciones={[...dias.slice(0, 2).map(x => ({ id: x, nombre: cuando(x, hoy) })), { id: 'mas', nombre: 'Otro día' }]} />}
       {efecto.length > 0 && <ul className="logra" aria-live="polite">{efecto.map(x => <li key={x[0]}><b>{x[0]}</b>{x[1]}</li>)}</ul>}
-      {min > cat.reglas.tope_minutos && <p className="nota">Los puntos cuentan hasta {cat.reglas.tope_minutos} minutos por actividad. Tus calorías y tus minutos se registran completos.</p>}
     </div>
-    <div className="detalle-pie"><Boton tipo="xp" className="b-grande" disabled={!min} hacer={async () => {
-      const r = await hacer('cargar_actividad', { p_deporte: d.id, p_esfuerzo: esf, p_minutos: min, p_fecha: dia, p_clave: clave.current })
+    <div className="detalle-pie"><Boton tipo="xp" className="b-grande" disabled={!min || !i.listo} hacer={async () => {
+      const r = await hacer('cargar_actividad', { p_deporte: d.id, ...i.pedido, p_minutos: min, p_fecha: dia, p_clave: clave.current })
       if (reloj && !r.ganado) { avisar('Esa actividad ya estaba cargada.'); return ir('/inicio', true) }
-      guardado.poner('ultima.' + d.id, JSON.stringify({ m: min, e: esf }))
+      guardado.poner('ultima.' + d.id, JSON.stringify({ m: min, ...i.recuerdo }))
       guardado.poner('usados', JSON.stringify([d.id, ...JSON.parse(guardado.leer('usados') ?? '[]').filter((x: string) => x !== d.id)].slice(0, 6)))
       ir('/inicio', true); celebrar(r, mio)
-    }}>Sumar <b className="ancha">{xp}</b> XP</Boton></div>
+    }}>{UN === 'kcal' && kcal ? <>Sumar <b className="ancha">{fmt(kcal)}</b> kcal</> : 'Sumar'}</Boton></div>
   </section>
 }
 
 /** Para qué sirve esto que está por cargar: vista previa con sus datos de la semana. El cálculo que vale lo hace el servidor. */
-function queLogra(d: Catalogo['deportes'][number], esf: Esfuerzo, min: number, dia: string, xp: number, mio: DatosInicio, cat: Catalogo): [string, string][] {
-  const r = cat.reglas, eseDia = mio.semana.find(x => x.fecha === dia), met = d.met[esf].valor, l: [string, string][] = []
-  if (!min || !eseDia) return l
-  if (eseDia.minutos < r.dia_activo_minutos && eseDia.minutos + min >= r.dia_activo_minutos) l.push([`+${r.dia_activo} XP`, 'extra por un día en movimiento'])
+function queLogra(d: Catalogo['deportes'][number], met: number | undefined, min: number, dia: string, kcal: number, mio: DatosInicio, cat: Catalogo): [string, string][] {
+  const activo = cat.reglas.dia_activo_minutos, eseDia = mio.semana.find(x => x.fecha === dia), l: [string, string][] = []
+  if (!min || !met || !eseDia) return l
+  if (eseDia.minutos < activo && eseDia.minutos + min >= activo) l.push(['Un día más', 'en movimiento esta semana'])
   const eq = d.aerobico && met >= 3 ? min * (met >= 6 ? 2 : 1) : 0, antes = mio.salud?.equivalentes ?? 0
   if (eq) l.push([`${antes + eq} de 150`, antes + eq >= 150 ? 'minutos: llegás a lo que recomienda la OMS' : `minutos de la OMS esta semana${met >= 6 ? ' (lo intenso cuenta doble)' : ''}`])
   if (d.fuerza) l.push(['Fuerza', 'cuenta para los dos días por semana que recomienda la OMS'])
-  if (mio.nivel.hasta && mio.xp + xp >= mio.nivel.hasta) l.push(['Subís', `a ${mio.nivel.siguiente}`])
+  if (mio.nivel.hasta && UN === 'kcal' && mio.xp + kcal >= mio.nivel.hasta) l.push(['Subís', `a ${mio.nivel.siguiente}`])
   return l
 }

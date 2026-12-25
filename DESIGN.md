@@ -27,7 +27,11 @@ typography:
     fontWeight: 400
     lineHeight: 1.5
 rounded:
-  base: "0"
+  control: "8px"
+  chico: "14px"
+  bloque: "20px"
+  grande: "30px"
+  fila: "99px"
   avatar: "50%"
 ---
 
@@ -39,13 +43,13 @@ Describe lo construido. Los valores viven en `src/estilos.css`.
 
 **Cronofotografía.** Un atleta en blanco y negro deja a su paso las exposiciones anteriores del mismo gesto. En la app, cada exposición es un día: la semana se ve como un movimiento que se va completando. Eso es la constancia, dibujada.
 
-Referencia de tono: las marcas deportivas grandes. Tipografía condensada enorme, blanco y negro, bloques rectos y un solo color fuerte. No se usan sus logos, letras ni fotos.
+Referencia de tono: las marcas deportivas grandes. Tipografía condensada enorme, blanco y negro, bloques de puntas redondeadas y un solo color fuerte. No se usan sus logos, letras ni fotos.
 
 ## Reglas
 
-1. **El naranja es la energía:** XP, acción principal y ropa del atleta. La única excepción es la ropa que cada persona ganó (`src/ropas.ts`). Nunca errores ni adornos. Encima va texto negro, nunca blanco.
-2. **El XP es el número más grande de cada pantalla**, en itálica. La itálica se reserva para el XP y la marca.
-3. **Bloques rectos.** Sin bordes redondeados, sombras, vidrio ni degradados. Solo los avatares, las insignias y las muestras de color son redondos.
+1. **El naranja es la energía:** calorías, acción principal y ropa del atleta. La única excepción es la ropa que cada persona ganó (`src/ropas.ts`). Nunca errores ni adornos. Encima va texto negro, nunca blanco.
+2. **Las calorías son el número más grande de cada pantalla**, en itálica. La itálica se reserva para ellas y para la marca.
+3. **Puntas redondeadas.** Cuanto más grande el bloque, más curva: 8, 14, 20 y 30 px (`--r1` a `--r4`). Botones y campos, 14 px; solo las barras de avance terminan en semicírculo (`--fila`). Una esquina nunca queda recta al lado de una curva. Sin sombras, vidrio ni degradados.
 4. Negro para elegir y seleccionar. Verde para lo confirmado. Rojo `mal` solo para errores.
 5. Títulos y botones en mayúscula condensada; el texto que se lee, en minúscula y a 62 caracteres por línea como mucho.
 6. Solo tema claro. Se usa al sol.
@@ -81,7 +85,7 @@ Portada de 1240 px como máximo. El quiebre es a 900 px: debajo, navegación inf
 |---|---|
 | Portada | El atleta corre dejando rastro y cambia de deporte |
 | Así funciona | La escena queda fija y cambia con el desplazamiento |
-| Festejo | Tres intensidades: una carga común, un logro y un nivel nuevo. El XP cuenta hacia arriba y avanza el nivel |
+| Festejo | Tres intensidades: una carga común, un logro y un nivel nuevo. Las calorías cuentan hacia arriba y avanza el nivel |
 | Inicio | La semana en siete exposiciones: las llenas son los días con actividad |
 | Frases | Pasan solas; se detienen al tocarlas o al apretar pausa |
 | Ranking | Las filas se acomodan y marcan cuántos puestos cambió cada una |

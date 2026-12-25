@@ -4,7 +4,7 @@ import { MODO_PRUEBA, motorDatos, recordar, refrescar, useDatos } from './datos'
 import { useComunidad, useNueva } from './comunidad'
 import { MiAtleta } from './Figura'
 import { A, ir, useRuta } from './ruta'
-import { Esperando, Fallo, guardado, Marca } from './comunes'
+import { Esperando, Fallo, guardado, Marca, usarUnidad } from './comunes'
 import { Celebracion } from './pantallas/Celebracion'
 import { CrearPerfil, Ingresar } from './pantallas/Ingresar'
 import Inicio from './pantallas/Inicio'
@@ -32,7 +32,9 @@ const Semana = lazy(() => import('./pantallas/Semana'))
 
 export interface Perfil { id: string; alias: string; color: string; pose: string; xp: number; racha: number; nivel: Nivel; peso_kg: number | null; en_ranking: boolean; comparte: 'todos' | 'grupos' | 'nadie'; recordatorio: boolean; es_admin: boolean; estado: string; avisos: { clave: string | null; hora: number | null }
   /** Desde la actualización 0005. Sin `cuerpo`, la base todavía no la tiene y lo que depende de ella no se muestra; en null, la persona no eligió. */
-  cuerpo?: string | null; pelo?: number; ropa?: string; acepta_mensajes?: boolean }
+  cuerpo?: string | null; pelo?: number; ropa?: string; acepta_mensajes?: boolean
+  /** Desde la 0006: todo se cuenta en calorías. */
+  unidad?: string }
 export interface Nivel { orden: number; nombre: string; lema: string; desde: number; hasta: number | null; siguiente: string | null; paso: number }
 const Ctx = createContext<Perfil>(null!)
 export const useYo = () => useContext(Ctx)
@@ -60,19 +62,24 @@ function ConSesion() {
   useEffect(() => {
     if (!listo) return
     guardado.poner('dentro', '1')
+    // Pide al navegador que no borre lo guardado si falta espacio: ahí está la sesión.
+    navigator.storage?.persist?.().catch(() => { /* sin permiso queda como siempre */ })
     const d = guardado.leer('destino'); guardado.poner('destino', null)
     if (d && d !== '/ingresar') ir(d.startsWith('/i/') ? d + '?sumar=1' : d, true); else if (camino === '/ingresar') ir('/inicio', true)
   }, [listo])
+  // Si la conexión falló al abrir, se reintenta solo cuando vuelve.
+  useEffect(() => { if (!error || yo) return; addEventListener('online', recargar); return () => removeEventListener('online', recargar) }, [error, yo])
   if (error && !yo) return <main className="solo"><Fallo error={error} recargar={recargar} /></main>
   if (yo === undefined) return <Esperando texto={MODO_PRUEBA ? 'Preparando tu espacio de prueba…' : undefined} />
   if (!yo) return <CrearPerfil />
+  usarUnidad(yo.unidad)
   return <Ctx.Provider value={yo}><MiAtleta.Provider value={yo}><Marco camino={camino} /></MiAtleta.Provider></Ctx.Provider>
 }
 function Marco({ camino }: { camino: string }) {
   const [, s, x] = camino.split('/'), nueva = useNueva(), sinLeer = useComunidad()?.sin_leer ?? 0, juntos = nueva ? 'planes' : 'grupos'
   const NAV = [['/inicio', 'Inicio', House], ['/ranking', 'Ranking', Trophy], ['/cargar', 'Cargar', Plus], ['/' + juntos, nueva ? 'Juntos' : 'Grupos', Users], ['/yo', 'Yo', User]] as const
   // Al volver a la app se actualiza todo: pudo pasar algo mientras estaba en segundo plano.
-  useEffect(() => { const v = () => { if (document.visibilityState === 'visible') refrescar() }; document.addEventListener('visibilitychange', v); return () => document.removeEventListener('visibilitychange', v) }, [])
+  useEffect(() => { const v = () => { if (document.visibilityState === 'visible') refrescar() }; document.addEventListener('visibilitychange', v); addEventListener('online', v); return () => { document.removeEventListener('visibilitychange', v); removeEventListener('online', v) } }, [])
   const activa = { grupos: juntos, grupo: juntos, competencia: juntos, i: juntos, plan: juntos, mensajes: juntos, p: 'cargar', persona: 'ranking', metas: 'yo', ajustes: 'yo', admin: 'yo', atleta: 'yo', niveles: 'yo', semana: 'inicio' }[s] ?? s
   const pantalla = s === 'cargar' ? <Cargar /> : s === 'ranking' ? <Ranking /> : s === 'grupos' ? <Grupos /> : s === 'grupo' ? <Grupo id={x} key={x} /> : s === 'competencia' ? <Competencia id={x} key={x} />
     : s === 'i' ? <Invitacion codigo={x} /> : s === 'p' ? <Partido codigo={x} /> : s === 'metas' ? <Metas /> : s === 'yo' ? <Yo /> : s === 'persona' ? <Persona id={x} key={x} /> : s === 'ajustes' ? <Ajustes /> : s === 'atleta' ? <Atleta /> : s === 'niveles' ? <Niveles /> : s === 'semana' ? <Semana /> : s === 'planes' ? <Planes /> : s === 'plan' ? x === 'nuevo' ? <PlanNuevo /> : <PlanUno id={x} key={x} /> : s === 'mensajes' ? x ? <ConPersona id={x} key={x} /> : <Mensajes /> : s === 'admin' ? <Admin /> : <Inicio />

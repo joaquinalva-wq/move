@@ -21,9 +21,9 @@ const RESERVA = 5
 const MENSAJES = [
   { asunto: 'Diez minutos y hoy ya cuenta', texto: 'Una vuelta manzana, bailar un rato, subir escaleras. Lo que salga, suma.' },
   { asunto: '¿Te moviste hoy y no lo cargaste?', texto: 'Caminar hasta el trabajo también vale. Cargarlo lleva diez segundos.' },
-  { asunto: 'Todavía hay día', texto: 'No hace falta entrenar fuerte: lo que más suma es aparecer seguido.' },
-  { asunto: 'Tu XP de hoy te está esperando', texto: 'Con diez minutos de movimiento ya sumás el premio del día activo.' },
-  { asunto: '¿Y si invitás a alguien?', texto: 'Si se mueven juntos y los dos lo confirman, el XP del tiempo compartido vale doble.' },
+  { asunto: 'Todavía hay día', texto: 'No hace falta entrenar fuerte: lo que construye el hábito es aparecer seguido.' },
+  { asunto: 'Con diez minutos alcanza', texto: 'Diez minutos de movimiento y hoy ya cuenta como un día activo.' },
+  { asunto: '¿Y si invitás a alguien?', texto: 'Si se mueven juntos y los dos lo confirman, les queda marcado como hecho juntos.' },
 ]
 
 /** Se ejecuta UNA vez: crea la clave, la guarda y programa el control de cada hora. */
@@ -113,7 +113,7 @@ function enviar_(p) {
       '<p style="margin:0 0 12px;font-size:22px;font-weight:bold">Hola, ' + limpiar_(p.alias) + '</p>' +
       '<p style="margin:0 0 12px;font-size:17px;line-height:1.5">' + m.texto + '</p>' +
       (racha ? '<p style="margin:0 0 12px;font-size:17px;font-weight:bold">' + racha + '</p>' : '') +
-      '<p style="margin:24px 0 0"><a href="' + CONFIG.SITIO + '/?ir=cargar" style="display:inline-block;background:#FF5200;color:#0B0B0C;padding:15px 28px;border-radius:99px;font-size:17px;font-weight:bold;text-decoration:none">Cargar y sumar XP</a></p></div>' +
+      '<p style="margin:24px 0 0"><a href="' + CONFIG.SITIO + '/?ir=cargar" style="display:inline-block;background:#FF5200;color:#0B0B0C;padding:15px 28px;border-radius:99px;font-size:17px;font-weight:bold;text-decoration:none">Cargar actividad</a></p></div>' +
       '<p style="max-width:440px;margin:16px auto 0;font-size:13px;color:#626266;text-align:center">Te avisamos una vez por día, solo si no cargaste nada. <a href="' + CONFIG.SITIO + '/?ir=ajustes" style="color:#0B0B0C">No recibir más</a></p></div>',
   })
 }

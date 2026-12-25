@@ -27,7 +27,7 @@ function DelGrupo({ d }: { d: Desafio }) {
     <p className="juntos-que">{textoDesafio(d)}</p>
     <div className="juntos-pista" role="img" aria-label={`${fmt(d.valor)} de ${fmt(d.objetivo)}`}><i style={{ '--v': v } as any} /><span style={{ '--v': v } as any}><Cuadro pose="correr" /></span></div>
     <p className="juntos-numero"><b>{fmt(n)}</b> de {fmt(d.objetivo)}</p>
-    <p>{d.cumplido ? 'Lo lograron. Cada persona que aportó se llevó' : 'Si llegan antes del domingo a la noche, cada persona que haya aportado suma'} <b className="ancha-chica">50 XP</b>. El lunes hay uno nuevo.</p>
+    <p>{d.cumplido ? 'Lo lograron. Queda como insignia de cada persona que aportó.' : 'Si llegan antes del domingo a la noche, cada persona que haya aportado gana la insignia Empuje de grupo.'} El lunes hay uno nuevo.</p>
   </section>
 }
 export function Novedades({ grupo, desafio }: { grupo: string; desafio?: Desafio }) {

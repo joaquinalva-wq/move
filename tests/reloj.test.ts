@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { deflateRawSync } from 'node:zlib'
 import vm from 'node:vm'
-import { claveDe, deporteDe, esfuerzoDe, leerReloj } from '../src/reloj'
+import { claveDe, datoDe, deporteDe, leerReloj } from '../src/reloj'
 import { ROPAS } from '../src/ropas'
 import { base } from './ayuda'
 
@@ -65,11 +65,11 @@ test('reloj: el mismo archivo da siempre la misma clave', async () => {
   assert.equal(a, b); assert.notEqual(a, c); assert.match(a, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-8[0-9a-f]{3}-[0-9a-f]{12}$/)
 })
 
-test('la web y la base coinciden en deportes, esfuerzo del reloj y ropa', async () => {
+test('la web y la base coinciden en deportes, distancia del reloj y ropa', async () => {
   const { db } = await base()
   for (const { tipo, deporte } of (await db.query('select tipo, deporte from app.tipos_reloj')).rows as any[]) assert.equal(deporteDe(tipo), deporte, tipo)
-  for (const d of ['correr', 'caminar', 'bici', 'padel']) for (const v of [3, 4.5, 5.6, 8, 9.7, 16, 22.5, 30]) {
-    const { rows } = await db.query('select app.esfuerzo_reloj($1, $2::numeric) e', [d, (v + 0.01) / 3.6]); assert.equal(esfuerzoDe(d, v + 0.01), (rows[0] as any).e, `${d} a ${v}`)
+  for (const d of (await db.query('select id, medida, tope::float from app.deportes')).rows as any[]) for (const v of [0, 2, 3, 4.5, 5.6, 8, 9.7, 16, 22.5, 30]) for (const min of [7, 40]) {
+    const { rows } = await db.query('select app.dato_reloj($1, $2::numeric, $3::numeric)::float e', [d.id, v / 3.6, min * 60]); assert.equal(datoDe(d, v, min), (rows[0] as any).e, `${d.id} a ${v}`)
   }
   const ropas = (await db.query('select * from app.ropas')).rows as any[]
   assert.deepEqual(ropas.map(x => [x.id, x.nivel]).sort(), ROPAS.map(x => [x.id, x.nivel]).sort())

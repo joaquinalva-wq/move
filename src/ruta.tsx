@@ -25,7 +25,8 @@ const oyentes = new Set<() => void>()
 const avisar = () => oyentes.forEach(f => f())
 addEventListener('popstate', avisar)
 
-const actual = () => (location.pathname.startsWith(BASE) ? location.pathname.slice(BASE.length) || '/' : location.pathname) + location.search
+/** La pantalla en la que está la persona, con sus parámetros. */
+export const actual = () => (location.pathname.startsWith(BASE) ? location.pathname.slice(BASE.length) || '/' : location.pathname) + location.search
 
 export function useRuta() {
   const r = useSyncExternalStore(f => { oyentes.add(f); return () => { oyentes.delete(f) } }, actual)

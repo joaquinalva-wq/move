@@ -18,7 +18,7 @@ export function Instalar({ alCerrar, primera, deNuevo }: { alCerrar: () => void;
           : <ol className="pasos">{esIphone ? <>
               {paso(<Share />, <>Tocá <b>Compartir</b>, abajo o arriba de todo. Si no lo ves, está dentro de los tres puntos.</>)}
               {paso(<SquarePlus />, <>Bajá hasta <b>Agregar a inicio</b> (o «a pantalla de inicio»).</>)}
-              {paso(<b>OK</b>, <>Si aparece <b>Abrir como app web</b>, dejalo prendido, y tocá <b>Agregar</b>. La primera vez que la abras desde ahí, entrá de nuevo con la misma cuenta.</>)}
+              {paso(<b>OK</b>, <>Si aparece <b>Abrir como app web</b>, dejalo prendido, y tocá <b>Agregar</b>. La primera vez que la abras desde ahí, entrá con la misma cuenta: después ya queda abierta.</>)}
             </> : esCelular ? <>
               {paso(<EllipsisVertical />, <>Tocá los <b>tres puntos</b> del navegador, arriba a la derecha.</>)}
               {paso(<SquarePlus />, <>Elegí <b>Agregar a la pantalla principal</b> o <b>Instalar app</b>.</>)}

@@ -31,7 +31,7 @@ test('vos contra vos: compara con la semana pasada hasta el mismo día y con tu 
   const a = await persona('Sola')
   await cargar(a, 'caminar', 'suave', 30, -7)
   const i = await como(a, 'inicio')
-  assert.equal(i.xp_semana, 0); assert.equal(i.xp_pasada, 90); assert.equal(i.xp_record, 90); assert.ok(dia(-7))
+  assert.equal(i.xp_semana, 0); assert.equal(i.xp_pasada, 66); assert.equal(i.xp_record, 66); assert.ok(dia(-7))
 })
 
 test('aviso diario: una vez por día, a la hora elegida, y solo a servicios conocidos', async () => {

@@ -4,9 +4,9 @@ Especificación consolidada del pedido original y de las respuestas del dueño (
 
 ## Idea
 
-Una web para el celular que convierte **cualquier** movimiento en XP. La persona elige deporte, esfuerzo y minutos; MOVE calcula el resto. Se confía en lo que carga.
+Una web para el celular que convierte **cualquier** movimiento en calorías. La persona elige deporte, dice cuánto recorrió o qué hizo, y los minutos; MOVE calcula el resto. Se confía en lo que carga.
 
-**Principio rector, en palabras del dueño:** "Lo más importante que sean los XP, todo debe girar en torno a eso."
+**Principio rector:** un solo número, las calorías, y todo gira en torno a él. Al comienzo ese número eran los XP; el dueño los reemplazó: "que directamente el ranking sea por calorías".
 
 **Estética:** "toda la página y el sistema muy dinámico, con movimiento, claro, eficiente, atrapante, agradable".
 
@@ -18,21 +18,21 @@ De quien camina diez minutos a quien entrena todos los días. Primero personas s
 
 | Área | Función |
 |---|---|
-| Portada | Beneficios con fuente, constancia por encima de intensidad, alimentación y deporte, prueba interactiva de cuánto XP suma una actividad |
+| Portada | Beneficios con fuente, constancia por encima de intensidad, alimentación y deporte, prueba interactiva de cuántas calorías gasta una actividad |
 | Ingreso | Google o código por mail, sin contraseña. Alias, deporte, contextura y color. Se elige ahí si aparecer en el ranking |
-| Cargar | 50 deportes, tres esfuerzos, minutos, hasta 7 días atrás. Muestra el XP antes de guardar y festeja después |
+| Cargar | 50 deportes; distancia o vatios si los hay, y si no, qué hiciste; minutos, hasta 7 días atrás. Muestra las calorías antes de guardar y festeja después |
 | Reloj | Archivo FIT, TCX o GPX de cualquier reloj, para todos. Garmin automático, cada hora, para quien administra |
-| ×2 | Quien cargó comparte código, enlace o QR; la otra persona carga lo suyo; quien creó confirma |
+| Hecho juntos | Quien cargó comparte código, enlace o QR; la otra persona carga lo suyo; quien creó confirma. Queda la marca y cuenta para insignias |
 | Metas | Semana, mes y año, por días o por minutos. Una a cinco estrellas según exigencia. Opción de repetirla en cada período |
-| Progreso | 7 niveles de 5 pasos con su camino, racha con descanso semanal, 14 insignias |
+| Progreso | 7 niveles de 5 pasos con su camino, racha con descanso semanal, 15 insignias |
 | Atleta propio | Dos contexturas, seis peinados, deporte, color y ropa que se gana al subir de nivel |
-| Estadísticas | XP, tiempo, días, deportes, energía, minutos equivalentes de la OMS, MET-minutos y fuerza. Las de otros, si comparten |
-| Ranking | Público, por grupo y tu liga de la semana (hasta 12 personas de ritmo parecido); semana, mes, año o total; por XP y, opcional, por otras medidas. Muestra quién subió y cuánto falta para pasar al de arriba |
+| Estadísticas | Calorías, tiempo, días, deportes, minutos equivalentes de la OMS y fuerza. Las de otros, si comparten |
+| Ranking | Público, por grupo y tu liga de la semana (hasta 12 personas de ritmo parecido); semana, mes, año o total; por calorías, minutos o días. Muestra quién subió y cuánto falta para pasar al de arriba |
 | Planes | Qué vas a hacer, qué día, a qué hora y en qué zona. Calendario por día y por persona, con botón para sumarse y enlace para compartir |
 | Mensajes | Aliento uno a uno entre quienes comparten grupo o plan. Se bloquea y se apaga |
 | Desafío de la semana | Un objetivo que el grupo cumple entre todos, distinto cada semana |
 | Grupos | Públicos o privados, con enlace y QR. Tipo grupo o empresa. Novedades, aplausos y total entre todos |
-| Competencias | Individuales o en equipos de 2, 3 o 4, con fechas, por XP |
+| Competencias | Individuales o en equipos de 2, 3 o 4, con fechas, por calorías |
 | Primeros pasos | En el inicio, uno por vez: cargar algo, fijar la app, activar el aviso, ponerse una meta y sumar a alguien |
 | Motivación propia | Esta semana contra la pasada a la misma altura y contra la mejor; frases textuales de deportistas argentinos que van pasando, cada una con su fuente; resumen de la semana los lunes |
 | Compartir | Imagen lista para historias con la actividad, el nivel o la semana |
@@ -40,16 +40,16 @@ De quien camina diez minutos a quien entrena todos los días. Primero personas s
 | Fijar en el inicio | Guía según sea iPhone, Android o computadora |
 | Recordatorio | Un mail a las 18 h, solo si no cargó nada. Se apaga en Ajustes |
 | Datos propios | Exportar todo y eliminar la cuenta |
-| Administración | Personas (renombrar, suspender, eliminar), deportes, reglas de XP y registro de cambios |
+| Administración | Personas (renombrar, suspender, eliminar), deportes, y registro de cambios |
 | Moverse y comer bien | Gráficos que se tocan: minutos, pasos, plato, proteína, azúcar y agua, cada uno con su fuente |
 | Información | Cómo se calcula, bases y condiciones, privacidad |
 
 ## Lo que no se negocia
 
 - Cargar lleva menos de diez segundos.
-- Lo leve se reconoce. La duración y la intensidad suman más, con tope.
-- Nunca se quita XP por no cumplir una meta. Sin culpa.
-- El ×2 no toca calorías ni salud.
+- Lo leve se reconoce: un paseo suma y vale como día activo.
+- No cumplir una meta nunca descuenta. Sin culpa.
+- En el ranking, todos con 70 kg. Sin bonos, topes ni premios en calorías.
 - Todo número explica de dónde sale.
 - Sin testimonios, cifras ni usuarios inventados. Los ejemplos se rotulan.
 - No se pregunta la edad.

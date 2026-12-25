@@ -54,13 +54,18 @@ Se crea con la casilla nueva, así no toca ninguno de tus proyectos actuales.
 
 ### Si la base ya estaba instalada: actualizarla
 
-`instalar.sql` es para una base vacía y ya trae todo. Una base que ya está andando se actualiza con un archivo aparte, **una sola vez**:
+`instalar.sql` es para una base vacía y ya trae todo. Una base que ya está andando se actualiza con archivos aparte, **en orden y una sola vez cada uno**:
 
-1. Abrí [actualizar-0005.sql](../supabase/actualizar-0005.sql) en GitHub y tocá **Copy raw file**.
-2. En Supabase, **SQL Editor**, consulta nueva: pegalo entero y tocá **Run**. Si avisa que hay operaciones destructivas, confirmá: cambia funciones, no borra nada de lo que cargó la gente.
-3. **Comprobación:** abajo aparece `Listo: MOVE quedó actualizada.` Volvé a abrir MOVE: en el menú, **Grupos** pasa a llamarse **Juntos**.
+| Archivo | Qué trae | Cómo se nota |
+|---|---|---|
+| [actualizar-0005.sql](../supabase/actualizar-0005.sql) | Planes, mensajes, desafío de la semana, ligas, ropa del atleta y reloj | En el menú, **Grupos** pasa a llamarse **Juntos** |
+| [actualizar-0006.sql](../supabase/actualizar-0006.sql) | Calorías en lugar de XP, e intensidad por distancia, vatios o qué hiciste | El número grande del inicio dice **kcal** |
 
-Suma los planes, los mensajes, el desafío de la semana, las ligas, la ropa del atleta y el reloj. Mientras no se corra, la app sigue funcionando como antes, sin esas partes.
+1. Abrí el archivo en GitHub y tocá **Copy raw file**.
+2. En Supabase, **SQL Editor**, consulta nueva: pegalo entero y tocá **Run**. Si avisa que hay operaciones destructivas, confirmá: cambia funciones, no borra ninguna actividad.
+3. **Comprobación:** abajo aparece `Listo: MOVE quedó actualizada.` Repetí con el que sigue y volvé a abrir MOVE.
+
+Si se pega dos veces o fuera de orden, avisa y no cambia nada. Con la 0006, los totales y niveles se recalculan en calorías a partir de lo ya cargado: los números cambian. Mientras no se corran, la app sigue funcionando como antes, sin esas partes.
 
 ## D. Publicar el sitio (GitHub Pages)
 
@@ -189,8 +194,9 @@ El script revisa cada hora:
 ## I. Prueba final, antes de mandar el enlace
 
 - [ ] Ingresar con código y con Google.
-- [ ] Cargar una actividad y ver el festejo con el XP.
-- [ ] Con dos cuentas, desde dos celulares: compartir el código, sumarse y confirmar el ×2.
+- [ ] Cargar una actividad y ver el festejo con las calorías.
+- [ ] Con dos cuentas, desde dos celulares: compartir el código, sumarse y confirmar: queda «hecho juntos».
+- [ ] Cerrar la app del todo, abrirla desde el ícono y ver que no pide el mail.
 - [ ] Crear un grupo privado, mandar el enlace por WhatsApp (tiene que verse con imagen) y entrar desde la otra cuenta: queda adentro solo.
 - [ ] En el grupo, ver la novedad del otro y aplaudirla.
 - [ ] Ver el ranking público y el panel de administración.

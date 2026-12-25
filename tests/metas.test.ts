@@ -2,14 +2,14 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { base } from './ayuda'
 
-test('metas: estrellas por exigencia, premio único y reversible', async () => {
+test('metas: estrellas por exigencia, sin inventar calorías y reversible', async () => {
   const { como, persona, cargar, hoy } = await base()
   const u = await persona('Fer')
   const m = await como(u, 'fijar_meta', { p_periodo: 'mes', p_inicio: hoy, p_tipo: 'minutos', p_objetivo: 120, p_repetir: true })
   assert.equal(m.metas[0].estrellas, 1)
   assert.equal(m.fijas.mes.objetivo, 120)
   const r = await cargar(u, 'bici', 'suave', 120)
-  assert.equal(r.ganado, 180 + 30 + 200)
+  assert.equal(r.ganado, Math.round(3.3 * 1.225 * 120), 'cumplir una meta da estrellas, no calorías')
   assert.equal(r.metas[0].periodo, 'mes')
   await assert.rejects(como(u, 'fijar_meta', { p_periodo: 'mes', p_inicio: hoy, p_tipo: 'dias', p_objetivo: 28, p_repetir: false }), /ya la cumpliste/)
   await como(u, 'borrar_actividad', { p_id: r.actividad.id })
@@ -19,7 +19,7 @@ test('metas: estrellas por exigencia, premio único y reversible', async () => {
   assert.deepEqual(await Promise.all([60, 90, 150, 225, 300].map(n => sim('semana', 'minutos', n))), [1, 2, 3, 4, 5])
 })
 
-test('metas: no se puede ganar el premio con una meta regalada, ya hecha o imposible', async () => {
+test('metas: no se pueden ganar estrellas con una meta regalada, ya hecha o imposible', async () => {
   const { db, como, persona, cargar, hoy } = await base()
   const u = await persona('Lola')
   const fijar = (p: string, t: string, o: number) => como(u, 'fijar_meta', { p_periodo: p, p_inicio: hoy, p_tipo: t, p_objetivo: o, p_repetir: false })
@@ -29,7 +29,7 @@ test('metas: no se puede ganar el premio con una meta regalada, ya hecha o impos
   await assert.rejects(fijar('semana', 'minutos', 60), /ya hiciste/)
   const quedan = (await db.query<{ n: number }>("select app.fin_periodo('semana', $1::date) - $1::date + 1 n", [hoy])).rows[0].n
   if (quedan < 7) await assert.rejects(fijar('semana', 'dias', 7), quedan < 6 ? /suficientes/ : /^/)
-  assert.equal((await como(u, 'yo')).xp, 120 + 30)
+  assert.equal((await como(u, 'yo')).xp, 132)
 })
 
 test('racha: un descanso por semana no la corta', async () => {

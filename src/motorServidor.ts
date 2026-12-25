@@ -1,15 +1,31 @@
 import { createClient } from '@supabase/supabase-js'
 import { enlace } from './ruta'
 import { apagarAvisos } from './avisos'
-import type { Motor } from './datos'
+import { refrescar, type Motor } from './datos'
 
-const sb = createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_CLAVE_PUBLICA)
+const URL_BASE = import.meta.env.VITE_SUPABASE_URL
+// El mismo nombre que usa la biblioteca por defecto: quien ya había entrado sigue adentro.
+const CAJA = `sb-${new URL(URL_BASE).hostname.split('.')[0]}-auth-token`
+const sb = createClient(URL_BASE, import.meta.env.VITE_SUPABASE_CLAVE_PUBLICA, { auth: { storageKey: CAJA } })
+/** Quién dejó su sesión en este dispositivo. La biblioteca la borra solo si la persona sale o si el servidor la rechaza:
+ * mientras esté, no poder renovarla ahora (sin señal, servidor lento) no es haber salido. */
+function guardada(): string | null {
+  try { return JSON.parse(localStorage.getItem(CAJA) ?? 'null')?.user?.id ?? null } catch { return null }
+}
 const ok = <T extends { error: any }>(r: T) => { if (r.error) throw r.error; return r }
 
+/** Hubo pedidos que no salieron por no poder renovar la sesión: cuando se renueva, se piden de nuevo. */
+let pendiente = false
+
 export const motorServidor: Motor = {
-  sesion: async () => (await sb.auth.getSession()).data.session?.user.id ?? null,
-  alCambiar: aviso => { sb.auth.onAuthStateChange((_, s) => setTimeout(() => aviso(s?.user.id ?? null))) },
-  rpc: async (fn, args) => ok(await sb.rpc(fn, args)).data,
+  sesion: async () => guardada() ?? (await sb.auth.getSession()).data.session?.user.id ?? null,
+  alCambiar: aviso => { sb.auth.onAuthStateChange((_, s) => setTimeout(() => { aviso(s?.user.id ?? guardada()); if (s && pendiente) { pendiente = false; refrescar() } })) },
+  rpc: async (fn, args) => {
+    // Con la sesión guardada pero sin poder renovarla, el pedido saldría como anónimo: es un problema de conexión y se dice así.
+    const { error } = await sb.auth.getSession()
+    if (error && guardada()) { pendiente = true; throw new Error('Failed to fetch') }
+    return ok(await sb.rpc(fn, args)).data
+  },
   salir: async () => {
     // Sin conexión igual hay que poder salir: si la baja falla, el aviso muere solo cuando el dispositivo deja de existir.
     await apagarAvisos(async (fn, args) => ok(await sb.rpc(fn, args))).catch(console.warn)

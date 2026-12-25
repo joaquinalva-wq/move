@@ -19,7 +19,7 @@ test('instalar.sql deja la base lista de una sola vez', async () => {
   assert.deepEqual(r.at(-1)!.rows, [{ deportes: 50, niveles: 7 }])
 })
 
-test('la actualización se instala sobre una base en uso, sin tocar lo cargado', async () => {
+test('la actualización se instala sobre una base en uso, sin tocar lo cargado y con todo pasado a calorías', async () => {
   const db = new PGlite()
   await db.exec(leer('local/00_supabase_simulado.sql'))
   for (const m of readdirSync(new URL('../supabase/migrations/', import.meta.url)).sort().filter(m => m < '0005')) await db.exec(leer('migrations/' + m))
@@ -28,5 +28,6 @@ test('la actualización se instala sobre una base en uso, sin tocar lo cargado',
   const antes = await cuenta()
   assert.ok(antes.a > 50)
   for (const a of actualizaciones()) await db.exec(leer(a.archivo))
-  assert.deepEqual(await cuenta(), antes)
+  const { rows: [{ k }] } = await db.query<any>('select sum(round(kcal_ref))::int k from app.actividades')
+  assert.deepEqual(await cuenta(), { ...antes, x: k })
 })

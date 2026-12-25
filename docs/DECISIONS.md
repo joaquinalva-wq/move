@@ -45,3 +45,10 @@
 | 41 | El desafío de la semana es cooperativo y vale 50 XP | Suma quien nunca ganaría un ranking. No cuenta en las competencias, para que un grupo grande no tenga ventaja. |
 | 42 | La ropa nueva se gana por nivel | Da un motivo visible para subir. Es la única excepción a la regla del naranja. |
 | 43 | Cada actualización de la base es un solo archivo para pegar | Mismo motivo que la 30. |
+| 44 | Calorías en lugar de XP, para todo | Pedido del dueño: un número que se entiende solo. Reemplaza a la 6, 7, 10 (premio), 12 (×2), 14 y 41 (los 50 XP). |
+| 45 | Las calorías del ranking, los niveles y los totales se calculan con 70 kg | Con el peso real ganaría quien pesa más, y la tabla lo delataría. Las propias, con el peso de cada uno, se ven aparte. |
+| 46 | Sin ×2, premio por día ni premio por meta | Serían calorías que nadie gastó. Moverse juntos deja marca e insignias; las metas, estrellas; el desafío, una insignia. |
+| 47 | La intensidad sale de un dato o de qué se hizo | "Fuerte" no significa lo mismo para dos personas. La distancia, los vatios o "jugamos un partido" se pueden comprobar. |
+| 48 | Lo ya cargado se recalcula en calorías | Dos unidades en la misma tabla no se pueden comparar. No se borra ninguna actividad. |
+| 49 | Puntas redondeadas en toda la app | Pedido del dueño, "más moderno". Reemplaza los bloques rectos. |
+| 50 | La sesión queda guardada en el dispositivo | Un corte de señal no es motivo para volver a pedir el mail. Se cierra solo al tocar «Salir» o si el servidor la da de baja. |

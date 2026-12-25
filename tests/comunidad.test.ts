@@ -46,7 +46,7 @@ test('ranking: dice de qué puesto venía cada persona', async () => {
   assert.ok(hoy && db)
 })
 
-test('desafío de la semana: lo gana el grupo, 50 XP una sola vez y solo para quien aportó', async () => {
+test('desafío de la semana: lo gana el grupo y la insignia es solo para quien aportó', async () => {
   const { db, como, persona, cargar } = await base()
   const [a, b, c] = [await persona('Ana'), await persona('Beto'), await persona('Cora')]
   await grupo(como, a, b, c); await grupo(como, a, b)
@@ -63,14 +63,16 @@ test('desafío de la semana: lo gana el grupo, 50 XP una sola vez y solo para qu
   const r = await cargar(b, 'caminar', 'medio', 30)
   const xpA = (await como(a, 'yo')).xp
   for (let i = 0; i < 3; i++) assert.equal((await como(a, 'comunidad')).desafio_ganado, true)
-  assert.equal((await como(a, 'yo')).xp, xpA + 50)
-  assert.equal((await como(c, 'comunidad')).desafio_ganado, false, 'sin aportar no hay premio')
+  assert.equal((await como(a, 'yo')).xp, xpA, 'ganar el desafío no inventa calorías')
+  const tiene = async (u: string) => (await db.query(`select 1 from app.insignias_ganadas where usuario = $1 and insignia = 'desafio1'`, [u])).rows.length
+  assert.deepEqual([await tiene(a), await tiene(c)], [1, 0])
+  assert.equal((await como(c, 'comunidad')).desafio_ganado, false, 'sin aportar no se gana')
   await como(b, 'borrar_actividad', { p_id: r.actividad.id })
-  assert.equal((await como(a, 'comunidad')).desafio_ganado, true, 'lo que borra otra persona no te saca nada')
+  assert.equal((await como(a, 'comunidad')).desafio_ganado, false, 'si alguien borra, el desafío vuelve a estar en juego')
+  assert.equal(await tiene(a), 1, 'la insignia ganada queda')
   await como(a, 'borrar_actividad', { p_id: (await como(a, 'historial', { p_antes: null, p_limite: 1 }))[0].id })
   assert.equal((await como(a, 'comunidad')).desafio_ganado, false)
   assert.equal((await como(a, 'yo')).xp, 0)
-  assert.equal((await db.query(`select 1 from pg_proc where proname in ('ver_competencia') and prosrc like '%''desafio''%'`)).rows.length, 1, 'el premio no cuenta en competencias')
 })
 
 test('planes: quién los ve, cupo, sumarse y borrar', async () => {
@@ -141,7 +143,8 @@ test('reloj: carga sola, sin duplicar lo manual ni revivir lo borrado', async ()
   await db.query('update app.perfiles set es_admin = true where id = $1', [a])
   assert.deepEqual(await traer(corrida, { id: '2', tipo: 'fishing', fecha: hoy, segundos: 5000 }, { id: '3', tipo: 'walking', fecha: dia(-20), segundos: 1800 }), { cargadas: 1, salteadas: 2 })
   const h = await como(a, 'historial', { p_antes: null, p_limite: 5 })
-  assert.deepEqual([h.length, h[0].deporte, h[0].minutos, h[0].esfuerzo], [1, 'correr', 30, 'medio'])
+  assert.deepEqual([h.length, h[0].deporte, h[0].minutos, h[0].esfuerzo], [1, 'correr', 30, 'r12030'])
+  assert.equal(h[0].dato, 4.32, 'la distancia sale del reloj')
   assert.equal((await traer(corrida)).cargadas, 0)
   assert.equal((await como(a, 'comunidad')).reloj.length, 1)
   await como(a, 'borrar_actividad', { p_id: h[0].id })

@@ -4,7 +4,7 @@ import { useDatos } from '../datos'
 import { useYo } from '../Adentro'
 import { useNueva, type Resumen } from '../comunidad'
 import { A } from '../ruta'
-import { Boton, Esperando, Fallo, fecha, fmt, Gigante, guardado, horas, plural, sumarDias, Vacio } from '../comunes'
+import { Boton, Esperando, Fallo, fecha, fmt, Gigante, guardado, horas, plural, sumarDias, Vacio, UN } from '../comunes'
 import { Figura, Icono } from '../Figura'
 import { compartirTarjeta } from '../tarjeta'
 
@@ -20,7 +20,7 @@ export default function Semana() {
     <section className="resumen-tapa"><div>
       <h1>Tu semana</h1><p>Del {rango}</p>
       <Gigante valor={r.xp} desde={0} />
-      <p className="resumen-dice">{record ? <><Flame />Fue tu mejor semana hasta ahora</> : r.xp_anterior > 0 && dif > 0 ? `${fmt(dif)} XP más que la anterior` : r.xp_anterior > 0 && dif < 0 ? `La anterior fueron ${fmt(r.xp_anterior)} XP. Esta empieza de cero` : `${plural(r.dias, 'día', 'días')} en movimiento`}</p>
+      <p className="resumen-dice">{record ? <><Flame />Fue tu mejor semana hasta ahora</> : r.xp_anterior > 0 && dif > 0 ? `${fmt(dif)} ${UN} más que la anterior` : r.xp_anterior > 0 && dif < 0 ? `La anterior fueron ${fmt(r.xp_anterior)} ${UN}. Esta empieza de cero` : `${plural(r.dias, 'día', 'días')} en movimiento`}</p>
       </div><Figura pose={estrella?.pose ?? yo.pose} sobre="naranja" /></section>
     <div className="ancho-app">
       <section><h2>Día por día</h2>
@@ -28,7 +28,7 @@ export default function Semana() {
         <p className="nota">Minutos por día. En total, {horas(r.minutos)}. El {fecha(sumarDias(r.inicio, mejor), { weekday: 'long' })} fue el más movido.</p></section>
       <section><h2>Lo que hiciste</h2><ul className="lista">{r.deportes.map(d => <li key={d.id}><Icono pose={d.pose} /><span><b>{d.nombre}</b></span><em>{horas(d.minutos)}</em></li>)}</ul>
         {r.aplausos > 0 && <p className="te-aplauden"><Hand /><span>Recibiste <b>{plural(r.aplausos, 'aplauso', 'aplausos')}</b>.</span></p>}</section>
-      <div className="resumen-pie"><Boton tipo="xp" className="b-grande" hacer={() => compartirTarjeta({ numero: fmt(r.xp), unidad: 'XP', titulo: 'Mi semana en movimiento', detalle: `${plural(r.dias, 'día', 'días')}, ${horas(r.minutos)}`, pose: estrella?.pose ?? yo.pose, de: yo, alias: yo.alias })}><Share2 />Compartir mi semana</Boton>
+      <div className="resumen-pie"><Boton tipo="xp" className="b-grande" hacer={() => compartirTarjeta({ numero: fmt(r.xp), unidad: UN, titulo: 'Mi semana en movimiento', detalle: `${plural(r.dias, 'día', 'días')}, ${horas(r.minutos)}`, pose: estrella?.pose ?? yo.pose, de: yo, alias: yo.alias })}><Share2 />Compartir mi semana</Boton>
         <A href="/metas" className="b b-suave b-grande">La meta de esta semana<ArrowRight /></A></div>
     </div>
   </div>
