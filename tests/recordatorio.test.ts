@@ -70,3 +70,8 @@ test('Apps Script: el aviso sale firmado como piden los navegadores, sin conteni
   a.g.preparar()
   assert.equal(a.props.AVISOS, secreta, 'preparar de nuevo no deja mudos a los celulares')
 })
+
+test('Apps Script: sin números terminados en "n", que el editor de Google rechaza al guardar', () => {
+  const fuente = readFileSync(new URL('../apps-script/recordatorio.gs', import.meta.url), 'utf8').replace(/\/\/.*$/gm, '')
+  assert.doesNotMatch(fuente, /\b(0x[\da-f]+|\d+)n\b/i)
+})

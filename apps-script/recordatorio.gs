@@ -125,13 +125,15 @@ function revisarConfig_() {
 
 // ───────────── Firma de los avisos (VAPID: curva P-256 y SHA-256) ─────────────
 // Google Apps Script no trae esta firma, así que está escrita acá. Una prueba la compara con la de Node.
-const P_ = 0xffffffff00000001000000000000000000000000ffffffffffffffffffffffffn
-const N_ = 0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551n
-const G_ = [0x6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296n, 0x4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5n]
+// El editor de Google no acepta números terminados en "n" (como 1n): siempre con BigInt().
+const [CERO_, UNO_, DOS_, TRES_] = [0, 1, 2, 3].map(BigInt)
+const P_ = BigInt('0xffffffff00000001000000000000000000000000ffffffffffffffffffffffff')
+const N_ = BigInt('0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551')
+const G_ = [BigInt('0x6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296'), BigInt('0x4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5')]
 
 const mod_ = (a, m) => ((a % m) + m) % m
 function inverso_(a, m) {
-  let [r0, r1, s0, s1] = [mod_(a, m), m, 1n, 0n]
+  let [r0, r1, s0, s1] = [mod_(a, m), m, UNO_, CERO_]
   while (r1) { const q = r0 / r1; [r0, r1] = [r1, r0 - q * r1]; [s0, s1] = [s1, s0 - q * s1] }
   return mod_(s0, m)
 }
@@ -139,11 +141,11 @@ function sumar_(a, b) {
   if (!a) return b
   if (!b) return a
   if (a[0] === b[0] && a[1] !== b[1]) return null
-  const k = mod_(a[0] === b[0] ? 3n * (a[0] * a[0] - 1n) * inverso_(2n * a[1], P_) : (b[1] - a[1]) * inverso_(b[0] - a[0], P_), P_)
+  const k = mod_(a[0] === b[0] ? TRES_ * (a[0] * a[0] - UNO_) * inverso_(DOS_ * a[1], P_) : (b[1] - a[1]) * inverso_(b[0] - a[0], P_), P_)
   const x = mod_(k * k - a[0] - b[0], P_)
   return [x, mod_(k * (a[0] - x) - a[1], P_)]
 }
-function porG_(k) { let r = null, g = G_; for (; k; k >>= 1n) { if (k & 1n) r = sumar_(r, g); g = sumar_(g, g) } return r }
+function porG_(k) { let r = null, g = G_; for (; k; k >>= UNO_) { if (k & UNO_) r = sumar_(r, g); g = sumar_(g, g) } return r }
 
 const aHex_ = n => ('0'.repeat(64) + n.toString(16)).slice(-64)
 const hexABytes_ = h => h.match(/../g).map(x => { const b = parseInt(x, 16); return b > 127 ? b - 256 : b })
@@ -153,7 +155,7 @@ const sha_ = t => bytesANumero_(Utilities.computeDigest(Utilities.DigestAlgorith
 
 /** Número secreto: mezcla cuatro identificadores al azar de Google (más de 256 bits). */
 function azar_() {
-  for (;;) { const n = sha_([1, 2, 3, 4].map(() => Utilities.getUuid()).join('')); if (n > 0n && n < N_) return aHex_(n) }
+  for (;;) { const n = sha_([1, 2, 3, 4].map(() => Utilities.getUuid()).join('')); if (n > CERO_ && n < N_) return aHex_(n) }
 }
 function publica_(secreta) { const q = porG_(BigInt('0x' + secreta)); return b64_(hexABytes_('04' + aHex_(q[0]) + aHex_(q[1]))) }
 /** Pase firmado, válido 12 horas, para un solo servicio de entrega. */
