@@ -37,7 +37,7 @@
 | 33 | Los identificadores de color de la base no cambian | Renombrarlos exigía tocar la base ya instalada. Solo cambia el color que se ve. |
 | 34 | «Ya la fijé» lo puede decir la persona | En iPhone el navegador y la app del inicio no comparten nada, y ningún navegador lo informa siempre. Insistir a quien ya lo hizo molesta. |
 | 35 | Frases textuales de deportistas argentinos, que pasan solas | Pedido del dueño. Como muchas citas circulan mal atribuidas, cada una de `src/frases.json` lleva el medio donde se publicó y el enlace. Son 24: si no se encontró la fuente, no entró. |
-| 36 | Garmin automático solo para quien administra; archivo para el resto | La clave personal de Garmin es gratis y sin trámite, pero solo para los datos de su dueño. Para todos hace falta que Garmin apruebe el acceso Starter. |
+| 36 | (Reemplazada por la 51) Garmin automático solo para quien administra; archivo para el resto | La clave personal de Garmin es gratis y sin trámite, pero solo para los datos de su dueño. Para todos hace falta que Garmin apruebe el acceso Starter. |
 | 37 | Sin Strava | Desde 2026 pide una suscripción paga para usar su conexión. |
 | 38 | El archivo del reloj se lee en el dispositivo | Un archivo trae recorrido y pulsaciones. MOVE no los necesita, entonces no los recibe. |
 | 39 | Los mensajes son entre quienes comparten grupo o plan | Alentar a un amigo sin abrir la puerta a desconocidos, sobre todo si hay menores. |
@@ -52,3 +52,6 @@
 | 48 | Lo ya cargado se recalcula en calorías | Dos unidades en la misma tabla no se pueden comparar. No se borra ninguna actividad. |
 | 49 | Puntas redondeadas en toda la app | Pedido del dueño, "más moderno". Reemplaza los bloques rectos. |
 | 50 | La sesión queda guardada en el dispositivo | Un corte de señal no es motivo para volver a pedir el mail. Se cierra solo al tocar «Salir» o si el servidor la da de baja. |
+| 51 | Cada persona conecta su propio Garmin, con un programa en su cuenta de Google | Pedido del dueño. Es gratis, sin esperar una aprobación de Garmin, y MOVE nunca tiene la clave. Cuesta unos minutos en una computadora y renovar la clave al vencer. Con el acceso Starter sería un toque. |
+| 52 | Lo del reloj suma desde la inscripción | Pedido del dueño: todos arrancan de cero. Lo cargado a mano sigue con siete días de margen. |
+| 53 | Con Garmin, la intensidad sale de las pulsaciones | Es la medida más objetiva que hay. El cálculo se hace en la cuenta de la persona: a MOVE llega solo suave, media o fuerte. |

@@ -2,9 +2,9 @@
 
 ## 1. Para salir a la luz
 - [x] Supabase real, ingreso con código y con Google, y recordatorio por mail.
-- [ ] Correr las [actualizaciones de la base](PUESTA_EN_MARCHA.md) 0005 y 0006, en ese orden (parte C).
+- [ ] Correr las [actualizaciones de la base](PUESTA_EN_MARCHA.md) 0005, 0006 y 0007, en ese orden (parte C).
 - [ ] Confirmar el aviso diario en un Android y en un iPhone reales.
-- [ ] Conectar el Garmin de quien administra (parte K): se probó con respuestas simuladas, falta con una clave real.
+- [ ] Que alguien con Garmin lo conecte (parte K): se probó con respuestas simuladas, falta con una clave real.
 - [x] Completar el mail de contacto.
 - [ ] Copia de seguridad periódica (el plan gratuito no la trae).
 - [ ] Prueba con 10 a 20 personas durante dos semanas.
@@ -13,7 +13,7 @@
 - [x] **Ligas semanales:** grupos chicos de ritmo parecido, que se rearman cada lunes.
 - [x] **Planes:** calendario compartido con zona, para hacer deporte juntos.
 - [x] **Mensajes** de aliento, **desafío de la semana** y **tarjetas para compartir**.
-- [ ] **Reloj automático para todos:** pedir a Garmin el acceso Starter (gratis, hasta 1.000 personas). Si lo aprueban, hace falta una función que reciba sus avisos.
+- [ ] **Garmin en un toque**, sin computadora ni clave: pedir a Garmin el acceso Starter (gratis, hasta 1.000 personas). Si lo aprueban, hace falta una función que reciba sus avisos.
 - [ ] Avisar al celular cuando llega un mensaje o alguien se suma a un plan. Hoy se ve al abrir la app.
 - [ ] Resumen del mes.
 

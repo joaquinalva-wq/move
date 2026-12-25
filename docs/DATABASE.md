@@ -24,6 +24,7 @@ Todo está en el esquema privado `app`, que la API no expone. La web llama funci
 | `ligas` | Liga de cada persona en cada semana |
 | `planes`, `plan_gente` | Qué, cuándo, zona, cupo, quién lo ve y quiénes se sumaron |
 | `mensajes`, `bloqueos` | Mensajes de aliento y quién bloqueó a quién |
+| `relojes` | Quién conectó su Garmin, la huella del código y la última señal. Nunca la clave de Garmin |
 | `externas`, `tipos_reloj` | Lo que ya llegó del reloj, para no repetir, y a qué deporte corresponde cada tipo |
 | `auditoria` | Cada acción de administración |
 
@@ -55,17 +56,18 @@ El total de una persona es la suma de sus líneas. Corregir es agregar una líne
 | Competencias | `crear_competencia`, `ver_competencia`, `unirse_competencia`, `salir_competencia` |
 | Administración | `admin_panel`, `admin_persona`, `admin_deporte` |
 | Avisos | `avisar_alta`, `avisar_baja` |
+| Reloj | `conectar_reloj`, `desconectar_reloj`, `mi_reloj` |
 | Automático | `recordatorios`, `avisos`, `reloj` |
 
-Sin cuenta solo se pueden llamar `catalogo`, `invitacion`, `recordatorios`, `avisos` y `reloj` (las tres últimas exigen la clave).
+Sin cuenta solo se pueden llamar `catalogo`, `invitacion`, `recordatorios`, `avisos` y `reloj` (`recordatorios` y `avisos` exigen su clave; `reloj`, el código personal de quien conectó).
 
 ## Cambiar la base
 
-Las migraciones `0001` a `0004` están instaladas en el Supabase real desde el 25 de diciembre de 2026 y no se editan. La `0005` y la `0006` tampoco, porque ya se publicaron. Cada cambio es un archivo nuevo:
+Las migraciones `0001` a `0004` están instaladas en el Supabase real desde el 25 de diciembre de 2026 y no se editan. La `0005`, la `0006` y la `0007` tampoco, porque ya se publicaron. Cada cambio es un archivo nuevo:
 
-1. Crear `supabase/migrations/0007_que_hace.sql`.
+1. Crear `supabase/migrations/0008_que_hace.sql`.
 2. Correr `npm test`; el modo prueba lo toma solo.
-3. Correr `npm run sql`: rehace `instalar.sql` (base vacía) y crea `actualizar-0007.sql` (base andando).
+3. Correr `npm run sql`: rehace `instalar.sql` (base vacía) y crea `actualizar-0008.sql` (base andando).
 4. Pegar ese último, una vez, en el SQL Editor.
 5. Anotar el motivo en [DECISIONS](DECISIONS.md) si cambia el producto.
 

@@ -21,7 +21,7 @@ De quien camina diez minutos a quien entrena todos los días. Primero personas s
 | Portada | Beneficios con fuente, constancia por encima de intensidad, alimentación y deporte, prueba interactiva de cuántas calorías gasta una actividad |
 | Ingreso | Google o código por mail, sin contraseña. Alias, deporte, contextura y color. Se elige ahí si aparecer en el ranking |
 | Cargar | 50 deportes; distancia o vatios si los hay, y si no, qué hiciste; minutos, hasta 7 días atrás. Muestra las calorías antes de guardar y festeja después |
-| Reloj | Archivo FIT, TCX o GPX de cualquier reloj, para todos. Garmin automático, cada hora, para quien administra |
+| Reloj | Archivo FIT, TCX o GPX de cualquier reloj, para todos. Garmin automático, opcional, con tutorial en la app: deporte, tiempo e intensidad, cada hora y desde la inscripción |
 | Hecho juntos | Quien cargó comparte código, enlace o QR; la otra persona carga lo suyo; quien creó confirma. Queda la marca y cuenta para insignias |
 | Metas | Semana, mes y año, por días o por minutos. Una a cinco estrellas según exigencia. Opción de repetirla en cada período |
 | Progreso | 7 niveles de 5 pasos con su camino, racha con descanso semanal, 15 insignias |
@@ -58,10 +58,10 @@ De quien camina diez minutos a quien entrena todos los días. Primero personas s
 
 ## Lo que queda afuera por ahora
 
-Pagos, planes de alimentación, reloj automático para todas las personas (depende de que Garmin apruebe el acceso), GPS, aplicación en las tiendas.
+Pagos, planes de alimentación, conexión con Garmin en un toque (depende de que Garmin apruebe el acceso) y con otros relojes, GPS, aplicación en las tiendas.
 
 ## Pendiente del dueño
 
-1. Correr la actualización de la base ([parte C](PUESTA_EN_MARCHA.md)) y conectar su Garmin (parte K).
+1. Correr la actualización de la base ([parte C](PUESTA_EN_MARCHA.md)).
 2. Hacer revisar las bases por un abogado antes de vender a empresas (ver [seguridad](SECURITY.md#aspectos-legales)).
 3. Decidir el nombre definitivo y el dominio.

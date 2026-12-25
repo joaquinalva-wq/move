@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { ArrowLeft, Minus, Plus, Search, Watch } from 'lucide-react'
 import { hacer, useDatos } from '../datos'
-import { ir, useRuta } from '../ruta'
+import { A, ir, useRuta } from '../ruta'
 import { avisar, Boton, cuando, Elegir, Esperando, Fallo, fecha, fmt, guardado, sumarDias, UN } from '../comunes'
 import { Figura, Icono, poseDe } from '../Figura'
 import { useYo } from '../Adentro'
@@ -31,7 +31,7 @@ export default function Cargar() {
 type DelReloj = Traida & { clave: string }
 /** Trae el archivo que exporta el reloj. Se lee en el teléfono y completa el tiempo, el día y la distancia; la persona revisa y suma. */
 function TraerDelReloj({ cat, traida, alTraer }: { cat: Catalogo; traida: DelReloj | null; alTraer: (r: DelReloj) => void }) {
-  const [mal, setMal] = useState('')
+  const [mal, setMal] = useState(''), yo = useYo(), alta = new Date(yo.creado).toLocaleDateString('sv')
   return <div className="del-reloj">
     <label><Watch /><span><b>Traer de tu reloj</b><small>{traida && !traida.deporte ? `${traida.minutos} minutos, ${fecha(traida.fecha, { weekday: 'long', day: 'numeric' })}. ¿Qué actividad fue?` : 'Con el archivo que exporta: FIT, TCX o GPX.'}</small></span>
       <input type="file" onChange={async e => {
@@ -40,10 +40,12 @@ function TraerDelReloj({ cat, traida, alTraer }: { cat: Catalogo; traida: DelRel
           if (f.size > 30e6) throw new Error('Ese archivo es demasiado grande para ser una actividad.')
           const t = await leerReloj(new Uint8Array(await f.arrayBuffer()))
           if (t.fecha < sumarDias(hoyLocal(), -cat.reglas.dias_atras)) throw new Error(`Esa actividad es del ${fecha(t.fecha, { day: 'numeric', month: 'long' })}. Se puede cargar hasta ${cat.reglas.dias_atras} días para atrás.`)
+          if (t.fecha < alta) throw new Error(`Esa actividad es del ${fecha(t.fecha, { day: 'numeric', month: 'long' })}. Lo del reloj cuenta desde que te sumaste, el ${fecha(alta, { day: 'numeric', month: 'long' })}.`)
           setMal(''); alTraer({ ...t, clave: await claveDe(t) })
         } catch (x) { setMal((x as Error).message) }
       }} /></label>
     {mal && <p role="alert" className="mal-texto">{mal}</p>}
+    {yo.reloj === false && <p className="nota">¿Usás Garmin? <A href="/garmin">Conectalo y suma solo</A>.</p>}
   </div>
 }
 /** Buscador y grilla de actividades, con las que la persona usa siempre arriba. */

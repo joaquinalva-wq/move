@@ -22,7 +22,7 @@ Los límites de velocidad son los más bajos de cada fila del Compendio, pasados
 
 ## Lo que llega del reloj
 
-Se usan el deporte, la duración y la distancia, con los mismos escalones de arriba. En los deportes sin distancia se toma la opción habitual; con el archivo, la persona puede cambiarla antes de guardar. Las calorías del reloj no se importan: MOVE calcula las suyas igual para todos.
+Se usan el deporte, la duración y la distancia, con los mismos escalones de arriba. En los deportes sin distancia, Garmin aporta la intensidad según las pulsaciones: **fuerte** si al menos la mitad del tiempo fue vigoroso, **media** si al menos la mitad fue moderado o vigoroso, **suave** si no. Ese corte es una regla de MOVE sobre los minutos de intensidad que calcula el reloj (si no vienen, zona 3 como moderado y 4 y 5 como vigoroso). Sin pulsaciones se toma la opción habitual; con el archivo, la persona puede cambiarla antes de guardar. Las calorías del reloj no se importan: MOVE calcula las suyas igual para todos.
 
 ## Semana según la OMS
 

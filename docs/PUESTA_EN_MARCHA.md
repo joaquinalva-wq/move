@@ -7,7 +7,7 @@ Calculá entre una y dos horas, tranquilo. Se hace una sola vez, en este orden.
 
 **Todo es gratis** con los planes que se usan acá. Si alguna pantalla te pide tarjeta, pará y preguntá.
 
-**Regla de oro:** cuatro cosas son secretas y no van nunca a GitHub, a un chat ni a un archivo: la contraseña de la base de datos, la contraseña de aplicación de Gmail, el *Client secret* de Google y, si conectás tu reloj, la clave de Garmin. Guardalas en tu administrador de contraseñas.
+**Regla de oro:** tres cosas son secretas y no van nunca a GitHub, a un chat ni a un archivo: la contraseña de la base de datos, la contraseña de aplicación de Gmail y el *Client secret* de Google. Guardalas en tu administrador de contraseñas.
 
 **Anotá a medida que avances** (estos tres datos son públicos, no hay problema):
 
@@ -60,6 +60,7 @@ Se crea con la casilla nueva, así no toca ninguno de tus proyectos actuales.
 |---|---|---|
 | [actualizar-0005.sql](../supabase/actualizar-0005.sql) | Planes, mensajes, desafío de la semana, ligas, ropa del atleta y reloj | En el menú, **Grupos** pasa a llamarse **Juntos** |
 | [actualizar-0006.sql](../supabase/actualizar-0006.sql) | Calorías en lugar de XP, e intensidad por distancia, vatios o qué hiciste | El número grande del inicio dice **kcal** |
+| [actualizar-0007.sql](../supabase/actualizar-0007.sql) | Garmin automático para quien lo conecte | En **Yo > Ajustes > Tu reloj**, el botón muestra el paso a paso |
 
 1. Abrí el archivo en GitHub y tocá **Copy raw file**.
 2. En Supabase, **SQL Editor**, consulta nueva: pegalo entero y tocá **Run**. Si avisa que hay operaciones destructivas, confirmá: cambia funciones, no borra ninguna actividad.
@@ -214,33 +215,22 @@ Un mensaje posible:
 
 > Estoy probando MOVE: cargás lo que te moviste, suma puntos y competimos en el grupo. Entrá por acá, tarda un minuto. Cuando te lo ofrezca, dejala fijada en el inicio del celular.
 
-## K. Tu Garmin, automático
+## K. Garmin, para quien tenga uno
 
-Lo que grabás en tu reloj aparece solo en MOVE, sin tocar nada. Necesita la parte H terminada y la base actualizada (parte C).
+Es opcional. **Vos no tenés que configurar nada ni tener un Garmin:** alcanza con pegar la `actualizar-0007.sql` (parte C). El tutorial está dentro de MOVE, en **Yo > Ajustes > Tu reloj**, y también desde **Cargar**.
 
-**Vale solo para tu cuenta**, la que administra MOVE: Garmin da esta clave gratis, sin trámite, y únicamente para los datos de su dueño.
+Cada persona lo hace una vez, en una computadora: copia su conector, lo pega en Google Apps Script con su propia cuenta, crea una clave gratis en Garmin y lo ejecuta. La pantalla cambia sola cuando llega la primera señal.
 
-1. Entrá a <https://connect.garmin.com/app/settings/personalApiToken> con tu cuenta de Garmin y creá una clave. Elegí el vencimiento más largo que ofrezca. Se muestra **una sola vez**: copiala.
-2. En la ventana privada, con la casilla de MOVE, abrí <https://script.google.com> y el proyecto `MOVE avisos`.
-3. En la columna de la izquierda, el engranaje **Configuración del proyecto**. Abajo, **Propiedades de la secuencia de comandos > Editar > Agregar propiedad**:
+- **Qué suma:** deporte, día, tiempo e intensidad de cada actividad de más de cinco minutos, **desde el día que se inscribió**. Mira cada hora. Si ya la había cargado a mano, no se repite.
+- **Qué no ve MOVE:** la clave de Garmin, el recorrido ni las pulsaciones.
+- **Cuándo vuelve a hacer algo:** al vencer la clave, como mucho al año. La pantalla lo avisa y explica cómo renovarla.
+- **Otros relojes:** en **Cargar > Traer de tu reloj** se elige el archivo de la actividad (FIT, TCX o GPX).
 
-   | Propiedad | Valor |
-   |---|---|
-   | `GARMIN_CLAVE` | la clave que copiaste |
+> **Todavía no se probó con un Garmin de verdad.** Pedile a la primera persona que lo conecte que te mande una captura si algo no coincide, sin que se vea su clave.
 
-   Guardá. No toques las otras propiedades: son las de los avisos.
-4. Volvé al **Editor**. Al lado de **Archivos**, tocá **+ > Secuencia de comandos** y ponele de nombre `garmin`. Borrá lo que trae, pegá el contenido de [garmin.gs](../apps-script/garmin.gs) y guardá.
-5. Arriba, elegí la función **prepararGarmin** y tocá **Ejecutar**. Si pide permiso, es igual que en la parte H.
+### Para que sea con un solo toque
 
-**Comprobación.** El registro dice cuántas actividades encontró y termina en `Listo: MOVE va a mirar tu Garmin cada hora.` En MOVE, **Yo > Ajustes > Tu reloj** pasa a decir **Garmin conectado** cuando llega la primera.
-
-> **Qué hace.** Cada hora mira los últimos tres días. Toma el deporte, la fecha, la duración y la velocidad; ni recorrido ni pulsaciones. Si ya habías cargado a mano la misma actividad, no la duplica. Las de menos de cinco minutos no se cargan.
-> **Cuando la clave vence**, las ejecuciones fallan y Google te avisa por mail. Creá otra y reemplazá el valor de `GARMIN_CLAVE`.
-
-### Para tus amigos
-
-- **Hoy, sin trámites:** en **Cargar > Traer de tu reloj** eligen el archivo de la actividad. Sirve Garmin y cualquier reloj que exporte FIT, TCX o GPX.
-- **Automático para todos:** Garmin tiene un acceso gratuito para aplicaciones de hasta 1.000 personas (**Starter**), pero hay que pedirlo y esperar que lo aprueben: <https://www.garmin.com/en-US/forms/StarterGarminConnectDeveloperAccess/>. Si lo aprueban, falta programar esa conexión.
+Garmin tiene un acceso gratuito para organizaciones, de hasta 1.000 personas (**Starter**), pero hay que pedirlo y esperar que lo aprueben: <https://www.garmin.com/en-US/forms/StarterGarminConnectDeveloperAccess/>. Si lo aprueban, falta programar esa conexión. La clave personal es para uso no comercial: si vas a vender MOVE a empresas, este es el camino.
 
 ## L. Después del piloto: repositorio privado
 
@@ -259,7 +249,7 @@ Los datos no se tocan: siguen en Supabase. **Sí cambia para cada persona:** tie
 | **Copias de seguridad** | El plan gratuito de Supabase no las incluye. Antes de abrirlo a más gente, pedile a Claude que arme una copia periódica. |
 | **Pausa por falta de uso** | Supabase pausa los proyectos gratuitos con muy poca actividad durante 7 días y avisa antes por mail. La consulta horaria del script debería alcanzar para evitarlo. Si pasa: entrar y tocar **Resume project**. |
 | **Cambios en la base** | Lo ya instalado no se edita más. Cada cambio nuevo trae un archivo `supabase/actualizar-....sql` que se pega una vez, como en la parte C. |
-| **Clave de Garmin** | Tiene vencimiento. Se renueva como en la parte K. |
+| **Clave de Garmin** | La tiene y la renueva cada persona. La app avisa si dejó de llegar señal. |
 | **No ejecutar otra vez** | `preparar` se puede repetir (hay que pegar la línea nueva), pero no borres las *Propiedades del script*: ahí está la clave de los avisos y todos los celulares dejarían de recibirlos. |
 
 ## Fuentes de esta guía

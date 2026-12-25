@@ -1059,3 +1059,39 @@ p.escribir{padding:18px var(--lado)}
   .mes-grilla button{border-radius:var(--r2)}.mes-planes{padding:4px}.mes-planes>span{border-radius:10px}
   .atleta-escena,.puerta aside{border-radius:0 var(--r4) var(--r4) 0}
 }
+
+/* Conectar el Garmin */
+.g-tapa{position:relative;display:grid;align-items:end;min-height:330px;padding:28px max(var(--lado),(100% - 1040px)/2) 28px;background:var(--negro);color:var(--blanco);overflow:hidden;--foco:var(--blanco)}
+.g-tapa>div{position:relative;z-index:1;display:grid;gap:14px;max-width:min(52%,480px)}
+.g-tapa p{font-size:1.12rem;max-width:38ch}
+.g-tapa .fig{position:absolute;right:max(0px,(100% - 1040px)/2);bottom:0;width:min(50%,560px);height:88%;aspect-ratio:auto}
+@media(max-width:699px){.g-tapa{padding-top:252px}.g-tapa>div{max-width:none}.g-tapa .fig{inset:12px var(--lado) auto;width:calc(100% - 2*var(--lado));height:228px}}
+.garmin .ancho-app{max-width:760px}
+.garmin .ancho-app>section+section{border-top:2px solid var(--negro);padding-top:24px}
+.garmin section>p:not(.nota,.g-compu){max-width:62ch}
+.g-viaja>div{display:grid;gap:14px 40px}
+.g-viaja ul{list-style:none;display:grid;gap:12px;align-content:start}
+.g-viaja li{display:flex;gap:12px;line-height:1.4}
+.g-viaja li svg{flex:none;width:22px;height:22px;stroke-width:3;color:var(--verde)}
+.g-viaja ul+ul li svg{color:var(--gris)}
+@media(min-width:700px){.g-viaja>div{grid-template-columns:1fr 1fr}}
+.g-compu{display:flex;gap:16px;padding:18px 20px;border-radius:var(--r3);background:var(--plano)}
+.g-compu svg{flex:none;width:28px;height:28px}
+.g-pasos{list-style:none;counter-reset:g;display:grid}
+.g-pasos>li{counter-increment:g;position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:26px 0 26px clamp(56px,11vw,96px)}
+.g-pasos>li+li{border-top:1px solid var(--linea)}
+.g-pasos>li::before{content:counter(g);position:absolute;left:0;top:20px;font:900 clamp(4rem,3rem + 4vw,6rem)/.8 var(--d);letter-spacing:-.02em}
+.g-pasos h3{font-size:1.75rem}.g-pasos p{max-width:56ch}
+.g-codigo{margin:0;padding:16px 18px;border-radius:var(--r2);background:var(--negro);color:var(--blanco);font:.95rem/1.7 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.g-codigo mark{white-space:nowrap;padding:3px 8px;border-radius:var(--r1);background:var(--blanco);color:var(--negro)}
+.g-estado{display:flex;align-items:center;gap:18px;min-height:112px;padding:12px 20px;border-radius:var(--r3);background:var(--plano);overflow:hidden}
+.g-estado .fig{flex:none;width:92px;height:100px;aspect-ratio:auto;margin-bottom:-12px;align-self:end}
+.g-estado p{display:grid;gap:2px;line-height:1.35}
+.g-estado[data-va]{background:var(--negro);color:var(--blanco)}.g-estado[data-va] small{color:var(--medio)}
+.g-ayuda summary{min-height:48px;display:flex;align-items:center;gap:10px;font-weight:650;cursor:pointer}
+.g-ayuda summary::before{content:'';width:9px;height:9px;border:solid;border-width:0 2.5px 2.5px 0;rotate:-45deg;transition:rotate .25s var(--sale)}
+.g-ayuda[open] summary::before{rotate:45deg}
+.g-ayuda dl{display:grid;gap:4px;padding-block:8px 16px;max-width:62ch}.g-ayuda dt{font-weight:650}.g-ayuda dd+dt{margin-top:12px}
+.g-aviso{padding:22px;border-radius:var(--r3);background:var(--amarillo)}
+.g-aviso+section{border:0!important;padding-top:0!important}
+.g-cortar{margin-inline-start:-10px}

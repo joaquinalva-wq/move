@@ -2,7 +2,6 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { base } from './ayuda'
 
-const CLAVE = 'c'.repeat(40)
 const grupo = async (como: any, a: string, ...otros: string[]) => {
   const g = await como(a, 'crear_grupo', { p_nombre: 'Los jueves', p_publico: false, p_tipo: 'grupo', p_color: 'indigo' })
   for (const o of otros) await como(o, 'unirse_grupo', { p_codigo: g.codigo })
@@ -134,17 +133,18 @@ test('mensajes: solo entre conocidos, con bloqueo y sin insistir', async () => {
 
 test('reloj: carga sola, sin duplicar lo manual ni revivir lo borrado', async () => {
   const { db, como, persona, cargar, hoy, dia } = await base()
-  const a = await persona('Jefa')
-  await db.query(`insert into app.ajustes (clave, valor) values ('recordatorio_sha256', encode(sha256($1::bytea), 'hex')) on conflict (clave) do update set valor = excluded.valor`, [Buffer.from(CLAVE)])
-  const traer = (...l: any[]) => como(null, 'reloj', { p_clave: CLAVE, p_actividades: JSON.stringify(l) })
-  const corrida = { id: '1', tipo: 'running', fecha: hoy, segundos: 1800, velocidad: 2.4 }
-  await assert.rejects(como(null, 'reloj', { p_clave: 'x', p_actividades: '[]' }), /No autorizado/)
-  await assert.rejects(traer(corrida), /administración/)
-  await db.query('update app.perfiles set es_admin = true where id = $1', [a])
-  assert.deepEqual(await traer(corrida, { id: '2', tipo: 'fishing', fecha: hoy, segundos: 5000 }, { id: '3', tipo: 'walking', fecha: dia(-20), segundos: 1800 }), { cargadas: 1, salteadas: 2 })
+  const a = await persona('Jefa'), b = await persona('Otra')
+  await db.query("update app.perfiles set creado = now() - interval '30 days' where id = $1", [a])
+  const { codigo } = await como(a, 'conectar_reloj')
+  const traer = (...l: any[]) => como(null, 'reloj', { p_codigo: codigo, p_actividades: JSON.stringify(l) })
+  const corrida = { id: '1', tipo: 'running', fecha: hoy, segundos: 1800, velocidad: 2.4, intensidad: 'fuerte' }
+  await assert.rejects(como(null, 'reloj', { p_codigo: 'x', p_actividades: '[]' }), /ya no está conectado/)
+  assert.equal((await como(a, 'yo')).reloj, false, 'hasta que el conector no habla, no está conectado')
+  assert.deepEqual(await traer(corrida, { id: '2', tipo: 'fishing', fecha: hoy, segundos: 5000 }), { cargadas: 1, salteadas: 1, desde: dia(-30) })
+  assert.equal((await como(a, 'yo')).reloj, true)
   const h = await como(a, 'historial', { p_antes: null, p_limite: 5 })
   assert.deepEqual([h.length, h[0].deporte, h[0].minutos, h[0].esfuerzo], [1, 'correr', 30, 'r12030'])
-  assert.equal(h[0].dato, 4.32, 'la distancia sale del reloj')
+  assert.equal(h[0].dato, 4.32, 'la distancia sale del reloj y manda sobre el pulso')
   assert.equal((await traer(corrida)).cargadas, 0)
   assert.equal((await como(a, 'comunidad')).reloj.length, 1)
   await como(a, 'borrar_actividad', { p_id: h[0].id })
@@ -152,6 +152,60 @@ test('reloj: carga sola, sin duplicar lo manual ni revivir lo borrado', async ()
   await cargar(a, 'padel', 'fuerte', 85)
   assert.equal((await traer({ id: '4', tipo: 'padel', fecha: hoy, segundos: 5400 })).cargadas, 0, 'ya estaba a mano')
   assert.equal((await traer({ id: '5', tipo: 'padel', fecha: dia(-1), segundos: 5400 })).cargadas, 1)
+  assert.equal((await como(b, 'historial', { p_antes: null, p_limite: 5 })).length, 0, 'solo carga en la cuenta de su dueño')
+})
+
+test('reloj: cuenta desde el día de la inscripción, ni uno antes', async () => {
+  const { db, como, persona, cargar, dia, hoy } = await base()
+  const a = await persona('Ana')
+  const { codigo } = await como(a, 'conectar_reloj'), rema = (n: number) => ({ id: 'd' + n, tipo: 'walking', fecha: dia(n), segundos: 3600, velocidad: 1.4 })
+  const traer = (...l: any[]) => como(null, 'reloj', { p_codigo: codigo, p_actividades: JSON.stringify(l) })
+  assert.deepEqual(await traer(rema(-1), rema(0), rema(1)), { cargadas: 1, salteadas: 2, desde: hoy })
+  await db.query("update app.perfiles set creado = creado - interval '20 days' where id = $1", [a])
+  assert.deepEqual(await traer(rema(-21), rema(-20), rema(-8)), { cargadas: 2, salteadas: 1, desde: dia(-20) }, 'también lo de hace más de una semana')
+  await assert.rejects(cargar(a, 'caminar', 'o17160', 30, -8), /hasta 7 días/, 'a mano sigue el límite')
+  const puntos = (await db.query<any>('select fecha::text f, puntos p from app.xp where usuario = $1 order by fecha', [a])).rows
+  assert.deepEqual(puntos.map((x: any) => x.f), [dia(-20), dia(-8), hoy], 'cada una suma en su día')
+  assert.ok(puntos.every((x: any) => x.p > 0))
+})
+
+test('reloj: la intensidad elige la opción, y donde no se puede saber queda la habitual', async () => {
+  const { db, como, persona, hoy } = await base()
+  const a = await persona('Ana'), { codigo } = await como(a, 'conectar_reloj')
+  const casos: [string, string | null, object, string][] = [
+    ['strength_training', 'fuerte', {}, 'o02055'], ['strength_training', 'suave', {}, 'o02054'], ['strength_training', null, {}, 'o02054'],
+    ['elliptical', 'fuerte', {}, 'o02049'], ['hiit', 'fuerte', {}, 'o02214'], ['cycling', 'suave', {}, 'o01015'], ['running', 'fuerte', {}, 'o12145'],
+    ['padel', 'fuerte', {}, 'o15500'], ['soccer', 'fuerte', {}, 'o15610'], ['tennis', 'suave', {}, 'o15680'], ['yoga', 'inventada', {}, 'o02150']]
+  for (const [i, [tipo, intensidad, mas, espera]] of casos.entries()) {
+    await como(null, 'reloj', { p_codigo: codigo, p_actividades: JSON.stringify([{ id: 'i' + i, tipo, fecha: hoy, segundos: 1800, intensidad, ...mas }]) })
+    const { rows } = await db.query<any>('select esfuerzo, dato from app.actividades a join app.externas z on z.actividad = a.id where z.externo = $1', ['i' + i])
+    assert.deepEqual([rows[0]?.esfuerzo, rows[0]?.dato], [espera, null], tipo + ' ' + intensidad)
+  }
+  await como(null, 'reloj', { p_codigo: codigo, p_actividades: JSON.stringify([{ id: 'w', tipo: 'indoor_cycling', fecha: hoy, segundos: 1800, vatios: 121.6, intensidad: 'suave' }]) })
+  const w = (await db.query<any>("select dato::float d, esfuerzo e from app.actividades a join app.externas z on z.actividad = a.id where z.externo = 'w'")).rows[0]
+  assert.equal(w.d, 122); assert.match(w.e, /^r/, 'con vatios, valen los vatios')
+  // la opción que se elige por intensidad siempre va de menos a más
+  const { rows } = await db.query<any>("select deporte, array_agg(met::float order by array_position('{suave,media,fuerte}'::text[], intensidad)) m from app.deporte_met where intensidad is not null group by 1")
+  for (const r of rows) assert.deepEqual(r.m, [...r.m].sort((x: number, y: number) => x - y), r.deporte)
+  assert.equal((await db.query<any>('select count(*)::int n from app.deporte_met where intensidad is not null')).rows[0].n, 26)
+})
+
+test('reloj: conectar de nuevo o desconectar apaga el código anterior', async () => {
+  const { db, como, persona } = await base()
+  const a = await persona('Ana'), pide = (c: string) => como(null, 'reloj', { p_codigo: c, p_actividades: '[]' })
+  const uno = (await como(a, 'conectar_reloj')).codigo, dos = (await como(a, 'conectar_reloj')).codigo
+  assert.match(dos, /^[0-9a-f]{64}$/)
+  await assert.rejects(pide(uno), /ya no está conectado/)
+  assert.ok((await como(null, 'reloj', { p_codigo: dos, p_actividades: null })).desde)
+  assert.equal((await como(a, 'mi_reloj')).visto, null, 'preguntar la fecha no es señal de Garmin')
+  assert.equal((await pide(dos)).cargadas, 0)
+  const m = await como(a, 'mi_reloj'); assert.ok(m.visto); assert.equal(m.traidas, 0); assert.equal(m.ultima, null)
+  assert.equal((await db.query<any>('select count(*)::int n from app.relojes where codigo_sha256 = $1', [dos])).rows[0].n, 0, 'el código no se guarda, solo su huella')
+  await db.query("update app.perfiles set estado = 'suspendido' where id = $1", [a]); await assert.rejects(pide(dos), /ya no está conectado/)
+  await db.query("update app.perfiles set estado = 'activo' where id = $1", [a])
+  await como(a, 'desconectar_reloj'); await assert.rejects(pide(dos), /ya no está conectado/)
+  assert.equal((await como(a, 'yo')).reloj, false)
+  await assert.rejects(como(null, 'mi_reloj'), /denied|ingresar/)
 })
 
 test('resumen de la semana que terminó', async () => {
