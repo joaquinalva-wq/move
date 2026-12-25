@@ -25,7 +25,7 @@
 | 21 | No se pregunta la edad | Pedido del dueño. Las bases presumen autorización de un mayor. |
 | 22 | Dirección visual propia, sin mostrar opciones | Pedido: "la mejor de las propuestas, no me muestres". Ver `DESIGN.md`. |
 | 23 | Solo tema claro | Se usa al aire libre y la identidad se apoya en blanco y negro con un solo color. |
-| 24 | El aviso diario cuenta hechos, no citas | Muchas frases célebres están mal atribuidas. Cada historia de `src/mensajes.json` es una hazaña comprobable con sus palabras propias. |
+| 24 | ~~El aviso diario cuenta hechos, no citas~~ | Reemplazada por la 35. |
 | 25 | El aviso viaja vacío y el texto ya está en la app | Ningún dato personal pasa por Google, Apple, Mozilla o Microsoft, y alcanza con Apps Script para enviarlo. |
 | 26 | Los enlaces para compartir van por la raíz (`/?i=`, `/?p=`, `/?ir=`) | En Pages las rutas profundas responden 404 y WhatsApp no mostraría la vista previa. |
 | 27 | Quien llega por una invitación queda adentro al registrarse | Un paso menos: ya aceptó al tocar el enlace y ver quién invita. |
@@ -36,3 +36,12 @@
 | 32 | El atleta se genera en imágenes, no en 3D en vivo | Se ve igual en cualquier celular, no gasta batería y funciona sin conexión. |
 | 33 | Los identificadores de color de la base no cambian | Renombrarlos exigía tocar la base ya instalada. Solo cambia el color que se ve. |
 | 34 | «Ya la fijé» lo puede decir la persona | En iPhone el navegador y la app del inicio no comparten nada, y ningún navegador lo informa siempre. Insistir a quien ya lo hizo molesta. |
+| 35 | Frases textuales de deportistas argentinos, que pasan solas | Pedido del dueño. Como muchas citas circulan mal atribuidas, cada una de `src/frases.json` lleva el medio donde se publicó y el enlace. Son 24: si no se encontró la fuente, no entró. |
+| 36 | Garmin automático solo para quien administra; archivo para el resto | La clave personal de Garmin es gratis y sin trámite, pero solo para los datos de su dueño. Para todos hace falta que Garmin apruebe el acceso Starter. |
+| 37 | Sin Strava | Desde 2026 pide una suscripción paga para usar su conexión. |
+| 38 | El archivo del reloj se lee en el dispositivo | Un archivo trae recorrido y pulsaciones. MOVE no los necesita, entonces no los recibe. |
+| 39 | Los mensajes son entre quienes comparten grupo o plan | Alentar a un amigo sin abrir la puerta a desconocidos, sobre todo si hay menores. |
+| 40 | La zona de un plan se escribe a mano | Alcanza para decidir si queda cerca, sin pedir la ubicación ni guardar direcciones exactas. |
+| 41 | El desafío de la semana es cooperativo y vale 50 XP | Suma quien nunca ganaría un ranking. No cuenta en las competencias, para que un grupo grande no tenga ventaja. |
+| 42 | La ropa nueva se gana por nivel | Da un motivo visible para subir. Es la única excepción a la regla del naranja. |
+| 43 | Cada actualización de la base es un solo archivo para pegar | Mismo motivo que la 30. |

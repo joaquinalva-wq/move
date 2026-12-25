@@ -1,0 +1,145 @@
+import { useMemo, useState } from 'react'
+import { ArrowLeft, ArrowRight, CalendarPlus, Check, MapPin, MessageCircle, Plus, Share2, Trash2 } from 'lucide-react'
+import { hacer, useDatos } from '../datos'
+import { A, enlace, ir, useRuta } from '../ruta'
+import { avisar, Avatar, Boton, compartir, Confirmar, Elegir, Esperando, Fallo, fecha, fmt, guardado, horas, plural, sumarDias, Vacio } from '../comunes'
+import { Cuadro, Figura, poseDe } from '../Figura'
+import { cuandoPlan, lleno, van, type Ficha, type Plan } from '../comunidad'
+import { useYo } from '../Adentro'
+import { xpBase } from '../reglas'
+import { ElegirDeporte } from './Cargar'
+import { Juntos } from './Juntos'
+import { PlanFila } from './PlanFila'
+import type { Catalogo } from './Inicio'
+
+const hoyLocal = () => new Date().toLocaleDateString('sv')
+const mayus = (s: string) => s[0].toUpperCase() + s.slice(1)
+const diaLargo = (f: string, hoy: string) => f === hoy ? 'Hoy' : f === sumarDias(hoy, 1) ? 'Mañana' : mayus(fecha(f, { weekday: 'long', day: 'numeric', month: 'long' }))
+const hora = (h: string) => h.replace(/^0/, '')
+/** El plan ya arrancó: se puede cargar. */
+const empezo = (p: Plan) => new Date(`${p.fecha}T${p.hora}`).getTime() < Date.now()
+
+// ───────────── Calendario ─────────────
+export function Planes() {
+  const { datos: d, error, recargar } = useDatos<{ hoy: string; planes: Plan[] }>('planes'), yo = useYo(), [vista, setVista] = useState<'dias' | 'personas'>('dias'), [dia, setDia] = useState<string | null>(null)
+  if (!d) return error ? <Fallo error={error} recargar={recargar} /> : <Esperando />
+  const porVenir = d.planes.filter(p => p.fecha >= d.hoy), lista = dia ? d.planes.filter(p => p.fecha === dia) : porVenir, fechas = [...new Set(lista.map(p => p.fecha))]
+  return <div className="ancho-app calendario-planes">
+    <Juntos en="planes" />
+    <div className="titulo"><h1>Planes</h1><A href="/plan/nuevo" className="b b-xp"><Plus />Armar un plan</A></div>
+    {!porVenir.length ? <section className="falta-gente"><Figura pose="patada" /><div><h2>El calendario está libre</h2><p>Contá qué vas a hacer, cuándo y en qué zona. Tus grupos lo ven y quien quiera se suma.</p></div></section> : <section>
+      <Elegir etiqueta="Ver" clase="mitades" valor={vista} cambiar={v => { setVista(v); setDia(null) }} opciones={[{ id: 'dias', nombre: 'Por día' }, { id: 'personas', nombre: 'Por persona' }]} />
+      {vista === 'dias' ? <Mes planes={d.planes} hoy={d.hoy} yo={yo.id} dia={dia} elegir={setDia} /> : <Personas planes={porVenir} hoy={d.hoy} yo={yo.id} />}
+    </section>}
+    {vista === 'dias' && (porVenir.length > 0 || dia) && <section aria-live="polite">
+      {dia && <div className="titulo"><h2>{diaLargo(dia, d.hoy)}</h2><Boton tipo="texto" onClick={() => setDia(null)}>Ver todos</Boton></div>}
+      {dia && !lista.length && <p>Nadie armó nada para este día. {dia >= d.hoy && <A href={'/plan/nuevo?f=' + dia}>Armá vos el primero</A>}</p>}
+      {fechas.map(f => <div key={f} className="planes-dia">{!dia && <h2>{diaLargo(f, d.hoy)}</h2>}<ul className="planes-l">{lista.filter(p => p.fecha === f).map(p => <PlanFila key={p.id} p={p} hoy={d.hoy} conFecha={false} />)}</ul></div>)}
+    </section>}
+  </div>
+}
+/** De tres a diez semanas desde este lunes, según hasta cuándo haya planes. Cada plan lleva el color de quien lo armó. */
+function Mes({ planes, hoy, yo, dia, elegir }: { planes: Plan[]; hoy: string; yo: string; dia: string | null; elegir: (d: string | null) => void }) {
+  const lunes = sumarDias(hoy, -((new Date(hoy + 'T12:00:00Z').getUTCDay() + 6) % 7)), ultimo = planes.reduce((m, p) => p.fecha > m ? p.fecha : m, hoy)
+  const semanas = Math.max(3, Math.floor((Date.parse(ultimo) - Date.parse(lunes)) / 6048e5) + 1), dias = Array.from({ length: semanas * 7 }, (_, i) => sumarDias(lunes, i))
+  const de = useMemo(() => { const m = new Map<string, Plan[]>(); for (const p of planes) m.set(p.fecha, [...(m.get(p.fecha) ?? []), p]); return m }, [planes])
+  return <div className="mes">
+    <div className="mes-dias" aria-hidden="true">{['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map(x => <b key={x}>{x}</b>)}</div>
+    <div className="mes-grilla">{dias.map((f, i) => {
+      const l = de.get(f) ?? [], n = Number(f.slice(8))
+      return <button key={f} className={(f < hoy ? 'paso' : '') + (f === hoy ? ' hoy' : '') + (l.length ? ' tiene' : '')} aria-pressed={dia === f} onClick={() => elegir(dia === f ? null : f)}
+        aria-label={`${fecha(f, { weekday: 'long', day: 'numeric', month: 'long' })}: ${l.length ? plural(l.length, 'plan', 'planes') + ', ' + l.map(p => `${p.nombre} con ${p.creador.alias}`).join(', ') : 'sin planes'}`}>
+        <span className="mes-n">{n}{(i === 0 || n === 1) && <small>{fecha(f, { month: 'short' }).replace('.', '')}</small>}</span>
+        <span className="mes-planes">{l.slice(0, 3).map(p => <span key={p.id} data-c={p.creador.color}>{l.length < 3 && <Cuadro pose={poseDe(p.deporte, p.pose)} de={p.creador} sobre={p.creador.color} />}<b>{p.nombre}</b><small>{hora(p.hora)}{p.creador.id === yo ? ', tuyo' : p.voy ? ', vas' : ''}</small></span>)}{l.length > 3 && <em>+{l.length - 3}</em>}</span>
+      </button>
+    })}</div>
+  </div>
+}
+/** Una fila por persona y una columna por día: quién hace qué esta semana. */
+function Personas({ planes, hoy, yo }: { planes: Plan[]; hoy: string; yo: string }) {
+  const [sem, setSem] = useState(0), dias = Array.from({ length: 7 }, (_, i) => sumarDias(hoy, sem * 7 + i)), aca = planes.filter(p => dias.includes(p.fecha))
+  const gente = [...new Map(aca.flatMap(van).map(x => [x.id, x])).values()].sort((a, b) => (b.id === yo ? 1 : 0) - (a.id === yo ? 1 : 0) || a.alias.localeCompare(b.alias))
+  return <div className="personas-planes">
+    <div className="semana-mando"><button className="redondo" aria-label="Siete días antes" disabled={!sem} onClick={() => setSem(sem - 1)}><ArrowLeft /></button><p aria-live="polite"><b>{sem ? `Del ${fecha(dias[0], { day: 'numeric', month: 'long' })}` : 'De hoy'} al {fecha(dias[6], { day: 'numeric', month: 'long' })}</b></p><button className="redondo" aria-label="Siete días después" disabled={sem >= 7} onClick={() => setSem(sem + 1)}><ArrowRight /></button></div>
+    {gente.length ? <table><thead><tr><th scope="col"><span className="solo-lector">Persona</span></th>{dias.map(f => <th scope="col" key={f} className={f === hoy ? 'hoy' : ''}><small>{fecha(f, { weekday: 'short' }).replace('.', '')}</small>{Number(f.slice(8))}</th>)}</tr></thead>
+      <tbody>{gente.map(g => <tr key={g.id}><th scope="row"><A href={g.id === yo ? '/yo' : '/persona/' + g.id}><Avatar de={g} tam={40} /><b>{g.id === yo ? 'Vos' : g.alias}</b></A></th>
+        {dias.map(f => <td key={f}>{aca.filter(p => p.fecha === f && van(p).some(x => x.id === g.id)).map(p => <A key={p.id} href={'/plan/' + p.id} data-c={g.color} aria-label={`${p.nombre}, ${cuandoPlan(p, hoy)}, ${p.zona}`}><Cuadro pose={poseDe(p.deporte, p.pose)} de={g} sobre={g.color} /><b>{p.nombre}</b><small>{hora(p.hora)}</small></A>)}</td>)}</tr>)}</tbody></table>
+      : <p>Nadie armó nada para estos días.</p>}
+  </div>
+}
+
+// ───────────── Armar uno ─────────────
+const CUPO: Record<string, number> = { padel: 4, tenis: 2, squash: 2, badminton: 2, tenis_mesa: 2, beach_voley: 4, futbol5: 10, basquet: 10, voley: 12, futbol: 22 }
+export function PlanNuevo() {
+  const { datos: cat, error, recargar } = useDatos<Catalogo>('catalogo'), { consulta } = useRuta(), id = consulta.get('d'), f = consulta.get('f')
+  if (!cat) return error ? <Fallo error={error} recargar={recargar} /> : <Esperando />
+  const d = cat.deportes.find(x => x.id === id)
+  return <div className="ancho-app plan-nuevo">{d ? <Formulario key={d.id} d={d} cat={cat} dia={f} /> : <><header className="titulo"><h1>¿Qué vas a hacer?</h1></header><ElegirDeporte cat={cat} alElegir={x => ir(`/plan/nuevo?d=${x}${f ? '&f=' + f : ''}`, true)} /></>}</div>
+}
+function Formulario({ d, cat, dia: pedido }: { d: Catalogo['deportes'][number]; cat: Catalogo; dia: string | null }) {
+  const [hoy] = useState(hoyLocal), { datos: otros } = useDatos<{ planes: Plan[] }>('planes'), [dia, setDia] = useState(pedido && pedido >= hoy ? pedido : sumarDias(hoy, 1)), [mas, setMas] = useState(!!pedido && pedido > sumarDias(hoy, 13))
+  const [h, setH] = useState('19:00'), [min, setMin] = useState(60), [zona, setZona] = useState(guardado.leer('zona') ?? ''), [nota, setNota] = useState(''), [cupo, setCupo] = useState(CUPO[d.id] ?? 0), [alcance, setAlcance] = useState<'grupos' | 'todos'>('grupos')
+  const dias = Array.from({ length: 14 }, (_, i) => sumarDias(hoy, i)), zonas = [...new Set((otros?.planes ?? []).map(p => p.zona))].filter(z => z !== zona).slice(0, 5)
+  const tarde = new Date(`${dia}T${h || '00:00'}`).getTime() < Date.now()
+  return <form className="apilar" onSubmit={e => e.preventDefault()}>
+    <header className="plan-tapa"><Figura pose={poseDe(d.id, d.pose)} rastro={2} /><div><h1>{d.nombre}</h1><Boton tipo="suave" onClick={() => ir('/plan/nuevo', true)}>Cambiar actividad</Boton></div></header>
+    <section><h2>¿Cuándo?</h2>
+      {mas ? <label className="campo"><span>Día</span><input type="date" min={hoy} max={sumarDias(hoy, 60)} value={dia} onChange={e => e.target.value && setDia(e.target.value)} /></label>
+        : <div className="dias-tira"><Elegir etiqueta="Día del plan" valor={dia} cambiar={setDia} opciones={dias.map(x => ({ id: x, nombre: Number(x.slice(8)), ayuda: x === hoy ? 'hoy' : fecha(x, { weekday: 'short' }).replace('.', '') }))} /><Boton tipo="texto" onClick={() => setMas(true)}>Más adelante</Boton></div>}
+      <div className="fila"><label className="campo"><span>Hora</span><input type="time" value={h} onChange={e => setH(e.target.value)} /></label></div>
+      <h3>¿Cuánto dura?</h3><Elegir etiqueta="Duración" clase="chicos" valor={min} cambiar={setMin} opciones={[30, 45, 60, 90, 120, 180].map(m => ({ id: m, nombre: m < 120 ? `${m}'` : `${m / 60} h` }))} />
+    </section>
+    <section><h2>¿Dónde?</h2>
+      <label className="campo"><span>Zona</span><input id="zona" value={zona} maxLength={60} onChange={e => setZona(e.target.value)} placeholder="Parque Centenario, Palermo" /></label>
+      {zonas.length > 0 && <div className="sugeridas">{zonas.map(z => <button type="button" key={z} onClick={() => setZona(z)}><MapPin />{z}</button>)}</div>}
+      <p className="nota">Un barrio, una plaza o un club. La dirección de tu casa no hace falta: coordinen por mensaje.</p>
+    </section>
+    <section><h2>¿Con quién?</h2>
+      <Elegir etiqueta="Quién lo ve" clase="esfuerzo de-a-dos" valor={alcance} cambiar={setAlcance} opciones={[{ id: 'grupos', nombre: 'Mis grupos', ayuda: 'Lo ven quienes comparten un grupo con vos.' }, { id: 'todos', nombre: 'Cualquiera', ayuda: 'Lo ve toda la gente que usa MOVE.' }]} />
+      <h3>¿Cuántas personas, con vos?</h3>
+      <Elegir etiqueta="Cupo" clase="chicos" valor={cupo} cambiar={setCupo} opciones={[0, ...new Set([2, 4, 6, 10, ...(CUPO[d.id] ? [CUPO[d.id]] : [])])].sort((a, b) => a - b).map(n => ({ id: n, nombre: n || 'Sin límite' }))} />
+      <label className="campo"><span>Algo que sumar (opcional)</span><input value={nota} maxLength={140} onChange={e => setNota(e.target.value)} placeholder="Ritmo tranquilo, unos 5 km" /></label>
+    </section>
+    <div className="plan-publicar"><p>{diaLargo(dia, hoy)} a las {hora(h || '--:--')}{zona.trim() && `, ${zona.trim()}`}. Al hacerlo sumás unos <b className="ancha-chica">{fmt(xpBase(min, 'medio', cat.reglas))} XP</b>, y con alguien más valen doble.</p>
+      {zona.trim().length < 2 && <p>Falta la zona. <button type="button" className="enlace" onClick={() => document.getElementById('zona')?.focus()}>Completarla</button></p>}
+      {tarde && h && <p className="mal-texto" role="alert">Esa hora ya pasó. Elegí una más adelante.</p>}
+      <Boton type="submit" tipo="xp" className="b-grande" disabled={!h || tarde || zona.trim().length < 2} hacer={async () => {
+        const p = await hacer<Plan>('crear_plan', { p_deporte: d.id, p_fecha: dia, p_hora: h.slice(0, 5), p_minutos: min, p_zona: zona, p_nota: nota, p_cupo: cupo || null, p_alcance: alcance })
+        guardado.poner('zona', zona.trim()); ir('/plan/' + p.id, true); avisar('Ya está en el calendario. Invitá a alguien.')
+      }}>Ponerlo en el calendario</Boton></div>
+  </form>
+}
+
+// ───────────── Uno solo ─────────────
+const invitar = (p: Plan, hoy: string) => compartir(`${p.es_mio ? 'Armé' : 'Voy a'} un plan en MOVE: ${p.nombre.toLowerCase()} ${cuandoPlan(p, hoy)}, en ${p.zona}. ¿Te sumás?`, enlace('plan=' + p.id))
+/** Abre el calendario de Google con el plan ya escrito. */
+function aGoogle(p: Plan) {
+  const de = new Date(`${p.fecha}T${p.hora}`), a = new Date(de.getTime() + p.minutos * 6e4), z = (x: Date) => x.toISOString().replace(/[-:]|\.\d+/g, '')
+  return 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: `${p.nombre} con ${p.es_mio ? 'MOVE' : p.creador.alias}`, dates: `${z(de)}/${z(a)}`, location: p.zona, details: [p.nota, enlace('plan=' + p.id)].filter(Boolean).join('\n') })
+}
+export function PlanUno({ id }: { id: string }) {
+  const { datos: p, error, recargar } = useDatos<Plan>('ver_plan', { p_id: id }), yo = useYo(), [borrar, setBorrar] = useState(false), hoy = hoyLocal()
+  if (!p) return !error ? <Esperando /> : /ya no está|uuid/.test(error) ? <Vacio pose="caminar" titulo="Ese plan ya no está"><p>Puede que quien lo armó lo haya borrado.</p><A className="b" href="/planes">Ver el calendario</A></Vacio> : <Fallo error={error} recargar={recargar} />
+  const paso = empezo(p), todos: Ficha[] = van(p), libres = p.cupo ? p.cupo - todos.length : null, sumar = (voy: boolean) => hacer('sumarse_plan', { p_id: p.id, p_voy: voy })
+  return <div className="ancho-app plan-uno">
+    <header className="tapa-grupo" data-c={p.creador.color}><div>
+      <h1>{p.nombre}</h1><p className="plan-cuando">{diaLargo(p.fecha, hoy)}, {hora(p.hora)}</p><p>{p.zona}. {horas(p.minutos)}.</p></div>
+      <Figura pose={poseDe(p.deporte, p.pose)} de={p.creador} sobre={p.creador.color} rastro={innerWidth < 600 ? 1 : 2} /></header>
+    {p.nota && <p className="plan-nota">{p.nota}{!p.es_mio && <small>{p.creador.alias}</small>}</p>}
+    <div className="plan-acciones">
+      {paso && p.voy ? <A href={'/cargar?d=' + p.deporte} className="b b-xp b-grande">Ya lo hice, cargarlo<ArrowRight /></A>
+        : paso ? <p>Este plan ya empezó.</p>
+        : !p.voy ? lleno(p) ? <p><b>El cupo está completo.</b> Podés armar otro parecido.</p> : <Boton tipo="xp" className="b-grande" hacer={async () => { await sumar(true); avisar(`Te sumaste. ${p.creador.alias} ya lo ve.`) }}>Me sumo</Boton>
+        : <Boton className="b-grande" hacer={() => invitar(p, hoy)}><Share2 />Invitar</Boton>}
+      {!paso && !p.voy && lleno(p) && <A className="b" href={'/plan/nuevo?d=' + p.deporte}>Armar otro</A>}
+      {!paso && <a className="b b-suave" href={aGoogle(p)} target="_blank" rel="noreferrer"><CalendarPlus />A mi Google Calendar</a>}
+    </div>
+    <section><div className="titulo"><h2>{todos.length === 1 ? 'Por ahora va' : `Van ${todos.length}`}</h2>{libres !== null && !paso && <p>{libres ? `Queda${libres > 1 ? 'n' : ''} ${plural(libres, 'lugar', 'lugares')}` : 'Completo'}</p>}</div>
+      <ul className="lista">{todos.map(g => <li key={g.id}><A href={g.id === yo.id ? '/yo' : '/persona/' + g.id} className="lista-persona"><Avatar de={g} /><span><b>{g.id === yo.id ? 'Vos' : g.alias}</b>{g.id === p.creador.id && <small>Lo armó</small>}</span></A>{g.id !== yo.id && p.voy && <A href={'/mensajes/' + g.id} className="b b-texto"><MessageCircle />Escribirle</A>}</li>)}</ul>
+      {p.es_mio && todos.length === 1 && !paso && <p>Mandale el enlace a quien quieras: quien lo abra ve el plan y se suma, aunque todavía no use MOVE.</p>}
+    </section>
+    {p.voy && !p.es_mio && !paso && <p className="plan-pie"><span className="plan-voy"><Check />Vas</span><Boton tipo="texto" hacer={async () => { await sumar(false); avisar('Listo, ya no figurás en el plan') }}>Al final no puedo</Boton></p>}
+    {p.es_mio && <p className="plan-pie"><Boton tipo="texto" onClick={() => setBorrar(true)}><Trash2 />Borrar el plan</Boton></p>}
+    {borrar && <Confirmar titulo="¿Borrar el plan?" texto={p.gente.length ? `Sale del calendario de todos. ${p.gente.length === 1 ? `Avisale a ${p.gente[0].alias}, que se había sumado` : `Avisales a las ${p.gente.length} personas que se habían sumado`}.` : 'Sale del calendario.'} si="Borrar" hacer={async () => { ir('/planes', true); await hacer('borrar_plan', { p_id: p.id }); avisar('Plan borrado') }} alCerrar={() => setBorrar(false)} />}
+  </div>
+}

@@ -2,7 +2,7 @@
 <script type="module">
 const FRAG = `#version 300 es
 precision highp float; precision highp int;
-uniform vec3 J[20]; uniform vec3 B[14]; uniform vec4 V; uniform vec2 T; uniform float yaw, pit; uniform int modo, extra; uniform vec4 X[6]; uniform float fase,ella;
+uniform vec3 J[20]; uniform vec3 B[14]; uniform vec4 V; uniform vec2 T; uniform float yaw, pit; uniform int modo, extra, peinado; uniform vec4 X[6]; uniform float fase,ella;
 out vec4 col;
 // J: 0 cadera 1 hombros 2 cabeza 3 hipF 4 hipB 5 rodF 6 rodB 7 pieF 8 pieB 9 homF 10 homB 11 codF 12 codB 13 manF 14 manB 15 puntaF 16 puntaB 17 dedosF 18 dedosB
 // B: 0 arriba 1 frente pecho 2 lado pecho 3 frente cadera 4 lado cadera 5 arriba cabeza 6 frente cabeza
@@ -96,7 +96,14 @@ vec2 cabeza(vec3 p){
  float pelo=el(q,vec3(-1.7,2.8,0.),vec3(1,0,0),vec3(0,1,0),vec3(0,0,1),vec3(9.5,9.3,7.8));
  float borde=dot(q-vec3(5.6,5.4,0.),normalize(vec3(.75,-.66,0.)));borde=max(borde,min(dot(q-vec3(-1.6,.4,0.),normalize(vec3(.95,-.3,0.))),6.));borde=max(borde,-q.y-3.4-.0*q.x);
  pelo=smax(pelo,borde,.5);
- if(ella>.5){vec3 b=c-f*8.6+u*5.2,t=J[19],me=mix(b,t,.45)-f*2.6+u*1.6;pelo=smin(pelo,length(p-b)-2.6,1.2);pelo=smin(pelo,rc(p,b-f*1.,me,2.3,3.1),1.);pelo=smin(pelo,rc(p,me,t,3.1,.7),1.6);r=mn(r,vec2(length((p-b-f*.3)*vec3(1.))-2.75+.0,2.));}
+ // Peinados: 0 al ras, 1 corto, 2 rulos, 3 rodete, 4 cola, 5 melena
+ if(peinado==0)pelo=smax(el(q,vec3(-1.2,2.2,0.),vec3(1,0,0),vec3(0,1,0),vec3(0,0,1),vec3(9.25,8.9,7.45)),borde,.5);
+ if(peinado==1)pelo=smin(pelo,smax(el(q,vec3(.2,8.2,0.),normalize(vec3(1.,.22,0.)),normalize(vec3(-.22,1.,0.)),vec3(0,0,1),vec3(8.4,4.6,6.6))+.12*sin(q.x*2.2+q.z*1.4),dot(q-vec3(0.,6.9,0.),normalize(vec3(.12,-1.,0.))),.8),1.6);
+ if(peinado==2){vec3 k=p-c;vec3 a=vec3(k.x*.8+k.y*.6,k.y*.8-k.x*.6+k.z*.3,k.z-k.y*.35),g=vec3(k.x*.6-k.z*.8,k.y+k.x*.25,k.x*.8+k.z*.6);float b=sin(a.x*1.1)*sin(a.y*1.15+.7)*sin(a.z*1.05+.3)+.7*sin(g.x*1.45+1.)*sin(g.y*1.5)*sin(g.z*1.4+.5);
+  float e=el(q,vec3(-2.6,4.6,0.),vec3(1,0,0),vec3(0,1,0),vec3(0,0,1),vec3(12.2,11.4,11.4))-.8*b;e=smax(e,dot(q-vec3(6.2,5.8,0.),normalize(vec3(.9,-.42,0.))),1.4);e=smax(e,dot(q-vec3(.2,1.4,0.),normalize(vec3(.62,-.78,0.))),1.4);pelo=min(pelo,e*.72);}
+ if(peinado==3){vec3 b=c-f*8.2+u*9.4,z=(p-b);pelo=smin(pelo,length(z*vec3(1.,1.12,1.))-4.5+.22*sin(atan(z.y,z.x)*3.+length(z)*2.4),1.);}
+ if(peinado==5){float e=el(q,vec3(-2.6,-1.2,0.),vec3(1,0,0),vec3(0,1,0),vec3(0,0,1),vec3(10.2,13.2,9.6))+.16*sin(atan(q.z,q.x)*16.);e=smax(e,dot(q-vec3(2.2,1.4,0.),normalize(vec3(.96,-.28,0.))),1.2);e=smax(e,-(q.y+10.6-.18*q.x),1.);e=max(e,q.y-5.);pelo=smin(pelo,e*.85,.6);}
+ if(peinado==4){vec3 b=c-f*8.6+u*5.2,t=J[19],me=mix(b,t,.45)-f*2.6+u*1.6;pelo=smin(pelo,length(p-b)-2.6,1.2);pelo=smin(pelo,rc(p,b-f*1.,me,2.3,3.1),1.);pelo=smin(pelo,rc(p,me,t,3.1,.7),1.6);r=mn(r,vec2(length((p-b-f*.3)*vec3(1.))-2.75+.0,2.));}
  return mn(r,vec2(pelo,2.));}
 vec2 cosas(vec3 p){vec2 r=vec2(1e3,0.);
  if(extra==1){r=vec2(length(p-X[0].xyz)-X[0].w,8.);vec3 n=normalize(p-X[0].xyz);if(abs(sin(n.x*4.+fase)*sin(n.y*4.)*sin(n.z*4.))<.05)r.y=9.;}
@@ -126,7 +133,7 @@ float seg(vec3 p,vec3 a,vec3 b){vec3 q=p-a,d=b-a;return length(q-d*clamp(dot(q,d
 vec2 mapa(vec3 p){
  vec3 U=B[0],Z=B[2],Zp=B[4];
  float lT=seg(p,J[0],J[1])-24.,lBF=min(seg(p,J[9],J[11]),min(seg(p,J[11],J[13]),seg(p,J[13],J[17])+2.))-11.,lBB=min(seg(p,J[10],J[12]),min(seg(p,J[12],J[14]),seg(p,J[14],J[18])+2.))-11.;
- float lPF=min(seg(p,J[3],J[5])-15.,seg(p,J[5],J[7])-9.5),lPB=min(seg(p,J[4],J[6])-15.,seg(p,J[6],J[8])-9.5),lC=min(seg(p,J[1],J[2])-15.,seg(p,J[2],J[19])-9.),lZ=min(seg(p,J[7],J[15]),seg(p,J[8],J[16]))-11.;
+ float lPF=min(seg(p,J[3],J[5])-15.,seg(p,J[5],J[7])-9.5),lPB=min(seg(p,J[4],J[6])-15.,seg(p,J[6],J[8])-9.5),lC=min(seg(p,J[1],J[2])-19.,seg(p,J[2],J[19])-9.),lZ=min(seg(p,J[7],J[15]),seg(p,J[8],J[16]))-11.;
  float cerca=min(min(min(lT,lC),min(lBF,lBB)),min(min(lPF,lPB),lZ));
  vec2 co=cosas(p);
  if(cerca>6.)return mn(vec2(cerca,1.),co);
@@ -166,6 +173,7 @@ void main(){
  for(int i=0;i<130;i++){h=mapa(ro+rd*t);if(h.x<.035){ok=true;break;}t+=h.x*.82;if(t>790.)break;}
  if(!ok){col=vec4(0.);return;}
  vec3 p=ro+rd*t,n=nor(p);int m=int(h.y+.5);
+ if(modo==2&&m!=2){col=vec4(0.);return;}
  if(modo==1){float k=(m==3||m==5||m==7||m==8)?1.:0.;col=vec4(k,k,k,1.);return;}
  vec3 a=vec3(.18);float es=.5,br=28.;
  if(m==1){a=vec3(.125,.12,.12);es=.85;br=22.;}
@@ -207,7 +215,7 @@ const U = n => g.getUniformLocation(pr, n)
 window.cuadro = async (f, w, h, ss, modo) => {
   const W = w * ss, H = h * ss, K = 256, grande = new OffscreenCanvas(W, H), x = grande.getContext('2d')
   cv.width = K; cv.height = K; g.viewport(0, 0, K, K)
-  g.uniform3fv(U('J'), f.J.flat()); g.uniform3fv(U('B'), f.B.flat()); g.uniform4fv(U('X'), f.X.flat()); g.uniform1f(U('yaw'), f.yaw); g.uniform1f(U('pit'), f.pit); g.uniform1f(U('fase'), f.fase); g.uniform1f(U('ella'),f.ella);g.uniform1i(U('extra'), f.extra); g.uniform1i(U('modo'), modo)
+  g.uniform3fv(U('J'), f.J.flat()); g.uniform3fv(U('B'), f.B.flat()); g.uniform4fv(U('X'), f.X.flat()); g.uniform1f(U('yaw'), f.yaw); g.uniform1f(U('pit'), f.pit); g.uniform1f(U('fase'), f.fase); g.uniform1f(U('ella'),f.ella);g.uniform1i(U('extra'), f.extra); g.uniform1i(U('modo'), modo); g.uniform1i(U('peinado'), f.peinado ?? 0)
   g.uniform4f(U('V'), f.caja[0], f.caja[1], 18, W / f.caja[2])
   for (let ty = 0; ty < H; ty += K) for (let tx = 0; tx < W; tx += K) { g.uniform2f(U('T'), tx, ty); g.drawArrays(g.TRIANGLES, 0, 3); x.drawImage(cv, tx, H - ty - K) }
   const c = new OffscreenCanvas(w, h), y = c.getContext('2d'); y.imageSmoothingQuality = 'high'; y.drawImage(grande, 0, 0, w, h); return c
@@ -219,5 +227,5 @@ window.medir = async f => { const N = 128, k = f.caja[2] / N, c = await cuadro(f
 window.ropa = async (f, w, h, ss) => { const c = await cuadro(f, w, h, ss, 1), x = c.getContext('2d'), m = x.getImageData(0, 0, w, h), d = m.data; for (let i = 0; i < d.length; i += 4) { d[i + 3] = d[i] * d[i + 3] / 255; d[i] = d[i + 1] = d[i + 2] = 255 } x.putImageData(m, 0, 0); return c }
 /** Tiñe la ropa blanca con un color. */
 window.vestir = async (f, w, h, ss, color) => { const c = await cuadro(f, w, h, ss, 0); if (!color) return c; const m = await ropa(f, w, h, ss), y = m.getContext('2d'); y.globalCompositeOperation = 'source-in'; y.fillStyle = color; y.fillRect(0, 0, w, h); const x = c.getContext('2d'); x.globalCompositeOperation = 'multiply'; x.drawImage(m, 0, 0); return c }
-window.tira = async (F, w, h, cols, ss, mascara) => { const c = new OffscreenCanvas(cols * w, Math.ceil(F.length / cols) * h), x = c.getContext('2d'); for (let i = 0; i < F.length; i++) x.drawImage(mascara ? await ropa(F[i], w, h, ss) : await cuadro(F[i], w, h, ss, 0), i % cols * w, Math.floor(i / cols) * h); return c }
+window.tira = async (F, w, h, cols, ss, mascara) => { const c = new OffscreenCanvas(cols * w, Math.ceil(F.length / cols) * h), x = c.getContext('2d'); for (let i = 0; i < F.length; i++) x.drawImage(mascara === 1 ? await ropa(F[i], w, h, ss) : await cuadro(F[i], w, h, ss, mascara ?? 0), i % cols * w, Math.floor(i / cols) * h); return c }
 </script>

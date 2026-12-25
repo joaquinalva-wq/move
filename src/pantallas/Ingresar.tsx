@@ -2,17 +2,18 @@ import { useState } from 'react'
 import { ArrowLeft } from 'lucide-react'
 import { MODO_PRUEBA, motorDatos, rpc, refrescar, useDatos } from '../datos'
 import { encerrada, esIphone } from '../instalacion'
-import { Figura, Icono, ropaSobre } from '../Figura'
+import { Cuadro, Figura, Icono, Retrato, type Look } from '../Figura'
+import { CUERPOS, PEINADOS } from '../ropas'
 import { A, enlace } from '../ruta'
-import { avisar, Avatar, Boton, copiar, cuando, Elegir, Llave, Marca } from '../comunes'
+import { avisar, Avatar, Boton, copiar, cuando, Elegir, guardado, fallo, Llave, Marca } from '../comunes'
 import { MARCA } from '../marca'
 import { Pie } from './Pie'
 
 export const COLORES = [['indigo', 'Azul'], ['rosa', 'Rojo'], ['celeste', 'Celeste'], ['oro', 'Amarillo'], ['verde', 'Verde']] as const
 export const FIGURAS = [['correr', 'Correr'], ['caminar', 'Caminar'], ['patada', 'Fútbol'], ['raqueta', 'Raqueta'], ['bici', 'Bici'], ['nadar', 'Nadar'], ['baile', 'Bailar'], ['yoga', 'Yoga'], ['fuerza', 'Fuerza'], ['salto', 'Saltar'], ['boxeo', 'Boxeo'], ['trepar', 'Subir'], ['patinar', 'Patinar'], ['golf', 'Golf'], ['remo', 'Remo']] as const
 
-const Marco = ({ pose, color, children }: { pose: string; color?: string; children: React.ReactNode }) => <div className="puerta">
-  <aside data-c={color}><A href="/"><Marca /></A><Figura pose={pose} rastro={4} ropa={ropaSobre(color)} /></aside>
+const Marco = ({ pose, color, de, children }: { pose: string; color?: string; de?: Look; children: React.ReactNode }) => <div className={de ? 'puerta con-atleta' : 'puerta'}>
+  <aside data-c={color}><A href="/"><Marca /></A><Figura pose={pose} rastro={4} de={de} sobre={color ?? 'naranja'} /></aside>
   <main>{children}<Pie /></main>
 </div>
 
@@ -20,24 +21,25 @@ const Marco = ({ pose, color, children }: { pose: string; color?: string; childr
 function Invitacion({ codigo }: { codigo: string }) {
   const { datos: i } = useDatos<any>('invitacion', { p_codigo: codigo })
   if (!i?.invita) return null
-  const { alias, color, pose } = i.invita
-  return <div className="te-invita"><Avatar color={color} pose={pose} /><p><b>{alias}</b> {i.clase === 'actividad' ? <>dice que hicieron <b>{i.nombre.toLowerCase()}</b> juntos ({cuando(i.fecha, new Date().toLocaleDateString('sv')).toLowerCase()}). Entrá, confirmalo y suman doble.</> : i.clase === 'grupo' ? <>te invita al grupo <b>{i.nombre}</b>. Entrá y ya quedás adentro: se ven entre ustedes el alias, los puntos y lo que cargan.</> : <>te desafía en <b>{i.nombre}</b>. Entrá y sumate con todo lo que te muevas.</>}</p></div>
+  const { alias } = i.invita
+  return <div className="te-invita"><Avatar de={i.invita} /><p><b>{alias}</b> {i.clase === 'actividad' ? <>dice que hicieron <b>{i.nombre.toLowerCase()}</b> juntos ({cuando(i.fecha, new Date().toLocaleDateString('sv')).toLowerCase()}). Entrá, confirmalo y suman doble.</> : i.clase === 'grupo' ? <>te invita al grupo <b>{i.nombre}</b>. Entrá y ya quedás adentro: se ven entre ustedes el alias, los puntos y lo que cargan.</> : <>te desafía en <b>{i.nombre}</b>. Entrá y sumate con todo lo que te muevas.</>}</p></div>
 }
 const QueEs = () => <p className="nota">En {MARCA.nombre} cargás lo que te movés, desde una caminata hasta un partido, y sumás puntos con tu gente. Gratis. <A href="/">Conocela en un minuto</A>.</p>
 
-export function Ingresar({ codigo: invitacion }: { codigo?: string }) {
+const APlan = () => <p className="invita-plan"><b>Te invitaron a un plan.</b> Entrá y lo ves enseguida: qué, cuándo, dónde y quiénes van.</p>
+export function Ingresar({ codigo: invitacion, plan }: { codigo?: string; plan?: boolean }) {
   const [email, setEmail] = useState(''), [pedido, setPedido] = useState(false), [codigo, setCodigo] = useState('')
   if (MODO_PRUEBA) return <Marco pose="caminar">
     <h1>Entrá a probar {MARCA.nombre}</h1>
     <p>Este es el modo prueba: funciona todo, pero lo que cargues queda solo en este dispositivo y las otras personas son de ejemplo.</p>
-    {invitacion && <Invitacion codigo={invitacion} />}
+    {invitacion && <Invitacion codigo={invitacion} />}{plan && <APlan />}
     <Boton className="b-grande" hacer={async () => (await motorDatos()).probar!()}>Probar ahora</Boton>
     <QueEs />
   </Marco>
   const pedir = async () => { await (await motorDatos()).pedirCodigo!(email.trim()); setPedido(true) }
   return <Marco pose="caminar">
     {!pedido ? <>
-      <h1>Entrá a {MARCA.nombre}</h1>{invitacion && <Invitacion codigo={invitacion} />}<p>Si es tu primera vez, la cuenta se crea sola.</p>
+      <h1>Entrá a {MARCA.nombre}</h1>{invitacion && <Invitacion codigo={invitacion} />}{plan && <APlan />}<p>Si es tu primera vez, la cuenta se crea sola.</p>
       {encerrada ? <div className="aviso-navegador"><p>Google no deja entrar desde adentro de otra app. Usá tu mail acá abajo, o abrí este enlace en {esIphone ? 'Safari' : 'Chrome'}.</p><Boton tipo="suave" hacer={() => copiar(enlace(invitacion ? 'i=' + invitacion : 'ir=inicio'))}>Copiar el enlace</Boton></div>
         : <Boton className="b-grande" hacer={async () => (await motorDatos()).google!()}>Seguir con Google</Boton>}
       <form className="apilar" onSubmit={e => e.preventDefault()}>
@@ -58,24 +60,33 @@ export function Ingresar({ codigo: invitacion }: { codigo?: string }) {
 }
 
 export function CrearPerfil() {
-  const [alias, setAlias] = useState(''), [color, setColor] = useState('indigo'), [pose, setPose] = useState('correr'), [rk, setRk] = useState(true)
-  return <Marco pose={pose} color={color}>
+  const [alias, setAlias] = useState(''), [color, setColor] = useState('indigo'), [look, setLook] = useState({ cuerpo: 'a', pelo: 4 }), [rk, setRk] = useState(true)
+  return <Marco pose="correr" color={color} de={look}>
     <h1>¿Cómo te llamamos?</h1>
     <form className="apilar" onSubmit={e => e.preventDefault()}>
       <label className="campo"><span>Alias</span><input autoFocus autoComplete="nickname" maxLength={20} placeholder="Entre 3 y 20 letras, sin espacios" value={alias} onChange={e => setAlias(e.target.value.replace(/\s/g, ''))} /></label>
-      <ElegirFigura {...{ color, setColor, pose, setPose }} />
+      <div className="apilar"><h2>Tu atleta</h2><p>Se mueve con vos en todo MOVE. Lo cambiás cuando quieras.</p><ElegirLook look={look} cambiar={c => setLook({ ...look, ...c })} /><ElegirColor color={color} setColor={setColor} /></div>
       <Llave valor={rk} cambiar={setRk} ayuda="Solo se ven tu alias y tus puntos. Lo podés cambiar cuando quieras.">Aparecer en el ranking público</Llave>
       <Boton type="submit" className="b-grande" disabled={alias.length < 3} hacer={async () => {
-        await rpc('crear_perfil', { p_alias: alias, p_en_ranking: rk, p_color: color, p_pose: pose, p_zona: Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Argentina/Buenos_Aires' })
+        await rpc('crear_perfil', { p_alias: alias, p_en_ranking: rk, p_color: color, p_pose: 'correr', p_zona: Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Argentina/Buenos_Aires' })
+        await rpc('actualizar_perfil', { p_cambios: look }).catch(fallo)
+        // Lo primero es cargar algo y ver cuánto suma. Quien vino por una invitación va a la invitación.
+        if (!/^\/[ip]\//.test(guardado.leer('destino') ?? '')) guardado.poner('destino', '/cargar')
         refrescar()
       }}>Listo, a moverme</Boton>
       <Boton tipo="texto" hacer={async () => (await motorDatos()).salir()}>Entrar con otra cuenta</Boton>
     </form>
   </Marco>
 }
-export function ElegirFigura({ color, setColor, pose, setPose }: { color: string; setColor: (c: string) => void; pose: string; setPose: (p: string) => void }) {
+export const ElegirColor = ({ color, setColor }: { color: string; setColor: (c: string) => void }) =>
+  <Elegir etiqueta="Tu color" clase="colores" valor={color} cambiar={setColor} opciones={COLORES.map(([id, n]) => ({ id: id as string, nombre: <><i className="muestra" data-c={id} /><i className="solo-lector">{n}</i></> }))} />
+export const ElegirPose = ({ pose, setPose }: { pose: string; setPose: (p: string) => void }) =>
+  <Elegir etiqueta="Tu deporte" clase="figuras" valor={pose} cambiar={setPose} opciones={FIGURAS.map(([p, n]) => ({ id: p as string, nombre: <><Icono pose={p} /><i className="solo-lector">{n}</i></> }))} />
+/** Contextura y peinado, cada opción con la otra ya puesta. */
+export function ElegirLook({ look, cambiar }: { look: Look; cambiar: (c: { cuerpo?: string; pelo?: number }) => void }) {
+  const cuerpo = look.cuerpo ?? 'a', pelo = look.cuerpo ? look.pelo ?? 0 : 4
   return <>
-    <Elegir etiqueta="Tu figura" clase="figuras" valor={pose} cambiar={setPose} opciones={FIGURAS.map(([p, n]) => ({ id: p as string, nombre: <><Icono pose={p} /><i className="solo-lector">{n}</i></> }))} />
-    <Elegir etiqueta="Tu color" clase="colores" valor={color} cambiar={setColor} opciones={COLORES.map(([id, n]) => ({ id, nombre: <><i className="muestra" data-c={id} /><i className="solo-lector">{n}</i></> }))} />
+    <Elegir etiqueta="Contextura" clase="cuerpos" valor={cuerpo} cambiar={c => cambiar({ cuerpo: c, pelo })} opciones={CUERPOS.map(([id, n]) => ({ id: id as string, nombre: <><Cuadro pose="correr" de={{ ...look, cuerpo: id, pelo }} /><i className="solo-lector">{n}</i></> }))} />
+    <Elegir etiqueta="Peinado" clase="peinados" valor={pelo} cambiar={p => cambiar({ cuerpo, pelo: p })} opciones={PEINADOS.map(([id, n]) => ({ id: id as number, nombre: <><Retrato pose="correr" de={{ cuerpo, pelo: id }} /><i>{n}</i></> }))} />
   </>
 }

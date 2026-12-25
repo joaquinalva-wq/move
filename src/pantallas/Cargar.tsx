@@ -1,10 +1,12 @@
 import { useMemo, useRef, useState } from 'react'
-import { ArrowLeft, Minus, Plus, Search } from 'lucide-react'
+import { ArrowLeft, Minus, Plus, Search, Watch } from 'lucide-react'
 import { hacer, useDatos } from '../datos'
 import { ir, useRuta } from '../ruta'
-import { Boton, cuando, Elegir, Esperando, Fallo, fecha, guardado, sumarDias } from '../comunes'
+import { avisar, Boton, cuando, Elegir, Esperando, Fallo, fecha, guardado, sumarDias } from '../comunes'
 import { Figura, Icono, poseDe } from '../Figura'
+import { useYo } from '../Adentro'
 import { ESFUERZOS, RITMO, xpBase, type Esfuerzo } from '../reglas'
+import { claveDe, esfuerzoDe, leerReloj, type Traida } from '../reloj'
 import { celebrar } from './Celebracion'
 import type { Catalogo, DatosInicio } from './Inicio'
 
@@ -12,33 +14,61 @@ const pelar = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerC
 const hoyLocal = () => new Date().toLocaleDateString('sv')
 
 export default function Cargar() {
-  const { datos: cat, error, recargar } = useDatos<Catalogo>('catalogo'), { consulta } = useRuta(), id = consulta.get('d'), [q, setQ] = useState('')
-  const usados = useMemo<string[]>(() => JSON.parse(guardado.leer('usados') ?? '[]'), [id])
+  const { datos: cat, error, recargar } = useDatos<Catalogo>('catalogo'), primera = useYo().xp === 0, { consulta } = useRuta(), id = consulta.get('d'), [reloj, setReloj] = useState<DelReloj | null>(null)
   if (!cat) return error ? <Fallo error={error} recargar={recargar} /> : <Esperando />
-  const elegido = cat.deportes.find(d => d.id === id), hallados = cat.deportes.filter(d => pelar(d.nombre + ' ' + d.categoria).includes(pelar(q.trim())))
-  const grupos = q.trim() ? [['', hallados] as const] : [
-    ...(usados.length ? [['Lo tuyo', usados.map(u => cat.deportes.find(d => d.id === u)!).filter(Boolean)] as const] : []),
-    ...[...new Set(cat.deportes.map(d => d.categoria))].map(c => [c, cat.deportes.filter(d => d.categoria === c)] as const)]
+  const elegido = cat.deportes.find(d => d.id === id)
   return <div className={'cargar' + (elegido ? ' con' : '')}>
     <section className="elegir-deporte">
       <h1>¿Qué hiciste?</h1>
-      <label className="buscar"><Search /><span className="solo-lector">Buscar actividad</span><input type="search" placeholder="Buscar: pádel, escaleras, yoga…" value={q} onChange={e => setQ(e.target.value)} /></label>
-      {grupos.map(([c, l]) => <div key={c || 'b'}>{c && <h2>{c}</h2>}<div className="deportes">{l.map(d => <button key={d.id} aria-pressed={d.id === id} onClick={() => ir('/cargar?d=' + d.id, !!id)}><Icono pose={poseDe(d.id, d.pose)} /><span>{d.nombre}</span></button>)}</div></div>)}
-      {!hallados.length && <p>No la tenemos con ese nombre. Elegí la que más se parezca: lo que cuenta es el tiempo y tu esfuerzo.</p>}
+      {primera && <p className="cargar-primera">Empezá por algo que ya hayas hecho hoy o ayer. Una caminata de 15 minutos cuenta.</p>}
+      <TraerDelReloj cat={cat} traida={reloj} alTraer={r => { setReloj(r); ir('/cargar' + (r.deporte ? '?d=' + r.deporte : ''), !!id) }} />
+      <ElegirDeporte cat={cat} id={id} alElegir={x => ir('/cargar?d=' + x, !!id)} />
     </section>
-    {elegido ? <Detalle d={elegido} cat={cat} /> : <aside className="detalle detalle-vacio"><Figura pose="patinar" /><p>Elegí una actividad y te mostramos cuánto suma.</p></aside>}
+    {elegido ? <Detalle key={elegido.id + (reloj?.clave ?? '')} d={elegido} cat={cat} reloj={reloj} /> : <aside className="detalle detalle-vacio"><Figura pose="patinar" rastro={4} /><p>Elegí una actividad y te mostramos cuánto suma.</p></aside>}
   </div>
 }
+type DelReloj = Traida & { clave: string }
+/** Trae el archivo que exporta el reloj. Se lee en el teléfono y completa el tiempo, el día y el esfuerzo; la persona revisa y suma. */
+function TraerDelReloj({ cat, traida, alTraer }: { cat: Catalogo; traida: DelReloj | null; alTraer: (r: DelReloj) => void }) {
+  const [mal, setMal] = useState('')
+  return <div className="del-reloj">
+    <label><Watch /><span><b>Traer de tu reloj</b><small>{traida && !traida.deporte ? `${traida.minutos} minutos, ${fecha(traida.fecha, { weekday: 'long', day: 'numeric' })}. ¿Qué actividad fue?` : 'Con el archivo que exporta: FIT, TCX o GPX.'}</small></span>
+      <input type="file" onChange={async e => {
+        const f = e.target.files?.[0]; e.target.value = ''; if (!f) return
+        try {
+          if (f.size > 30e6) throw new Error('Ese archivo es demasiado grande para ser una actividad.')
+          const t = await leerReloj(new Uint8Array(await f.arrayBuffer()))
+          if (t.fecha < sumarDias(hoyLocal(), -cat.reglas.dias_atras)) throw new Error(`Esa actividad es del ${fecha(t.fecha, { day: 'numeric', month: 'long' })}. Se puede cargar hasta ${cat.reglas.dias_atras} días para atrás.`)
+          setMal(''); alTraer({ ...t, clave: await claveDe(t) })
+        } catch (x) { setMal((x as Error).message) }
+      }} /></label>
+    {mal && <p role="alert" className="mal-texto">{mal}</p>}
+  </div>
+}
+/** Buscador y grilla de actividades, con las que la persona usa siempre arriba. */
+export function ElegirDeporte({ cat, id, alElegir }: { cat: Catalogo; id?: string | null; alElegir: (id: string) => void }) {
+  const [q, setQ] = useState(''), usados = useMemo<string[]>(() => JSON.parse(guardado.leer('usados') ?? '[]'), [id])
+  const hallados = cat.deportes.filter(d => pelar(d.nombre + ' ' + d.categoria).includes(pelar(q.trim())))
+  const grupos = q.trim() ? [['', hallados] as const] : [
+    ...(usados.length ? [['Lo tuyo', usados.map(u => cat.deportes.find(d => d.id === u)!).filter(Boolean)] as const] : []),
+    ...[...new Set(cat.deportes.map(d => d.categoria))].map(c => [c, cat.deportes.filter(d => d.categoria === c)] as const)]
+  return <>
+      <label className="buscar"><Search /><span className="solo-lector">Buscar actividad</span><input type="search" placeholder="Buscar: pádel, escaleras, yoga…" value={q} onChange={e => setQ(e.target.value)} /></label>
+      {grupos.map(([c, l]) => <div key={c || 'b'}>{c && <h2>{c}</h2>}<div className="deportes">{l.map(d => <button key={d.id} aria-pressed={d.id === id} onClick={() => alElegir(d.id)}><Icono pose={poseDe(d.id, d.pose)} /><span>{d.nombre}</span></button>)}</div></div>)}
+      {!hallados.length && <p>No la tenemos con ese nombre. Elegí la que más se parezca: lo que cuenta es el tiempo y tu esfuerzo.</p>}
+  </>
+}
 
-function Detalle({ d, cat }: { d: Catalogo['deportes'][number]; cat: Catalogo }) {
+function Detalle({ d, cat, reloj }: { d: Catalogo['deportes'][number]; cat: Catalogo; reloj: DelReloj | null }) {
   const antes = JSON.parse(guardado.leer('ultima.' + d.id) ?? 'null') as { m: number; e: Esfuerzo } | null
-  const [min, setMin] = useState(antes?.m ?? 45), [esf, setEsf] = useState<Esfuerzo>(antes?.e ?? 'medio'), [hoy] = useState(hoyLocal), [dia, setDia] = useState(hoy), [otros, setOtros] = useState(false)
-  const clave = useRef(crypto.randomUUID()), xp = xpBase(min || 0, esf, cat.reglas), poner = (m: number) => setMin(Math.max(1, Math.min(600, m)))
+  const [min, setMin] = useState(reloj?.minutos ?? antes?.m ?? 45), [esf, setEsf] = useState<Esfuerzo>(reloj ? esfuerzoDe(d.id, reloj.kmh) : antes?.e ?? 'medio'), [hoy] = useState(hoyLocal), [dia, setDia] = useState(reloj?.fecha ?? hoy), [otros, setOtros] = useState(!!reloj && reloj.fecha < sumarDias(hoy, -1))
+  const clave = useRef(reloj?.clave ?? crypto.randomUUID()), xp = xpBase(min || 0, esf, cat.reglas), poner = (m: number) => setMin(Math.max(1, Math.min(600, m)))
   const dias = Array.from({ length: cat.reglas.dias_atras + 1 }, (_, i) => sumarDias(hoy, -i))
   const { datos: mio } = useDatos<DatosInicio>('inicio'), efecto = mio ? queLogra(d, esf, min, dia, xp, mio, cat) : []
   return <section className="detalle">
     <div className="detalle-escena"><button className="redondo volver" aria-label="Elegir otra actividad" onClick={() => ir('/cargar', true)}><ArrowLeft /></button><Figura pose={poseDe(d.id, d.pose)} ritmo={RITMO[esf]} /><h2>{d.nombre}</h2></div>
     <div className="detalle-datos">
+      {reloj && <p className="vino-del-reloj"><Watch />Esto dice tu reloj. Revisalo y sumá.</p>}
       <div className="minutos"><button className="redondo" aria-label="5 minutos menos" onClick={() => poner(min - 5)}><Minus /></button>
         <label><input type="number" inputMode="numeric" min={1} max={600} value={min || ''} onChange={e => setMin(Math.min(600, Math.abs(Math.trunc(+e.target.value))))} aria-label="Minutos" /><span>minutos</span></label>
         <button className="redondo" aria-label="5 minutos más" onClick={() => poner(min + 5)}><Plus /></button></div>
@@ -53,9 +83,10 @@ function Detalle({ d, cat }: { d: Catalogo['deportes'][number]; cat: Catalogo })
     </div>
     <div className="detalle-pie"><Boton tipo="xp" className="b-grande" disabled={!min} hacer={async () => {
       const r = await hacer('cargar_actividad', { p_deporte: d.id, p_esfuerzo: esf, p_minutos: min, p_fecha: dia, p_clave: clave.current })
+      if (reloj && !r.ganado) { avisar('Esa actividad ya estaba cargada.'); return ir('/inicio', true) }
       guardado.poner('ultima.' + d.id, JSON.stringify({ m: min, e: esf }))
       guardado.poner('usados', JSON.stringify([d.id, ...JSON.parse(guardado.leer('usados') ?? '[]').filter((x: string) => x !== d.id)].slice(0, 6)))
-      ir('/inicio', true); celebrar(r)
+      ir('/inicio', true); celebrar(r, mio)
     }}>Sumar <b className="ancha">{xp}</b> XP</Boton></div>
   </section>
 }

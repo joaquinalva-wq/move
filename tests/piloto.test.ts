@@ -13,7 +13,7 @@ test('novedades y aplausos: solo dentro del grupo y respetando lo que cada uno c
   await como(c, 'actualizar_perfil', { p_cambios: { comparte: 'nadie' } })
   let n = await como(b, 'novedades', { p_grupo: g.id })
   assert.deepEqual(n.actividades.map((q: any) => q.alias).sort(), ['Ana', 'Beto'])
-  assert.deepEqual(Object.keys(n.actividades[0]).sort(), ['actividad', 'alias', 'aplaudi', 'aplausos', 'color', 'deporte', 'fecha', 'id', 'minutos', 'pose', 'pose_deporte', 'soy_yo'], 'ni calorías ni peso')
+  assert.deepEqual(Object.keys(n.actividades[0]).sort(), ['actividad', 'alias', 'aplaudi', 'aplausos', 'color', 'cuerpo', 'deporte', 'fecha', 'id', 'minutos', 'pelo', 'pose', 'pose_deporte', 'ropa', 'soy_yo'], 'ni calorías ni peso')
   assert.deepEqual(n.juntos, { personas: 3, activas: 3, minutos: 90 })
   assert.deepEqual(await como(b, 'aplaudir', { p_actividad: r.actividad.id }), { aplausos: 1, aplaudi: true })
   const i = await como(a, 'inicio')
@@ -23,7 +23,7 @@ test('novedades y aplausos: solo dentro del grupo y respetando lo que cada uno c
   await assert.rejects(como(x, 'aplaudir', { p_actividad: r.actividad.id }), /No encontramos/)
   await assert.rejects(como(x, 'novedades', { p_grupo: g.id }), /No sos parte/)
   const inv = await como(null, 'invitacion', { p_codigo: g.codigo })
-  assert.deepEqual(inv.invita, { alias: 'Ana', color: 'indigo', pose: 'correr' }); assert.equal(inv.miembros, 3)
+  assert.deepEqual(inv.invita, { alias: 'Ana', color: 'indigo', pose: 'correr', cuerpo: null, pelo: 4, ropa: 'naranja' }); assert.equal(inv.miembros, 3)
 })
 
 test('vos contra vos: compara con la semana pasada hasta el mismo día y con tu mejor semana', async () => {
@@ -54,12 +54,13 @@ test('aviso diario: una vez por día, a la hora elegida, y solo a servicios cono
   await assert.rejects(como(a, 'avisos', { p_clave: clave, p_vencidos: [], p_limite: 300 }), /permission denied/)
 })
 
-test('mensajes del día: cortos, sin repetidos, sin citas atribuidas y sin culpa', () => {
-  const m: { q: string; t: string; p: string }[] = JSON.parse(readFileSync(new URL('../src/mensajes.json', import.meta.url), 'utf8'))
+test('frases: cada una con su fuente, sin repetidas y de un largo que entra en el aviso', () => {
+  const l: { f: string; q: string; d: string; p: string; m: string; u: string }[] = JSON.parse(readFileSync(new URL('../src/frases.json', import.meta.url), 'utf8'))
   const poses = JSON.parse(readFileSync(new URL('../src/atletas.json', import.meta.url), 'utf8'))
-  assert.ok(m.length >= 60); assert.equal(new Set(m.map(x => x.t)).size, m.length)
-  for (const x of m) {
-    assert.ok(x.t.length <= 150 && x.q.length <= 40, x.t); assert.ok(x.p in poses, x.p)
-    assert.doesNotMatch(x.t, /[«»"]|calor[ií]as|bajar de peso|deberías[^”]/i, x.t)
-  }
+  assert.ok(l.length >= 20); assert.equal(new Set(l.map(x => x.f)).size, l.length)
+  l.forEach((x, i) => {
+    assert.ok(x.f.length <= 150 && x.q.length <= 40, x.f); assert.ok(x.p in poses, x.p); assert.ok(x.d && x.m, x.f)
+    assert.match(x.u, /^https:\/\/[^ ]+$/, x.f); assert.doesNotMatch(x.f, /[«»"]/, x.f)
+    assert.notEqual(x.q, l[(i + 1) % l.length].q, 'dos seguidas de la misma persona')
+  })
 })

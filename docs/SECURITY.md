@@ -13,6 +13,10 @@
 | Abusar del recordatorio | Exige una clave de 64 caracteres. En la base solo está su huella SHA-256 |
 | Incrustar el sitio en otro | Cabeceras en `public/_headers`. **Solo rigen en Cloudflare**: GitHub Pages no permite configurarlas |
 | Espiar los avisos al celular | Viajan vacíos. La base solo acepta direcciones de los servicios de Google, Apple, Mozilla y Microsoft |
+| Mensajes de desconocidos | Solo se escriben quienes comparten un grupo o un plan. 280 letras, 10 seguidos sin respuesta y 200 por día. Se bloquea a una persona o se apagan en Ajustes. Los desconocidos no pueden abrir una charla ni probando identificadores |
+| Saber dónde está alguien | La zona de un plan la escribe la persona. MOVE no pide la ubicación. El plan lo ven sus grupos, salvo que elija mostrarlo a todos, y quien tenga el enlace, que no se puede adivinar |
+| Datos del reloj | El archivo se lee en el dispositivo y no se sube. De Garmin viajan identificador, tipo, fecha, duración y velocidad; nunca recorrido ni pulsaciones |
+| Cargar actividades a nombre de otro | `reloj` exige la clave del script y solo carga en la cuenta que administra |
 | Repositorio público | No contiene claves ni datos de personas. La seguridad está en la base, no en esconder el código |
 
 `tests/privacidad.test.ts` comprueba permisos, privacidad y administración con los roles reales.
@@ -26,13 +30,14 @@
 | Clave `secret` / `service_role` | **Sí** | No se usa. No copiarla |
 | Contraseña de aplicación de Gmail | **Sí** | Supabase, SMTP |
 | Client secret de Google | **Sí** | Supabase, proveedor Google |
+| Clave personal de Garmin | **Sí** | Propiedades del script, `GARMIN_CLAVE`. Vence sola |
 | Clave del recordatorio y clave privada de los avisos | **Sí** | Propiedades del script |
 
 Si uno se filtra: generar otro en su origen, reemplazarlo y anular el viejo. Para el recordatorio alcanza con ejecutar `preparar` de nuevo y pegar la línea nueva.
 
 ## Datos que se guardan
 
-Mail, alias, actividad, metas, grupos y, si la persona quiere, el peso. **No** se piden edad, documento, ubicación ni antecedentes médicos. Cada uno puede exportar o eliminar todo desde Ajustes.
+Mail, alias, actividad, metas, grupos, planes, mensajes y, si la persona quiere, el peso. **No** se piden edad, documento, ubicación ni antecedentes médicos. Cada uno puede exportar o eliminar todo desde Ajustes. Los mensajes no están cifrados de punta a punta: con acceso a la base se podrían leer, y la política de privacidad lo dice. El panel de administración no los muestra.
 
 ## Aspectos legales
 

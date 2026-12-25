@@ -5,10 +5,12 @@ import { useYo } from '../Adentro'
 import { A, enlace, ir, useRuta } from '../ruta'
 import { Novedades } from './Novedades'
 import { avisar, Avatar, Boton, compartir, Confirmar, copiar, Elegir, Esperando, Fallo, fallo, fecha, fmt, Hoja, Llave, plural, sumarDias, Vacio } from '../comunes'
-import { Cuadro, Figura, Icono, ropaSobre } from '../Figura'
+import { Cuadro, Figura, Icono } from '../Figura'
 import { COLORES } from './Ingresar'
 import { Qr } from './Celebracion'
 import { Tabla } from './Ranking'
+import { Juntos } from './Juntos'
+import { useComunidad } from '../comunidad'
 
 interface G { id: string; nombre: string; codigo: string; color: string; miembros: number; publico?: boolean; tipo?: string; soy_duenio?: boolean }
 interface C { id: string; nombre: string; codigo: string; tamanio: number; inicio: string; fin: string; equipos: number; participo: boolean }
@@ -21,9 +23,10 @@ export function Grupos() {
   if (!d) return error ? <Fallo error={error} recargar={recargar} /> : <Esperando />
   const h = hoyLocal()
   return <div className="ancho-app grupos">
+    <Juntos en="grupos" />
     <h1>Grupos</h1>
     <section><div className="titulo"><h2>Tus grupos</h2><Boton tipo="suave" onClick={() => setAbre('grupo')}><Plus />Crear</Boton></div>
-      {d.mios.length ? <div className="grupos-l">{d.mios.map((g, i) => <A key={g.id} href={'/grupo/' + g.id} data-c={g.color}><b>{g.nombre}</b><small>{plural(g.miembros, 'persona', 'personas')}, {g.tipo === 'empresa' ? 'empresa' : g.publico ? 'público' : 'privado'}</small><Cuadro pose={['correr', 'patada', 'baile', 'raqueta', 'salto'][i % 5]} ropa={ropaSobre(g.color)} /></A>)}</div>
+      {d.mios.length ? <div className="grupos-l">{d.mios.map((g, i) => <A key={g.id} href={'/grupo/' + g.id} data-c={g.color}><b>{g.nombre}</b><small>{plural(g.miembros, 'persona', 'personas')}, {g.tipo === 'empresa' ? 'empresa' : g.publico ? 'público' : 'privado'}</small><Cuadro pose={['correr', 'patada', 'baile', 'raqueta', 'salto'][i % 5]} sobre={g.color} /></A>)}</div>
         : <p>Un grupo tiene su propio ranking. Creá uno para tus amigos, tu curso o tu trabajo, y mandales el enlace.</p>}
       <form className="unirse" onSubmit={e => e.preventDefault()}><label className="campo"><span>¿Te pasaron un código?</span><input value={cod} maxLength={10} autoCapitalize="characters" placeholder="PADEL234" onChange={e => setCod(e.target.value.toUpperCase().trim())} /></label>
         <Boton type="submit" disabled={cod.length < 6} hacer={async () => { const i = await rpc('invitacion', { p_codigo: cod }); if (!i) throw new Error('Ese código no corresponde a ningún grupo ni competencia.'); ir((i.clase === 'actividad' ? '/p/' : '/i/') + cod) }}>Unirme</Boton></form>
@@ -66,17 +69,17 @@ function Invitar({ codigo, nombre }: { codigo: string; nombre: string }) {
 }
 export function Grupo({ id }: { id: string }) {
   const { datos: d, error, recargar } = useDatos<Datos>('mis_grupos'), yo = useYo(), [gente, setGente] = useState(false), [chau, setChau] = useState<{ id: string; alias?: string } | null>(null)
-  const { datos: r } = useDatos('ranking', { p_grupo: id, p_periodo: 'siempre', p_metrica: 'xp' })
+  const { datos: r } = useDatos('ranking', { p_grupo: id, p_periodo: 'siempre', p_metrica: 'xp' }), desafio = useComunidad()?.desafios.find(x => x.grupo === id)
   if (!d) return error ? <Fallo error={error} recargar={recargar} /> : <Esperando />
   const g = d.mios.find(x => x.id === id)
   if (!g) return <Vacio pose="caminar" titulo="No estás en este grupo"><p>Pedile el enlace a alguien que esté adentro.</p><A className="b" href="/grupos">Ver mis grupos</A></Vacio>
   const quitar = async (u: string, n?: string) => { await rpc('quitar_de_grupo', { p_grupo: id, p_usuario: u }); if (u === yo.id) { ir('/grupos', true); avisar(`Saliste de ${g.nombre}`) } else avisar(`${n} ya no está en el grupo`); await hacer('mis_grupos') }
-  return <div className="ancho-app"><header className="tapa-grupo" data-c={g.color}><div><h1>{g.nombre}</h1><p>{plural(g.miembros, 'persona', 'personas')}, grupo {g.tipo === 'empresa' ? 'de empresa' : g.publico ? 'público' : 'privado'}</p><div className="fila"><Invitar codigo={g.codigo} nombre={g.nombre} />{g.soy_duenio && <Boton tipo="papel" onClick={() => setGente(true)}>Integrantes</Boton>}</div></div><Figura pose="salto" ropa={ropaSobre(g.color)} rastro={2} /></header>
+  return <div className="ancho-app"><header className="tapa-grupo" data-c={g.color}><div><h1>{g.nombre}</h1><p>{plural(g.miembros, 'persona', 'personas')}, grupo {g.tipo === 'empresa' ? 'de empresa' : g.publico ? 'público' : 'privado'}</p><div className="fila"><Invitar codigo={g.codigo} nombre={g.nombre} />{g.soy_duenio && <Boton tipo="papel" onClick={() => setGente(true)}>Integrantes</Boton>}</div></div><Figura pose="salto" sobre={g.color} rastro={2} /></header>
     {g.miembros === 1 && <section className="falta-gente"><Figura pose="baile" /><div><h2>Falta tu gente</h2><p>Mandá el enlace a dos o tres personas para arrancar. Quien lo abra crea su cuenta y queda adentro del grupo.</p><Invitar codigo={g.codigo} nombre={g.nombre} /></div></section>}
-    <Novedades grupo={id} />
+    <Novedades grupo={id} desafio={desafio} />
     <section><h2>Ranking del grupo</h2><Tabla grupo={id} /></section>
     <Boton tipo="texto" onClick={() => setChau({ id: yo.id })}><LogOut />Salir del grupo</Boton>
-    {gente && <Hoja titulo="Integrantes" alCerrar={() => setGente(false)}><ul className="lista">{r?.filas.map((f: any) => <li key={f.id}><Avatar color={f.color} pose={f.pose} /><span><b>{f.alias}</b><small>{fmt(f.valor)} XP</small></span>{!f.soy_yo && <Boton tipo="texto" onClick={() => { setGente(false); setChau({ id: f.id, alias: f.alias }) }}><UserMinus />Sacar</Boton>}</li>)}</ul></Hoja>}
+    {gente && <Hoja titulo="Integrantes" alCerrar={() => setGente(false)}><ul className="lista">{r?.filas.map((f: any) => <li key={f.id}><Avatar de={f} /><span><b>{f.alias}</b><small>{fmt(f.valor)} XP</small></span>{!f.soy_yo && <Boton tipo="texto" onClick={() => { setGente(false); setChau({ id: f.id, alias: f.alias }) }}><UserMinus />Sacar</Boton>}</li>)}</ul></Hoja>}
     {chau && <Confirmar titulo={chau.alias ? `¿Sacar a ${chau.alias}?` : `¿Salir de ${g.nombre}?`} texto={chau.alias ? 'Deja de ver el grupo y sale del ranking. Con el enlace puede volver a entrar.' : 'Dejás de ver el ranking y las novedades del grupo. Tu XP no cambia.'} si={chau.alias ? 'Sacar del grupo' : 'Salir del grupo'} hacer={() => quitar(chau.id, chau.alias)} alCerrar={() => setChau(null)} />}
   </div>
 }

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight } from 'lucide-react'
+import { Frases } from './Frases'
 import { Cuadro, Figura } from '../Figura'
 import { A } from '../ruta'
 import { Elegir, Estrellas, fmt, guardado, Marca } from '../comunes'
@@ -19,6 +20,7 @@ export function Landing() {
       <Salud />
       <Comida />
       <Juntos />
+      <Frases />
       <section className="cierre">
         <div><h2>El próximo rato que te muevas, contalo.</h2>
           <p>Entrás con tu mail y un alias. Funciona en cualquier celular, y si querés la dejás en el inicio como una app más.</p>

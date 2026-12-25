@@ -6,7 +6,7 @@ const ARCHIVOS = []
 const MENSAJES = []
 const CAJA = 'move-' + VERSION
 // Los atletas pesan: se guardan a medida que se ven. Si se regeneran las imágenes, subir el número.
-const ATLETAS = 'move-atletas-1'
+const ATLETAS = 'move-atletas-2'
 
 self.addEventListener('install', e => {
   self.skipWaiting()

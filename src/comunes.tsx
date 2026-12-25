@@ -1,7 +1,7 @@
 import { createPortal } from 'react-dom'
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { X } from 'lucide-react'
-import { Cuadro, Figura, Retrato } from './Figura'
+import { Cuadro, Figura, Retrato, type Look } from './Figura'
 import { MARCA } from './marca'
 
 // ── Palabras y números ──
@@ -54,8 +54,8 @@ export function Boton({ hacer, tipo, className = '', children, disabled, ...p }:
     {children}{va && <i className="girando" />}
   </button>
 }
-export const Avatar = ({ color, pose, tam = 44 }: { color: string; pose: string; tam?: number }) =>
-  <span className="avatar" data-c={color} style={{ width: tam, height: tam }}><Retrato pose={pose} /></span>
+export const Avatar = ({ de, pose = de.pose ?? 'correr', tam = 44 }: { de: Look & { color: string; pose?: string }; pose?: string; tam?: number }) =>
+  <span className="avatar" data-c={de.color} style={{ width: tam, height: tam }}><Retrato pose={pose} de={de} /></span>
 
 export function Elegir<T extends string | number>({ etiqueta, valor, opciones, cambiar, clase = '' }: { etiqueta: string; valor: T; opciones: { id: T; nombre: ReactNode; ayuda?: string }[]; cambiar: (v: T) => void; clase?: string }) {
   const nombre = 'e' + etiqueta.replace(/\W/g, '')

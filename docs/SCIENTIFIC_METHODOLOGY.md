@@ -10,6 +10,18 @@ La misma explicación, para usuarios, está en la app en `/metodo`.
 - **Peso:** el que cargó la persona, opcional; si no, 70 kg. En rankings siempre 70 kg.
 - "Aproximada" señala las actividades que no figuran con ese nombre en el Compendio y usan la más parecida.
 
+## Lo que llega del reloj
+
+Se usan el deporte, la duración y la velocidad. Las calorías del reloj no se importan: MOVE calcula las suyas igual para todos. El esfuerzo sale de la velocidad media en los tres deportes donde el Compendio la usa para distinguir intensidades; en el resto se toma **medio**.
+
+| km/h | Suave | Medio | Fuerte |
+|---|---|---|---|
+| Correr | menos de 8 | 8 a 9,6 | 9,7 o más |
+| Caminar | menos de 4,5 | 4,5 a 5,5 | 5,6 o más |
+| Bici | menos de 16 | 16 a 22,4 | 22,5 o más |
+
+Los cortes son una decisión de MOVE a partir de esos rangos de velocidad. Con el archivo, la persona puede cambiar el esfuerzo antes de guardar.
+
 ## Semana según la OMS
 
 Recomendación para adultos: 150 a 300 minutos de actividad aeróbica moderada, o 75 a 150 de vigorosa, más fuerza dos o más días.

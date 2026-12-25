@@ -30,14 +30,37 @@ export function explicar(e: unknown): string {
 // ── Lecturas con memoria: se muestra lo último que se vio y se actualiza por detrás ──
 const memoria = new Map<string, unknown>()
 const oyentes = new Set<() => void>()
-export const olvidar = () => memoria.clear()
-export const refrescar = () => oyentes.forEach(f => f())
+// Lo de la primera pantalla queda en el dispositivo, para abrir al instante aunque la conexión sea lenta. Al salir se borra.
+const AL_ABRIR = ['yo{}', 'inicio{}', 'catalogo{}', 'comunidad{}'], CAJA = 'move.visto'
+let duenio: string | null = null
+/** De quién es lo que se recuerda. Si cambia la persona no queda nada de la anterior. */
+export function recordar(id: string | null) {
+  if (id && id === duenio) return
+  memoria.clear(); duenio = id
+  try {
+    const g = JSON.parse(localStorage.getItem(CAJA) ?? 'null')
+    if (!id || g?.id !== id) { localStorage.removeItem(CAJA); return }
+    for (const [k, v] of g.datos) if (!v?.hoy || v.hoy === new Date().toLocaleDateString('sv')) memoria.set(k, v)
+  } catch { /* navegación privada: se pide todo de nuevo */ }
+}
+function anotar(clave: string) {
+  if (!duenio || !AL_ABRIR.includes(clave)) return
+  try { localStorage.setItem(CAJA, JSON.stringify({ id: duenio, datos: AL_ABRIR.filter(k => memoria.get(k)).map(k => [k, memoria.get(k)]) })) } catch { /* sin lugar o en privado: no pasa nada */ }
+}
+/** Si dos partes de la pantalla piden lo mismo a la vez, se pide una sola vez. */
+const enCamino = new Map<string, Promise<unknown>>()
+function pedir(clave: string, fn: string, args: Record<string, unknown>) {
+  let p = enCamino.get(clave)
+  if (!p) { p = rpc(fn, args).finally(() => { if (enCamino.get(clave) === p) enCamino.delete(clave) }); enCamino.set(clave, p) }
+  return p
+}
+export const refrescar = () => { enCamino.clear(); oyentes.forEach(f => f()) }
 export function useDatos<T = any>(fn: string | null, args: Record<string, unknown> = {}) {
   const clave = fn ? fn + JSON.stringify(args) : '', [, pintar] = useState(0), [error, setError] = useState(''), turno = useRef(0)
   const cargar = useCallback(async () => {
     if (!clave) return
     const t = ++turno.current
-    try { const r = await rpc(fn!, args); memoria.set(clave, r); if (t === turno.current) { setError(''); pintar(n => n + 1) } }
+    try { const r = await pedir(clave, fn!, args); memoria.set(clave, r); anotar(clave); if (t === turno.current) { setError(''); pintar(n => n + 1) } }
     catch (e) { if (t === turno.current) setError((e as Error).message) }
   }, [clave])
   useEffect(() => { cargar(); oyentes.add(cargar); return () => { oyentes.delete(cargar); turno.current++ } }, [cargar])

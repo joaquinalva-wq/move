@@ -8,6 +8,7 @@ flowchart LR
   E[Apps Script, cada hora] -->|recordatorios con clave| B
   E -->|mail de las 18 h| F[Persona]
   E -->|aviso diario, vacío| I[Google, Apple, Mozilla, Microsoft] --> F
+  J[Garmin de quien administra] -->|clave personal| E -->|actividades nuevas| B
   G[GitHub main] -->|pruebas y publicación| H[GitHub Pages: archivos estáticos] --> A
 ```
 
@@ -42,18 +43,23 @@ Si cambia una migración, la base de prueba se rearma sola y se pierden sus dato
 | `supabase/plantillas/` | Mail con el código |
 | `supabase/local/` | Solo para pruebas. Nunca en Supabase |
 | `supabase/instalar.sql` | Las migraciones en un solo archivo. Se genera con `npm run sql` |
-| `src/mensajes.json` | Las 60 historias del aviso diario |
+| `supabase/actualizar-0005.sql` | Lo mismo, para una base que ya está andando. Uno por cada migración posterior a la instalación |
+| `src/frases.json` | 24 frases textuales de deportistas argentinos, con medio y enlace. Las usan el inicio y el aviso |
+| `src/comunidad.ts` | Mensajes sin leer, planes próximos, desafío y lo que llegó del reloj, en una sola consulta |
+| `src/reloj.ts` | Lee archivos FIT, TCX, GPX y ZIP en el dispositivo |
+| `src/ropas.ts` | Ropa por nivel y qué se ve bien sobre cada fondo |
+| `src/tarjeta.ts` | Imagen para compartir |
 | `src/avisos.ts`, `src/instalacion.ts` | Avisos al celular y fijar en el inicio |
 | `.github/workflows/publicar.yml` | Pruebas y publicación automática |
-| `apps-script/` | Aviso al celular y recordatorio por mail |
+| `apps-script/` | Aviso al celular y recordatorio por mail (`recordatorio.gs`) y Garmin (`garmin.gs`) |
 | `tests/` | Pruebas contra un Postgres real en memoria |
 
 ## Rutas
 
-Públicas: `/`, `/bases`, `/privacidad`, `/metodo`, `/salud`, `/i/código` (invitación a grupo o competencia), `/p/código` (actividad compartida).
-Con cuenta: `/inicio`, `/cargar`, `/ranking`, `/metas`, `/grupos`, `/grupo/id`, `/competencia/id`, `/yo`, `/persona/id`, `/ajustes`, `/admin`.
+Públicas: `/`, `/bases`, `/privacidad`, `/metodo`, `/salud`, `/i/código` (invitación a grupo o competencia), `/p/código` (actividad compartida), `/plan/id` (plan compartido: muestra el ingreso y vuelve al plan).
+Con cuenta: `/inicio`, `/cargar`, `/ranking`, `/metas`, `/grupos`, `/grupo/id`, `/competencia/id`, `/planes`, `/plan/nuevo`, `/mensajes`, `/mensajes/id`, `/semana`, `/yo`, `/atleta`, `/niveles`, `/persona/id`, `/ajustes`, `/admin`.
 
-Los enlaces que se comparten van siempre por la raíz (`/?i=`, `/?p=`, `/?ir=`) y `src/ruta.tsx` los traduce. La carpeta de publicación se define con `BASE` y la dirección pública con `SITIO`.
+Los enlaces que se comparten van siempre por la raíz (`/?i=`, `/?p=`, `/?plan=`, `/?ir=`) y `src/ruta.tsx` los traduce. La carpeta de publicación se define con `BASE` y la dirección pública con `SITIO`.
 
 ## Qué pasa al cargar una actividad
 
@@ -69,9 +75,20 @@ Los enlaces que se comparten van siempre por la raíz (`/?i=`, `/?p=`, `/?ir=`) 
 
 ## Aviso diario
 
-Apps Script pregunta cada hora a `avisos` a qué dispositivos les toca y les manda una señal vacía, firmada. `sw.js` se despierta y muestra la historia del día, que ya tiene guardada; es la misma que aparece en el inicio. Los dispositivos que ya no existen se borran solos.
+Apps Script pregunta cada hora a `avisos` a qué dispositivos les toca y les manda una señal vacía, firmada. `sw.js` se despierta y muestra la frase del día, que ya tiene guardada. Los dispositivos que ya no existen se borran solos.
 
 El aviso figura activo solo si coinciden el celular y el servidor. Si algo falla, la hoja explica la causa y muestra el detalle técnico del navegador, para poder ayudar a distancia. Una página abierta en el navegador no puede saber si está fijada en el inicio: se recuerda en el dispositivo (`move.fijada`) cuando lo informa el sistema, al abrirla desde el ícono o con el botón «Ya la fijé».
+
+## Reloj
+
+Dos caminos que terminan en las mismas reglas de XP:
+
+- **Archivo, para cualquiera.** `src/reloj.ts` lo lee en el dispositivo y completa la pantalla de carga; la persona confirma. El archivo no se sube.
+- **Garmin automático, para quien administra.** `garmin.gs` cambia la clave personal por un pase de 24 horas, pide los últimos tres días y llama a `reloj`, que exige la misma clave que `recordatorios`. `app.importar` descarta lo ya traído (`app.externas`) y lo que la persona ya cargó a mano, traduce el tipo (`app.tipos_reloj`) y pasa por `app.insertar_actividad` y `app.recalcular`.
+
+## Web nueva con base anterior
+
+La web se publica sola; la base se actualiza a mano. Por eso las pantallas nuevas preguntan con `useNueva()` si la base ya tiene la 0005 y, si no, muestran lo de antes.
 
 ## Sin conexión y versiones nuevas
 

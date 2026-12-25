@@ -15,10 +15,10 @@ test('privacidad: sin puerta trasera a tablas, perfiles ni peso', async () => {
     assert.equal(t.rows[0].n, 0)
   }
   const anon = await db.query<any>(`select array_agg(p.proname::text order by p.proname) a from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and has_function_privilege('anon', p.oid, 'execute')`)
-  assert.deepEqual(anon.rows[0].a, ['avisos', 'catalogo', 'invitacion', 'recordatorios'])
+  assert.deepEqual(anon.rows[0].a, ['avisos', 'catalogo', 'invitacion', 'recordatorios', 'reloj'])
   const rk = await como(a, 'ranking', { p_grupo: null, p_periodo: 'semana', p_metrica: 'xp' })
   assert.deepEqual(rk.filas.map((f: any) => f.alias), ['Hugo'], 'quien no quiso aparecer, no aparece')
-  assert.deepEqual(Object.keys(rk.filas[0]).sort(), ['alias', 'color', 'id', 'nivel', 'pose', 'puesto', 'soy_yo', 'valor'], 'del resto solo se ve alias, figura, nivel y puntos')
+  assert.deepEqual(Object.keys(rk.filas[0]).sort(), ['alias', 'antes', 'color', 'cuerpo', 'id', 'nivel', 'pelo', 'pose', 'puesto', 'ropa', 'soy_yo', 'valor'], 'del resto solo se ve alias, figura, nivel y puntos')
   await assert.rejects(como(a, 'estadisticas', { p_usuario: b }), /No encontramos/)
   assert.equal((await como(b, 'estadisticas', { p_usuario: a })).privado, true)
   const g = await como(a, 'crear_grupo', { p_nombre: 'Los martes', p_publico: false, p_tipo: 'grupo', p_color: 'indigo' })

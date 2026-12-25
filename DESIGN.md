@@ -43,7 +43,7 @@ Referencia de tono: las marcas deportivas grandes. Tipografía condensada enorme
 
 ## Reglas
 
-1. **El naranja es la energía:** XP, acción principal y ropa del atleta. Nunca errores ni adornos. Encima va texto negro, nunca blanco.
+1. **El naranja es la energía:** XP, acción principal y ropa del atleta. La única excepción es la ropa que cada persona ganó (`src/ropas.ts`). Nunca errores ni adornos. Encima va texto negro, nunca blanco.
 2. **El XP es el número más grande de cada pantalla**, en itálica. La itálica se reserva para el XP y la marca.
 3. **Bloques rectos.** Sin bordes redondeados, sombras, vidrio ni degradados. Solo los avatares, las insignias y las muestras de color son redondos.
 4. Negro para elegir y seleccionar. Verde para lo confirmado. Rojo `mal` solo para errores.
@@ -64,9 +64,10 @@ El identificador guardado en la base no cambia; cambia el color que se ve.
 
 ## El atleta
 
-- Modelo 3D propio, sin rostro identificable: anteojos envolventes y vincha. Hay figuras de mujer y de varón.
+- Modelo 3D propio, sin rostro identificable: anteojos envolventes y vincha. Dos contexturas y seis peinados.
 - Son 16 gestos. `scripts/atleta/poses.ts` define cada uno y `npm run atleta` genera las tiras en `public/atleta/` y las medidas en `src/atletas.json`. `npm run atleta -- correr` rehace uno solo.
-- La tira viene en gris y una máscara aparte marca la ropa: el color se aplica en el navegador, así una sola imagen sirve para todos los colores.
+- La tira viene en gris y una máscara aparte marca la ropa: el color se aplica en el navegador, así una sola imagen sirve para toda la ropa. Cada tira tiene una versión liviana (`-m`) para los tamaños chicos.
+- Si la ropa elegida no se despega del fondo, `ropaSobre` pone una lisa.
 - `Figura` anima, `Retrato` es el avatar, `Icono` la versión chica. `rastro` muestra las exposiciones anteriores.
 - `poseDe` elige el gesto de cada deporte.
 
@@ -80,11 +81,17 @@ Portada de 1240 px como máximo. El quiebre es a 900 px: debajo, navegación inf
 |---|---|
 | Portada | El atleta corre dejando rastro y cambia de deporte |
 | Así funciona | La escena queda fija y cambia con el desplazamiento |
-| Festejo | El rastro se completa, el XP cuenta hacia arriba y avanza el nivel |
+| Festejo | Tres intensidades: una carga común, un logro y un nivel nuevo. El XP cuenta hacia arriba y avanza el nivel |
 | Inicio | La semana en siete exposiciones: las llenas son los días con actividad |
+| Frases | Pasan solas; se detienen al tocarlas o al apretar pausa |
+| Ranking | Las filas se acomodan y marcan cuántos puestos cambió cada una |
 | Pantallas | Entrada corta, sin demorar la lectura |
 
 Curva `cubic-bezier(.16,1,.3,1)`. Con **reducir movimiento** activado, el atleta queda quieto. Fuera de pantalla se detiene, para no gastar batería.
+
+## Calendario de planes
+
+Día grande en condensada, hora y zona arriba de todo. El bloque lleva el color y el atleta de quien propone, así se reconoce a la persona antes de leer. Dos vistas: por día y por persona.
 
 ## Datos
 

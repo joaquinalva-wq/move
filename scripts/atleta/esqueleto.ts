@@ -31,13 +31,14 @@ export const AJUSTE: Record<string, Ajuste> = {
 }
 /** Disciplinas que hace la atleta; el resto las hace el atleta. */
 export const ELLA = ['correr', 'raqueta', 'salto', 'baile', 'boxeo', 'trepar', 'patinar']
-export function cuadro3d(pose: string, p: number) {
+/** `ella`: contextura fina (1) o ancha (0). Sin indicarla, la que mejor le queda a la pose. */
+export function cuadro3d(pose: string, p: number, cuerpo?: number) {
   const q = POSES[pose].cuadro(p), j = juntas(q), a = AJUSTE[pose], v = (z: { x: number; y: number }, d = 0): V => [z.x, -z.y, d]
   const cad = v(j.cad), hom = v(j.hom), U = uni(sum(hom, cad, -1)), F0: V = [U[1], -U[0], 0], K: V = [0, 0, 1]
   const gp = tope((q.fp[0] - q.bp[0]) * 0.1, 12) * R, gs = tope((q.fb[0] - q.bb[0]) * 0.16, a.manoZ ? 6 : 22) * R
   const eje = (g: number, f: V): [V, V] => [sum(por(f, Math.cos(g)), K, -Math.sin(g)), sum(por(f, Math.sin(g)), K, Math.cos(g))]
   const [Fp, Zp] = eje(gp, F0), [Fs, Zs] = eje(gs, F0)
-  const ella = ELLA.includes(pose), an = ella ? 12.9 : 15.4
+  const ella = cuerpo === undefined ? ELLA.includes(pose) : cuerpo === 1, an = ella ? 12.9 : 15.4
   const hipF = sum(cad, Zp, 8.4), hipB = sum(cad, Zp, -8.4), homF = sum(hom, Zs, an), homB = sum(hom, Zs, -an)
   const pata = (h: V, par: [number, number], s: number): [V, V, V] => {
     const rod = sum(h, dir(par[0], (a.pierna ?? 0) * s), L.muslo); let pie = sum(rod, dir(par[1], (a.pierna ?? 0) * s * 0.4), L.pierna)

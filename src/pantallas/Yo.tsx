@@ -1,16 +1,17 @@
 import { useState } from 'react'
-import { Flame, HeartPulse, LogOut, Settings, ShieldCheck, Smartphone, Target } from 'lucide-react'
+import { Flame, HeartPulse, LogOut, MessageCircle, Settings, ShieldCheck, Smartphone, Target } from 'lucide-react'
 import { motorDatos, useDatos } from '../datos'
 import { useYo, type Nivel } from '../Adentro'
 import { A } from '../ruta'
 import { useInstalacion } from '../instalacion'
 import { Instalar } from './Instalar'
 import { Boton, Esperando, fecha, fmt, Gigante, horas, plural, sumarDias, Vacio } from '../comunes'
-import { Figura, Icono, poseDe, ropaSobre } from '../Figura'
+import { useNueva } from '../comunidad'
+import { Figura, Icono, poseDe, type Look } from '../Figura'
 import { Insignia } from '../Insignia'
 import { Lista, type Actividad, type Catalogo } from './Inicio'
 
-interface Est { privado: boolean; persona: { id: string; alias: string; color: string; pose: string }; hoy: string; xp: number; nivel: Nivel; racha: number; desde: string | null; total: { minutos: number; actividades: number; dias: number; kcal?: number; metmin?: number }; promedio_dia: number; deportes: { id: string; nombre: string; pose: string; minutos: number; veces: number }[]; dia_semana: number[]; semanas: { inicio: string; xp: number; minutos: number }[]; calendario: Record<string, number>; estrellas: number; insignias: string[] }
+interface Est { privado: boolean; persona: Look & { id: string; alias: string; color: string; pose: string }; hoy: string; xp: number; nivel: Nivel; racha: number; desde: string | null; total: { minutos: number; actividades: number; dias: number; kcal?: number; metmin?: number }; promedio_dia: number; deportes: { id: string; nombre: string; pose: string; minutos: number; veces: number }[]; dia_semana: number[]; semanas: { inicio: string; xp: number; minutos: number }[]; calendario: Record<string, number>; estrellas: number; insignias: string[] }
 
 export function Yo() {
   const yo = useYo(), { datos: h } = useDatos<Actividad[]>('historial', { p_antes: null, p_limite: 60 }), [todo, setTodo] = useState(false), instalada = useInstalacion() === 'fijada', [guia, setGuia] = useState(false)
@@ -21,10 +22,10 @@ export function Yo() {
 export const Persona = ({ id }: { id: string }) => <Perfil id={id} />
 
 function Perfil({ id, propio, pie }: { id: string; propio?: boolean; pie?: (d: Est) => React.ReactNode }) {
-  const { datos: d, error, recargar } = useDatos<Est>('estadisticas', { p_usuario: id }), { datos: cat } = useDatos<Catalogo>('catalogo')
+  const { datos: d, error, recargar } = useDatos<Est>('estadisticas', { p_usuario: id }), { datos: cat } = useDatos<Catalogo>('catalogo'), nueva = useNueva(), { datos: escribir } = useDatos<boolean>(nueva && !propio ? 'puedo_escribir' : null, { p_persona: id })
   if (!d || !cat) return error ? <Vacio pose="yoga" titulo="No pudimos abrir este perfil"><p>{error}</p><Boton onClick={recargar}>Probar de nuevo</Boton></Vacio> : <Esperando />
   const n = d.nivel, prog = n.hasta ? (d.xp - n.desde) / (n.hasta - n.desde) : 1
-  const tapa = <header className="tapa-yo" data-c={d.persona.color}><div><h1>{d.persona.alias}</h1><p>{n.nombre}, paso {n.paso} de 5{!d.privado && d.racha > 0 && <span className="racha"><Flame />{plural(d.racha, 'día', 'días')}</span>}</p><div className="placa-grande"><Gigante valor={d.xp} max={120} /></div><div className="nivel-linea"><div className="nivel-barra"><i style={{ '--v': prog } as any} /></div></div></div><Figura pose={d.persona.pose} ropa={ropaSobre(d.persona.color)} /></header>
+  const tapa = <header className="tapa-yo" data-c={d.persona.color}><div><h1>{d.persona.alias}</h1><p>{n.nombre}, paso {n.paso} de 5{!d.privado && d.racha > 0 && <span className="racha"><Flame />{plural(d.racha, 'día', 'días')}</span>}</p><div className="placa-grande"><Gigante valor={d.xp} max={120} /></div><div className="nivel-linea"><div className="nivel-barra"><i style={{ '--v': prog } as any} /></div></div>{escribir && <A href={'/mensajes/' + id} className="b b-papel"><MessageCircle />Mandar aliento</A>}</div><Figura pose={d.persona.pose} de={d.persona} sobre={d.persona.color} /></header>
   if (d.privado) return <>{tapa}<div className="ancho-app"><p>{d.persona.alias} comparte solo su alias y su XP.</p></div></>
   const fav = d.deportes[0], totalDep = d.deportes.reduce((s, x) => s + x.minutos, 0), mejor = d.dia_semana.indexOf(Math.max(...d.dia_semana)), DIAS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo']
   return <>{tapa}<div className="ancho-app yo">
@@ -36,9 +37,19 @@ function Perfil({ id, propio, pie }: { id: string; propio?: boolean; pie?: (d: E
       <section><h2>Actividades</h2><ul className="deportes-barras">{d.deportes.map(x => <li key={x.id}><Icono pose={poseDe(x.id, x.pose)} /><span><b>{x.nombre}</b><small>{plural(x.veces, 'vez', 'veces')}, {horas(x.minutos)}</small></span><div><i style={{ '--v': x.minutos / Math.max(...d.deportes.map(y => y.minutos)) } as any} /></div><em>{Math.round((x.minutos / totalDep) * 100)} %</em></li>)}</ul></section>
       <section><h2>Últimos cuatro meses</h2><Calendario d={d} /><p className="calendario-clave">Menos{[0, 1, 2, 3, 4].map(n => <i key={n} data-n={n} />)}Más</p></section>
     </>}
-    <section><h2>Insignias</h2><ul className="insignias">{cat.insignias.map(i => { const si = d.insignias.includes(i.id); return <li key={i.id}><Insignia id={i.id} falta={!si} /><b>{i.nombre}</b><small>{i.detalle}</small>{!si && <span className="solo-lector">Todavía no ganada</span>}</li> })}</ul></section>
+    <Insignias todas={cat.insignias} ganadas={d.insignias} propio={propio} />
     {pie?.(d)}
   </div></>
+}
+/** Primero las ganadas. En el perfil propio, las que siguen, de a tres. */
+function Insignias({ todas, ganadas, propio }: { todas: Catalogo['insignias']; ganadas: string[]; propio?: boolean }) {
+  const [abierto, setAbierto] = useState(false), si = todas.filter(i => ganadas.includes(i.id)), no = propio ? todas.filter(i => !ganadas.includes(i.id)) : []
+  if (!si.length && !propio) return null
+  const una = (i: Catalogo['insignias'][number], falta: boolean) => <li key={i.id}><Insignia id={i.id} falta={falta} /><b>{i.nombre}</b><small>{i.detalle}</small></li>
+  return <section><div className="titulo"><h2>Insignias</h2><p>{si.length} de {todas.length}</p></div>
+    {si.length > 0 && <ul className="insignias">{si.map(i => una(i, false))}</ul>}
+    {no.length > 0 && <><h3>{si.length ? 'Las que siguen' : 'Las primeras por ganar'}</h3><ul className="insignias">{(abierto ? no : no.slice(0, 3)).map(i => una(i, true))}</ul>{no.length > 3 && !abierto && <Boton tipo="suave" onClick={() => setAbierto(true)}>Ver las {no.length}</Boton>}</>}
+  </section>
 }
 function Semanas({ s }: { s: Est['semanas'] }) {
   const [i, setI] = useState(s.length - 1), max = Math.max(1, ...s.map(x => x.xp)), x = s[i]

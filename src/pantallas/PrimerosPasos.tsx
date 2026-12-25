@@ -16,7 +16,7 @@ export function PrimerosPasos({ cargo, metas, grupos }: { cargo: boolean; metas:
   const pasos = [
     { hecho: cargo, nombre: 'Cargar algo que hiciste', ayuda: 'Una caminata de diez minutos ya suma.', hacer: () => ir('/cargar') },
     ...(esCelular ? [{ hecho: instalada, nombre: 'Fijar MOVE en el inicio', ayuda: 'Se abre con un toque, como cualquier app.', hacer: () => setAbierta('instalar') }] : []),
-    ...(yo.avisos.clave && permiso !== 'no-hay' ? [{ hecho: yo.avisos.hora !== null, nombre: 'Activar el aviso diario', ayuda: 'Una historia argentina distinta por día.', hacer: () => setAbierta('avisos') }] : []),
+    ...(yo.avisos.clave && permiso !== 'no-hay' ? [{ hecho: yo.avisos.hora !== null, nombre: 'Activar el aviso diario', ayuda: 'Cada día, una frase de un deportista argentino.', hacer: () => setAbierta('avisos') }] : []),
     { hecho: metas > 0, nombre: 'Ponerte una meta', ayuda: 'Fácil al principio: tres días por semana alcanza.', hacer: () => ir('/metas') },
     { hecho: grupos > 0, nombre: 'Sumar a alguien', ayuda: 'Armá un grupo y mandá el enlace por WhatsApp.', hacer: () => ir('/grupos') },
   ]
@@ -30,6 +30,6 @@ export function PrimerosPasos({ cargo, metas, grupos }: { cargo: boolean; metas:
       {p.hecho ? <p><Check /><s>{p.nombre}</s></p> : i === sigue ? <><p><b>{p.nombre}</b><small>{p.ayuda}</small></p><Boton onClick={p.hacer}>Vamos<ArrowRight /></Boton></> : <button onClick={p.hacer}>{p.nombre}<ArrowRight /></button>}
     </li>)}</ul>
     {abierta === 'instalar' && <Instalar alCerrar={() => setAbierta(null)} />}
-    {abierta === 'avisos' && <Hoja titulo="Un empujón por día" alCerrar={() => setAbierta(null)}><p>Una historia corta de un deportista argentino, distinta cada día, para que te den ganas. Nada de publicidad.</p><AvisoDiario alListo={() => { revisar(); setAbierta(null) }} /></Hoja>}
+    {abierta === 'avisos' && <Hoja titulo="Un empujón por día" alCerrar={() => setAbierta(null)}><p>Cada día, una frase real de un deportista argentino, para que te den ganas. Nada de publicidad.</p><AvisoDiario alListo={() => { revisar(); setAbierta(null) }} /></Hoja>}
   </section>
 }

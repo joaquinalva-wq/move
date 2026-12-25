@@ -46,3 +46,22 @@ end $$;
 
 -- Clave pública inventada, sin su par secreto: sirve para probar la activación del aviso diario, no para mandar.
 insert into app.ajustes (clave, valor) values ('aviso_clave_publica', 'BMmYRbHjb9zbpi4VyB-p1SUSNvW784Lpr4YqeuR4zESuWxuA36VVaqJnJDp9VbrUcJsDhAZz-bbQx8MZs1TePn0') on conflict (clave) do update set valor = excluded.valor;
+
+-- PLANES Y MENSAJES (desde la actualización 0005)
+do $$ declare h date := (now() at time zone 'America/Argentina/Buenos_Aires')::date; p record; n uuid; begin
+  for p in select * from (values ('Luna','b',5,'azul'), ('Tomi','b',1,'argentina'), ('Cande','a',4,'oro'), ('Bauti','b',2,'naranja'), ('Mora','a',3,'verde'), ('Fede','b',0,'tigre'), ('Rocio','a',5,'blanca'), ('Nacho','a',1,'azul'), ('Abril','a',2,'naranja')) z(alias, cuerpo, pelo, ropa) loop
+    update app.perfiles x set cuerpo = p.cuerpo, pelo = p.pelo,
+      ropa = case when (select nivel from app.ropas where id = p.ropa) <= (app.nivel(app.xp_total(x.id))->>'orden')::int then p.ropa else 'naranja' end where x.alias = p.alias;
+  end loop;
+  for p in select * from (values
+    ('Cande', 1, '20:00', 'padel', 90, 'Palermo, CABA', 'Tengo la cancha. Nivel tranquilo.', 4, array['Luna','Tomi']),
+    ('Bauti', 2, '07:30', 'correr', 45, 'Costanera Norte', 'Ritmo charlable, unos 6 km.', null, array['Nacho']),
+    ('Mora', 3, '10:00', 'yoga', 60, 'Parque Centenario', 'Traé una lona.', 10, array['Luna','Rocio','Abril']),
+    ('Tomi', 4, '21:00', 'futbol5', 60, 'Villa Urquiza', 'Faltan tres.', 10, array['Nacho','Fede','Bauti']),
+    ('Abril', 6, '09:00', 'senderismo', 180, 'Tigre, Delta', 'Salimos en lancha. Llevá agua.', 8, array['Mora']),
+    ('Fede', 9, '08:00', 'bici', 120, 'KDT, Palermo', null, null, array['Bauti'])) z(alias, dias, hora, deporte, minutos, zona, nota, cupo, van) loop
+    insert into app.planes (creador, deporte, fecha, hora, minutos, zona, nota, cupo, alcance)
+      select id, p.deporte, h + p.dias, p.hora::time, p.minutos, p.zona, p.nota, p.cupo, 'todos' from app.perfiles where alias = p.alias returning id into n;
+    insert into app.plan_gente (plan, usuario) select n, id from app.perfiles where alias = any(p.van);
+  end loop;
+end $$;

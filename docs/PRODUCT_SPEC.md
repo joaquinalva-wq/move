@@ -19,18 +19,24 @@ De quien camina diez minutos a quien entrena todos los días. Primero personas s
 | Área | Función |
 |---|---|
 | Portada | Beneficios con fuente, constancia por encima de intensidad, alimentación y deporte, prueba interactiva de cuánto XP suma una actividad |
-| Ingreso | Google o código por mail, sin contraseña. Alias, figura y color. Se elige ahí si aparecer en el ranking |
+| Ingreso | Google o código por mail, sin contraseña. Alias, deporte, contextura y color. Se elige ahí si aparecer en el ranking |
 | Cargar | 50 deportes, tres esfuerzos, minutos, hasta 7 días atrás. Muestra el XP antes de guardar y festeja después |
+| Reloj | Archivo FIT, TCX o GPX de cualquier reloj, para todos. Garmin automático, cada hora, para quien administra |
 | ×2 | Quien cargó comparte código, enlace o QR; la otra persona carga lo suyo; quien creó confirma |
 | Metas | Semana, mes y año, por días o por minutos. Una a cinco estrellas según exigencia. Opción de repetirla en cada período |
-| Progreso | 7 niveles de 5 pasos, racha con descanso semanal, 14 insignias |
+| Progreso | 7 niveles de 5 pasos con su camino, racha con descanso semanal, 14 insignias |
+| Atleta propio | Dos contexturas, seis peinados, deporte, color y ropa que se gana al subir de nivel |
 | Estadísticas | XP, tiempo, días, deportes, energía, minutos equivalentes de la OMS, MET-minutos y fuerza. Las de otros, si comparten |
-| Ranking | Público y por grupo; semana, mes, año o total; por XP y, opcional, por otras medidas |
+| Ranking | Público, por grupo y tu liga de la semana (hasta 12 personas de ritmo parecido); semana, mes, año o total; por XP y, opcional, por otras medidas. Muestra quién subió y cuánto falta para pasar al de arriba |
+| Planes | Qué vas a hacer, qué día, a qué hora y en qué zona. Calendario por día y por persona, con botón para sumarse y enlace para compartir |
+| Mensajes | Aliento uno a uno entre quienes comparten grupo o plan. Se bloquea y se apaga |
+| Desafío de la semana | Un objetivo que el grupo cumple entre todos, distinto cada semana |
 | Grupos | Públicos o privados, con enlace y QR. Tipo grupo o empresa. Novedades, aplausos y total entre todos |
 | Competencias | Individuales o en equipos de 2, 3 o 4, con fechas, por XP |
 | Primeros pasos | En el inicio, uno por vez: cargar algo, fijar la app, activar el aviso, ponerse una meta y sumar a alguien |
-| Motivación propia | Esta semana contra la pasada a la misma altura y contra la mejor; historia del día |
-| Aviso diario | En el celular, a la hora elegida, una hazaña argentina distinta cada día |
+| Motivación propia | Esta semana contra la pasada a la misma altura y contra la mejor; frases textuales de deportistas argentinos que van pasando, cada una con su fuente; resumen de la semana los lunes |
+| Compartir | Imagen lista para historias con la actividad, el nivel o la semana |
+| Aviso diario | En el celular, a la hora elegida, la frase del día |
 | Fijar en el inicio | Guía según sea iPhone, Android o computadora |
 | Recordatorio | Un mail a las 18 h, solo si no cargó nada. Se apaga en Ajustes |
 | Datos propios | Exportar todo y eliminar la cuenta |
@@ -52,10 +58,10 @@ De quien camina diez minutos a quien entrena todos los días. Primero personas s
 
 ## Lo que queda afuera por ahora
 
-Pagos, planes de alimentación, conexión con relojes o GPS, aplicación en las tiendas.
+Pagos, planes de alimentación, reloj automático para todas las personas (depende de que Garmin apruebe el acceso), GPS, aplicación en las tiendas.
 
 ## Pendiente del dueño
 
-1. Seguir la [puesta en marcha](PUESTA_EN_MARCHA.md).
+1. Correr la actualización de la base ([parte C](PUESTA_EN_MARCHA.md)) y conectar su Garmin (parte K).
 2. Hacer revisar las bases por un abogado antes de vender a empresas (ver [seguridad](SECURITY.md#aspectos-legales)).
 3. Decidir el nombre definitivo y el dominio.

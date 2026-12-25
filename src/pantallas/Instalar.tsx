@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { EllipsisVertical, MonitorDown, Share, SquarePlus } from 'lucide-react'
-import { avisar, Boton, copiar, guardado, Hoja } from '../comunes'
+import { avisar, Boton, copiar, Hoja } from '../comunes'
 import { encerrada, esCelular, esIphone, instalar, marcarFijada, useInstalacion } from '../instalacion'
 import { BASE, enlace } from '../ruta'
 
@@ -31,9 +31,4 @@ export function Instalar({ alCerrar, primera, deNuevo }: { alCerrar: () => void;
         {primera && <Boton tipo="texto" onClick={alCerrar}>Ahora no</Boton>}
       </>}
   </Hoja>
-}
-/** La primera vez que alguien entra desde el celular, se lo muestra una sola vez. */
-export function InstalarAlEmpezar() {
-  const estado = useInstalacion(), [ver, setVer] = useState(() => esCelular && estado !== 'fijada' && !guardado.leer('instalar'))
-  return ver ? <Instalar primera alCerrar={() => { guardado.poner('instalar', 'visto'); setVer(false) }} /> : null
 }

@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
-import mensajes from './mensajes.json'
+import frases from './frases.json'
 import { esApp, esIphone } from './instalacion'
 
-/** El mismo mensaje que llega por aviso ese día. Cambia a la medianoche argentina. */
-export const mensajeDelDia = () => mensajes[Math.floor((Date.now() - 3 * 36e5) / 864e5) % mensajes.length]
+/** Qué frase toca hoy: la misma que llega por aviso. Cambia a la medianoche argentina. */
+export const fraseDeHoy = () => Math.floor((Date.now() - 3 * 36e5) / 864e5) % frases.length
 
 export const HORARIOS = [{ id: 9, nombre: 'Mañana', ayuda: '9 a 11' }, { id: 13, nombre: 'Mediodía', ayuda: '13 a 15' }, { id: 19, nombre: 'Tarde', ayuda: '19 a 21' }]
 
@@ -58,8 +58,8 @@ export async function activarAvisos(rpc: Rpc, clave: string, hora: number) {
     throw new ProblemaAviso(navigator.onLine ? 'Diste el permiso, pero el navegador no pudo conectarse con el servicio que entrega los avisos. Pasa en Brave, en ventanas privadas y en celulares sin servicios de Google. Probá desde Chrome.' : 'No hay conexión. Probá de nuevo cuando vuelva.', `${(e as Error).name}: ${(e as Error).message}`)
   }
   await rpc('avisar_alta', { p_endpoint: endpoint, p_hora: hora })
-  const m = mensajeDelDia()
-  await r.showNotification(m.q, { body: m.t, icon: 'icono-192.png', badge: 'insignia.png', tag: 'dia', lang: 'es-AR' })
+  const m = frases[fraseDeHoy()]
+  await r.showNotification(m.q, { body: `«${m.f}»`, icon: 'icono-192.png', badge: 'insignia.png', tag: 'dia', lang: 'es-AR' })
   return true
 }
 export async function apagarAvisos(rpc: Rpc) {

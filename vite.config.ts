@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 
-// Le dice al service worker qué archivos guardar para que la app abra sin conexión, y qué mensaje mostrar cada día.
+// Le dice al service worker qué archivos guardar para que la app abra sin conexión, y qué frase mostrar cada día.
 // Quedan afuera el modo prueba (pesa mucho) y los alfabetos que no usamos.
 function guardarSinConexion(): Plugin {
   return {
@@ -14,7 +14,7 @@ function guardarSinConexion(): Plugin {
       const archivos = Object.keys(bundle)
         .filter(a => /\.(js|css)$/.test(a) ? !/motorPrueba|pglite/i.test(a) : /-latin-(standard|wght)-.*\.woff2$/.test(a))
         .sort()
-      const mensajes = JSON.stringify(JSON.parse(readFileSync('src/mensajes.json', 'utf8')).map(({ q, t }: { q: string; t: string }) => ({ q, t })))
+      const mensajes = JSON.stringify(JSON.parse(readFileSync('src/frases.json', 'utf8')).map(({ f, q }: { f: string; q: string }) => ({ q, t: `«${f}»` })))
       const version = createHash('sha256').update(archivos.join() + mensajes).digest('hex').slice(0, 10)
       const ruta = join(dir!, 'sw.js')
       const antes = readFileSync(ruta, 'utf8')
