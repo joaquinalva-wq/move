@@ -18,12 +18,15 @@ const CONFIG = {
 /** Mails que se reservan del cupo diario de Gmail, para que siempre quede margen. */
 const RESERVA = 5
 
+/** Uno por día. Las calorías son las mismas que da la app: tests/recordatorio.test.ts las compara con el catálogo. */
 const MENSAJES = [
-  { asunto: 'Diez minutos y hoy ya cuenta', texto: 'Una vuelta manzana, bailar un rato, subir escaleras. Lo que salga, suma.' },
-  { asunto: '¿Te moviste hoy y no lo cargaste?', texto: 'Caminar hasta el trabajo también vale. Cargarlo lleva diez segundos.' },
-  { asunto: 'Todavía hay día', texto: 'No hace falta entrenar fuerte: lo que construye el hábito es aparecer seguido.' },
-  { asunto: 'Con diez minutos alcanza', texto: 'Diez minutos de movimiento y hoy ya cuenta como un día activo.' },
-  { asunto: '¿Y si invitás a alguien?', texto: 'Si se mueven juntos y los dos lo confirman, les queda marcado como hecho juntos.' },
+  { asunto: 'Una caminata son 110 kcal', texto: 'Media hora caminando para llegar a algún lado suma unas 110 kcal activas. Si ya la hiciste, cargala.' },
+  { asunto: '¿Te moviste hoy y no lo cargaste?', texto: 'Ir a trabajar en bici, el picado, la clase de baile: todo gasta calorías y todo cuenta. Cargarlo lleva diez segundos.' },
+  { asunto: 'Diez minutos y hoy ya cuenta', texto: 'Diez minutos subiendo escaleras son unas 71 kcal activas, y alcanzan para que hoy sea un día activo.' },
+  { asunto: 'Bailar también suma calorías', texto: 'Veinte minutos bailando en una fiesta son unas 81 kcal activas. En casa, con tu música, también vale.' },
+  { asunto: 'Todavía hay día', texto: 'No hace falta entrenar fuerte. Lo que construye el hábito es aparecer seguido.' },
+  { asunto: '¿Y si lo hacés con alguien?', texto: 'Mirá en Juntos quién tiene un plan cerca, o proponé uno. Cada uno suma sus calorías y queda marcado como hecho juntos.' },
+  { asunto: 'Media hora de bici son 221 kcal', texto: 'A buen ritmo, en la calle o en el parque. Y si hoy toca más tranquilo, también suma.' },
 ]
 
 /** Se ejecuta UNA vez: crea la clave, la guarda y programa el control de cada hora. */
@@ -107,14 +110,14 @@ function enviar_(p) {
   const racha = p.racha > 1 ? 'Llevás ' + p.racha + ' días de racha.' : ''
   MailApp.sendEmail({
     to: p.email, name: CONFIG.NOMBRE, subject: m.asunto,
-    body: ['Hola, ' + p.alias + '.', m.texto, racha, 'Cargar: ' + CONFIG.SITIO + '/?ir=cargar', 'Para no recibir más este aviso: ' + CONFIG.SITIO + '/?ir=ajustes'].filter(Boolean).join('\n\n'),
+    body: ['Hola, ' + p.alias + '.', m.texto, racha, 'Cargar y sumar calorías: ' + CONFIG.SITIO + '/?ir=cargar', 'Para no recibir más este aviso: ' + CONFIG.SITIO + '/?ir=ajustes'].filter(Boolean).join('\n\n'),
     htmlBody: '<div style="background:#F2F2F0;padding:32px 16px;font-family:Arial,Helvetica,sans-serif;color:#0B0B0C">' +
       '<div style="max-width:440px;margin:0 auto;background:#ffffff;border-radius:16px;padding:32px">' +
       '<p style="margin:0 0 12px;font-size:22px;font-weight:bold">Hola, ' + limpiar_(p.alias) + '</p>' +
       '<p style="margin:0 0 12px;font-size:17px;line-height:1.5">' + m.texto + '</p>' +
       (racha ? '<p style="margin:0 0 12px;font-size:17px;font-weight:bold">' + racha + '</p>' : '') +
-      '<p style="margin:24px 0 0"><a href="' + CONFIG.SITIO + '/?ir=cargar" style="display:inline-block;background:#FF5200;color:#0B0B0C;padding:15px 28px;border-radius:99px;font-size:17px;font-weight:bold;text-decoration:none">Cargar actividad</a></p></div>' +
-      '<p style="max-width:440px;margin:16px auto 0;font-size:13px;color:#626266;text-align:center">Te avisamos una vez por día, solo si no cargaste nada. <a href="' + CONFIG.SITIO + '/?ir=ajustes" style="color:#0B0B0C">No recibir más</a></p></div>',
+      '<p style="margin:24px 0 0"><a href="' + CONFIG.SITIO + '/?ir=cargar" style="display:inline-block;background:#FF5200;color:#0B0B0C;padding:15px 28px;border-radius:99px;font-size:17px;font-weight:bold;text-decoration:none">Cargar y sumar calorías</a></p></div>' +
+      '<p style="max-width:440px;margin:16px auto 0;font-size:13px;color:#626266;text-align:center">Calorías activas, contadas con 70 kg como en el ranking.<br>Te avisamos una vez por día, solo si no cargaste nada. <a href="' + CONFIG.SITIO + '/?ir=ajustes" style="color:#0B0B0C">No recibir más</a></p></div>',
   })
 }
 

@@ -184,6 +184,17 @@ Un solo script de Google hace las dos cosas. Hasta terminar esta parte, la app n
 6. Elegí **probarConmigo** y **Ejecutar**: te llega un mail de ejemplo.
 7. En el celular, entrá a MOVE > **Yo > Ajustes > Aviso diario > Activar**. Aparece en el momento el del día.
 
+### Si el script ya estaba andando: cambiar los mails
+
+Publicar MOVE no actualiza el script de Google: cuando cambia [recordatorio.gs](../apps-script/recordatorio.gs) hay que pegarlo de nuevo.
+
+1. En la ventana de incógnito, con la casilla de MOVE, abrí `MOVE avisos` y copiá en un bloc de notas las líneas `SUPABASE_URL`, `CLAVE_PUBLICA` y `SITIO`.
+2. Borrá todo el código, pegá el nuevo, volvé a poner esas tres líneas en su lugar y guardá.
+3. Elegí **probarConmigo** y **Ejecutar**. **No hace falta `preparar`:** la clave y el horario ya están guardados.
+4. **Comprobación:** el botón del mail que llega dice **Cargar y sumar calorías**.
+
+### Cuándo manda
+
 El script revisa cada hora:
 
 - **Aviso al celular:** todos los días, en el horario que eligió cada uno (mañana, mediodía o tarde), con una frase textual de un deportista argentino. Son 24 y después vuelven a empezar.
@@ -213,7 +224,7 @@ El script revisa cada hora:
 
 Un mensaje posible:
 
-> Estoy probando MOVE: cargás lo que te moviste, suma puntos y competimos en el grupo. Entrá por acá, tarda un minuto. Cuando te lo ofrezca, dejala fijada en el inicio del celular.
+> Estoy probando MOVE: cargás lo que te moviste, suma calorías y competimos en el grupo. Entrá por acá, tarda un minuto. Cuando te lo ofrezca, dejala fijada en el inicio del celular.
 
 ## K. Garmin, para quien tenga uno
 

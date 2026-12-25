@@ -2,7 +2,9 @@
 
 ## 1. Para salir a la luz
 - [x] Supabase real, ingreso con código y con Google, y recordatorio por mail.
-- [ ] Correr las [actualizaciones de la base](PUESTA_EN_MARCHA.md) 0005, 0006 y 0007, en ese orden (parte C).
+- [x] Actualizaciones de la base 0005 y 0006.
+- [ ] Correr la [actualización de la base](PUESTA_EN_MARCHA.md) 0007 (parte C).
+- [ ] Volver a pegar el script de los mails, que ahora hablan de calorías (parte H).
 - [ ] Confirmar el aviso diario en un Android y en un iPhone reales.
 - [ ] Que alguien con Garmin lo conecte (parte K): se probó con respuestas simuladas, falta con una clave real.
 - [x] Completar el mail de contacto.

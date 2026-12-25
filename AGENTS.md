@@ -23,7 +23,7 @@ PWA gamificada de actividad física. El dueño es docente y **no programa**: hab
 4. **Migraciones:** `0001` a `0004` están instaladas en el Supabase real (25 de diciembre de 2026); `0005`, `0006` y `0007` ya se publicaron. Ninguna se edita más. Cada cambio es un archivo nuevo, `0008_...sql` en adelante; `npm run sql` arma `actualizar-0008.sql`, que el dueño pega una vez en el SQL Editor. La web se publica antes que la base: lo nuevo tiene que funcionar sin ella (`useNueva()`, `UN`).
 5. **MET oficiales sin modificar** y con código del Compendio 2024. Dato de salud: con fuente verificada, como asociación poblacional, jamás "tu riesgo bajó X %".
 6. **Las calorías del ranking se calculan con 70 kg para todos**, sin bonos, topes ni premios: son solo las que se gastaron. Moverse juntos da marca e insignias; las metas, estrellas. No cumplir una meta nunca quita nada.
-7. **Privacidad:** en rankings, solo alias, figura, nivel y puntos. Nunca mail, peso ni kcal personales de otros.
+7. **Privacidad:** en rankings, solo alias, figura, nivel y calorías del ranking (con 70 kg). Nunca mail, peso ni kcal personales de otros.
 8. **El naranja es la energía:** calorías, acción principal y ropa del atleta (salvo la ropa ganada por nivel, `src/ropas.ts`). Nada más. Nombre y contacto solo en `src/marca.ts`.
 9. Sin testimonios ni cifras inventadas. Una frase entra en `src/frases.json` solo si es textual y tiene enlace a la fuente. Sin culpa ni lenguaje de "cuerpo ideal".
 10. **Secretos nunca en el repo, que es público durante el piloto.** Al navegador solo llega la clave pública.

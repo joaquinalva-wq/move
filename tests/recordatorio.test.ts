@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { createHash, createPublicKey, verify } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import vm from 'node:vm'
+import { kcalDe, PORTADA } from '../src/reglas'
 
 /** Corre el script real de Google Apps Script con los servicios de Google simulados. */
 function guion(cupo: number, respuesta: any[], codigo = 200, avisos: Record<string, number> = {}) {
@@ -45,6 +46,18 @@ test('Apps Script: respeta el cupo, manda un mail por persona y avisa si falla',
   assert.equal(b.mailsPedidos[0].payload.p_limite, 0)
   const c = guion(50, [], 400); c.g.preparar()
   assert.throws(() => c.g.enviarRecordatorios(), /respondió 400/)
+})
+
+test('Apps Script: los mails hablan de calorías, con los mismos números que la app', () => {
+  const a = guion(50, [{ alias: 'Ana', email: 'ana@ejemplo.test', racha: 0 }])
+  a.g.preparar()
+  const real = Date.now, mails: string[] = []
+  a.g.Date = class extends Date { static now() { return real() + mails.length * 864e5 } }
+  for (let i = 0; i < 7; i++) { a.g.enviarMails_(); mails.push(a.mails.at(-1).subject + ' ' + a.mails.at(-1).htmlBody) }
+  assert.equal(new Set(mails).size, 7, 'uno distinto cada día de la semana')
+  const todo = mails.join(' '), met = (d: string) => PORTADA.find(x => x[0] === d)![3]
+  assert.doesNotMatch(todo, /\bXP\b|puntos/i)
+  for (const [d, minutos] of [['caminar', 30], ['escaleras', 10], ['bailar', 20], ['bici', 30]] as const) assert.ok(todo.includes(kcalDe(met(d), minutos) + ' kcal'), d)
 })
 
 test('Apps Script: el aviso sale firmado como piden los navegadores, sin contenido, y olvida los celulares que ya no están', () => {

@@ -30,5 +30,5 @@ Abrir <http://localhost:5180>, **Ingresar** y **Probar ahora**. Es el modo prueb
 ## Cambiar cosas sin programar
 
 - **Nombre, titular y contacto:** [src/marca.ts](src/marca.ts)
-- **Puntos, nombres de deportes, personas:** panel de administración
+- **Nombres de deportes y personas:** panel de administración
 - **Textos del recordatorio:** el comienzo de [recordatorio.gs](apps-script/recordatorio.gs)
