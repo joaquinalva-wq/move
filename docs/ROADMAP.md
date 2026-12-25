@@ -2,7 +2,7 @@
 
 ## 1. Para salir a la luz
 - [ ] Seguir la [puesta en marcha](PUESTA_EN_MARCHA.md) y probar **contra Supabase real**: hasta hoy todo se probó en modo prueba. Google, los códigos por mail, el recordatorio y los avisos al celular todavía no se ejecutaron de verdad.
-- [ ] Completar el mail de contacto.
+- [x] Completar el mail de contacto.
 - [ ] Copia de seguridad periódica (el plan gratuito no la trae).
 - [ ] Prueba con 10 a 20 personas durante dos semanas.
 

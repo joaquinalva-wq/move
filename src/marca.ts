@@ -2,10 +2,10 @@
 export const MARCA = {
   nombre: 'MOVE',
   lema: 'Todo lo que te movés, suma.',
-  /** Persona o empresa responsable, para las bases y la privacidad. Completar antes de publicar. */
+  /** Persona o empresa responsable, para las bases y la privacidad. */
   titular: 'Joaquin Alva',
-  /** Casilla de contacto que aparece en las bases y en privacidad. Completar antes de publicar. */
-  contacto: '',
+  /** Casilla de contacto que aparece en las bases y en privacidad. */
+  contacto: 'move.pro.arg@gmail.com',
   /** Fecha de la última versión de las bases y la política de privacidad. */
   legales: '25 de diciembre de 2026',
 }
