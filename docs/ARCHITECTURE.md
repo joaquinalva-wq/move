@@ -33,7 +33,8 @@ Si cambia una migración, la base de prueba se rearma sola y se pierden sus dato
 | `src/marca.ts` | Nombre, titular, contacto |
 | `src/ruta.tsx`, `src/App.tsx`, `src/Adentro.tsx` | Rutas, entrada y marco de la app |
 | `src/pantallas/` | Una pantalla por archivo |
-| `src/Figura.tsx`, `src/poses.ts` | La figura que se transforma entre deportes |
+| `src/Figura.tsx`, `src/atletas.json`, `public/atleta/` | El atleta animado: componente, medidas e imágenes |
+| `scripts/atleta/` | Modelo 3D y gestos. Generan las imágenes con `npm run atleta` |
 | `src/salud.ts` | Datos de salud con fuente |
 | `src/reglas.ts` | Copia de las reglas para la vista previa del XP |
 | `src/estilos.css` | Todo el estilo |

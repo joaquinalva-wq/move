@@ -10,7 +10,7 @@ export function Instalar({ alCerrar, primera }: { alCerrar: () => void; primera?
   const paso = (icono: ReactNode, texto: ReactNode) => <li><span>{icono}</span><p>{texto}</p></li>
   return <Hoja titulo={estado === 'fijada' ? 'Ya la tenés en el inicio' : 'Dejá MOVE a un toque'} clase="instalar" alCerrar={alCerrar}>
     <div className="telefono" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /><img src={BASE + '/icono-192.png'} alt="" width="52" height="52" /><i /><i /><i /><i /></div>
-    {estado === 'fijada' ? <><p>Buscá el ícono violeta con la M. Desde ahí se abre a pantalla completa.</p><Boton className="b-grande" onClick={alCerrar}>Listo</Boton></>
+    {estado === 'fijada' ? <><p>Buscá el ícono naranja con la M. Desde ahí se abre a pantalla completa.</p><Boton className="b-grande" onClick={alCerrar}>Listo</Boton></>
       : encerrada ? <><p>Estás viendo MOVE adentro de otra app, y desde acá no se puede fijar ni entrar con Google. Abrila en {esIphone ? 'Safari' : 'Chrome'}: tocá los tres puntos y elegí «Abrir en el navegador», o copiá el enlace.</p>
         <Boton className="b-grande" hacer={() => copiar(enlace('ir=inicio'))}>Copiar el enlace</Boton></>
       : <><p>Queda como una app más, con su ícono y a pantalla completa. No ocupa lugar ni pasa por la tienda.</p>

@@ -2,17 +2,17 @@ import { useState } from 'react'
 import { ArrowLeft } from 'lucide-react'
 import { MODO_PRUEBA, motorDatos, rpc, refrescar, useDatos } from '../datos'
 import { encerrada, esIphone } from '../instalacion'
-import { Figura, Icono } from '../Figura'
+import { Figura, Icono, ropaSobre } from '../Figura'
 import { A, enlace } from '../ruta'
 import { avisar, Avatar, Boton, copiar, cuando, Elegir, Llave, Marca } from '../comunes'
 import { MARCA } from '../marca'
 import { Pie } from './Pie'
 
-export const COLORES = [['indigo', 'Índigo'], ['rosa', 'Rosa'], ['celeste', 'Celeste'], ['oro', 'Oro'], ['verde', 'Verde']] as const
-export const FIGURAS = ['correr', 'caminar', 'patada', 'raqueta', 'bici', 'nadar', 'baile', 'yoga', 'fuerza', 'salto', 'boxeo', 'trepar', 'patinar', 'golf', 'remo']
+export const COLORES = [['indigo', 'Azul'], ['rosa', 'Rojo'], ['celeste', 'Celeste'], ['oro', 'Amarillo'], ['verde', 'Verde']] as const
+export const FIGURAS = [['correr', 'Correr'], ['caminar', 'Caminar'], ['patada', 'Fútbol'], ['raqueta', 'Raqueta'], ['bici', 'Bici'], ['nadar', 'Nadar'], ['baile', 'Bailar'], ['yoga', 'Yoga'], ['fuerza', 'Fuerza'], ['salto', 'Saltar'], ['boxeo', 'Boxeo'], ['trepar', 'Subir'], ['patinar', 'Patinar'], ['golf', 'Golf'], ['remo', 'Remo']] as const
 
-const Marco = ({ pose, color = 'indigo', children }: { pose: string; color?: string; children: React.ReactNode }) => <div className="puerta">
-  <aside data-c={color}><A href="/"><Marca /></A><i className="plano-a" /><Figura pose={pose} /></aside>
+const Marco = ({ pose, color, children }: { pose: string; color?: string; children: React.ReactNode }) => <div className="puerta">
+  <aside data-c={color}><A href="/"><Marca /></A><Figura pose={pose} rastro={4} ropa={ropaSobre(color)} /></aside>
   <main>{children}<Pie /></main>
 </div>
 
@@ -75,7 +75,7 @@ export function CrearPerfil() {
 }
 export function ElegirFigura({ color, setColor, pose, setPose }: { color: string; setColor: (c: string) => void; pose: string; setPose: (p: string) => void }) {
   return <>
-    <Elegir etiqueta="Tu figura" clase="figuras" valor={pose} cambiar={setPose} opciones={FIGURAS.map(p => ({ id: p, nombre: <><Icono pose={p} /><i className="solo-lector">{p}</i></> }))} />
+    <Elegir etiqueta="Tu figura" clase="figuras" valor={pose} cambiar={setPose} opciones={FIGURAS.map(([p, n]) => ({ id: p as string, nombre: <><Icono pose={p} /><i className="solo-lector">{n}</i></> }))} />
     <Elegir etiqueta="Tu color" clase="colores" valor={color} cambiar={setColor} opciones={COLORES.map(([id, n]) => ({ id, nombre: <><i className="muestra" data-c={id} /><i className="solo-lector">{n}</i></> }))} />
   </>
 }

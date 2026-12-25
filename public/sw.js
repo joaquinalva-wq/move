@@ -5,6 +5,8 @@ const VERSION = 'desarrollo'
 const ARCHIVOS = []
 const MENSAJES = []
 const CAJA = 'move-' + VERSION
+// Los atletas pesan: se guardan a medida que se ven. Si se regeneran las imágenes, subir el número.
+const ATLETAS = 'move-atletas-1'
 
 self.addEventListener('install', e => {
   self.skipWaiting()
@@ -12,13 +14,14 @@ self.addEventListener('install', e => {
 })
 // Solo se borran las cajas de MOVE: en GitHub Pages el mismo dominio puede tener otras páginas.
 self.addEventListener('activate', e => e.waitUntil(
-  caches.keys().then(l => Promise.all(l.filter(k => k.startsWith('move-') && k !== CAJA).map(k => caches.delete(k)))).then(() => clients.claim())
+  caches.keys().then(l => Promise.all(l.filter(k => k.startsWith('move-') && k !== CAJA && k !== ATLETAS).map(k => caches.delete(k)))).then(() => clients.claim())
 ))
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url)
   if (e.request.method !== 'GET' || u.origin !== location.origin) return
   if (e.request.mode === 'navigate') return e.respondWith(fetch(e.request).catch(() => caches.match('./')))
   if (u.pathname.includes('/assets/')) e.respondWith(caches.match(e.request).then(g => g || fetch(e.request)))
+  if (u.pathname.includes('/atleta/')) e.respondWith(caches.open(ATLETAS).then(c => c.match(e.request).then(g => g || fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()); return r }))))
 })
 
 // El aviso llega vacío (no viaja ningún dato): el texto del día sale de la lista guardada en el celular.

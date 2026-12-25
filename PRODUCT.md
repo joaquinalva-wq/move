@@ -27,7 +27,7 @@ Uso diario de segundos, una mano, muchas veces al sol. Recordatorio a las 18 h s
 - El x2 multiplica solo XP, nunca calorías ni salud.
 
 ## Brand Commitments
-Nombre provisorio: MOVE (se cambia desde un solo archivo, `src/marca.ts`). Sin logo previo. Pedido explícito del dueño: "muy dinámico, con movimiento, claro, eficiente, atrapante, agradable".
+Nombre provisorio: MOVE (se cambia desde un solo archivo, `src/marca.ts`). Sin logo previo. Pedido explícito del dueño: "muy dinámico, con movimiento, claro, eficiente, atrapante, agradable". Después de ver la primera versión pidió una estética formal, moderna y dinámica, con Adidas, Nike y Gatorade como referencia de tono.
 
 ## Evidence on Hand
 Compendio 2024 de Actividades Físicas; Garcia et al. 2023 (BJSM); Momma et al. 2022 (BJSM); Pearce et al. 2022 (JAMA Psychiatry); guías OMS 2020. No hay usuarios, testimonios ni cifras propias: no se inventan. Los datos de ejemplo se rotulan como ejemplo.

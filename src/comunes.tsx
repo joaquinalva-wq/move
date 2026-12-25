@@ -1,12 +1,12 @@
 import { createPortal } from 'react-dom'
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { X } from 'lucide-react'
-import { Figura, Icono } from './Figura'
+import { Cuadro, Figura, Retrato } from './Figura'
 import { MARCA } from './marca'
 
 // ── Palabras y números ──
 export const fmt = (n: number) => Math.round(n).toLocaleString('es-AR')
-export const horas = (m: number) => m < 60 ? `${fmt(m)} min` : `${fmt(Math.floor(m / 60))} h${m % 60 ? ` ${m % 60} min` : ''}`
+export const horas = (m: number) => m < 60 ? `${fmt(m)}\u00a0min` : `${fmt(Math.floor(m / 60))}\u00a0h${m % 60 ? `\u00a0${m % 60}\u00a0min` : ''}`
 export const plural = (n: number, uno: string, varios: string) => `${fmt(n)} ${n === 1 ? uno : varios}`
 const dia = (iso: string) => new Date(iso.slice(0, 10) + 'T12:00:00')
 export const fecha = (iso: string, o: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric', month: 'short' }) => dia(iso).toLocaleDateString('es-AR', o)
@@ -53,7 +53,7 @@ export function Boton({ hacer, tipo, className = '', children, disabled, ...p }:
   </button>
 }
 export const Avatar = ({ color, pose, tam = 44 }: { color: string; pose: string; tam?: number }) =>
-  <span className="avatar" data-c={color} style={{ width: tam, height: tam }}><Icono pose={pose} /></span>
+  <span className="avatar" data-c={color} style={{ width: tam, height: tam }}><Retrato pose={pose} /></span>
 
 export function Elegir<T extends string | number>({ etiqueta, valor, opciones, cambiar, clase = '' }: { etiqueta: string; valor: T; opciones: { id: T; nombre: ReactNode; ayuda?: string }[]; cambiar: (v: T) => void; clase?: string }) {
   const nombre = 'e' + etiqueta.replace(/\W/g, '')
@@ -80,10 +80,10 @@ export function Hoja({ alCerrar, titulo, children, clase = '' }: { alCerrar: () 
 export const Confirmar = ({ titulo, texto, si, hacer, alCerrar }: { titulo: string; texto: string; si: string; hacer: () => Promise<unknown>; alCerrar: () => void }) => <Hoja titulo={titulo} alCerrar={alCerrar}>
   <p>{texto}</p><div className="fila"><Boton hacer={async () => { await hacer(); alCerrar() }}>{si}</Boton><Boton tipo="texto" onClick={alCerrar}>Mejor no</Boton></div>
 </Hoja>
-export const Fallo = ({ error, recargar }: { error: string; recargar: () => void }) => <div className="vacio" role="alert"><Icono pose="yoga" /><h2>No pudimos cargar esto</h2><p>{error}</p><Boton onClick={recargar}>Probar de nuevo</Boton></div>
-export const Esperando = ({ texto = 'Entrando en calor…' }: { texto?: string }) => <div className="vacio esperando"><Figura pose="caminar" /><p>{texto}</p></div>
+export const Fallo = ({ error, recargar }: { error: string; recargar: () => void }) => <div className="vacio" role="alert"><Cuadro pose="yoga" /><h2>No pudimos cargar esto</h2><p>{error}</p><Boton onClick={recargar}>Probar de nuevo</Boton></div>
+export const Esperando = ({ texto = 'Entrando en calor…' }: { texto?: string }) => <div className="vacio esperando"><Figura pose="correr" /><p>{texto}</p></div>
 export const Vacio = ({ pose, titulo, children }: { pose: string; titulo: string; children?: ReactNode }) => <div className="vacio"><Figura pose={pose} /><h2>{titulo}</h2>{children}</div>
-export const Marca = () => <span className="marca">{MARCA.nombre}<i /></span>
+export const Marca = () => <span className="marca">{MARCA.nombre}</span>
 export const Estrellas = ({ n, de = 5 }: { n: number; de?: number }) =>
   <span className="estrellas" role="img" aria-label={`${n} de ${de} estrellas`}>{Array.from({ length: de }, (_, i) => <svg key={i} viewBox="0 0 24 24" className={i < n ? 'si' : ''}><path d="M12 1.6l3 6.9 7.5.7-5.7 4.9 1.7 7.3L12 17.5l-6.5 3.9 1.7-7.3L1.5 9.2l7.5-.7z" /></svg>)}</span>
 
@@ -101,18 +101,17 @@ export function useContado(valor: number, ms = 1100, desde?: number) {
   }, [valor])
   return n
 }
-/** El XP en letras que se ensanchan: progreso 0 = angosta, 1 = la más ancha. Siempre entra en su lugar. */
-export function Gigante({ valor, progreso, antes = '', max = 220, desde }: { valor: number; progreso: number; antes?: string; max?: number; desde?: number }) {
+/** El XP tan grande como entre en su lugar. Cuenta desde donde estaba. */
+export function Gigante({ valor, antes = '', max = 220, desde }: { valor: number; antes?: string; max?: number; desde?: number }) {
   const caja = useRef<HTMLDivElement>(null), regla = useRef<HTMLSpanElement>(null), [tam, setTam] = useState(80), n = useContado(valor, 1100, desde)
-  const ancho = Math.round(65 + 85 * Math.min(1, Math.max(0, progreso)))
   useLayoutEffect(() => {
-    const medir = () => { const w = regla.current?.getBoundingClientRect().width, c = caja.current?.clientWidth; if (w && c) setTam(Math.min(max, (100 * c) / w)) }
-    medir(); const ro = new ResizeObserver(medir); ro.observe(caja.current!); document.fonts?.ready.then(medir)
+    const medir = () => { const w = regla.current?.offsetWidth, c = caja.current?.clientWidth; if (w && c) setTam(Math.min(max, (97 * c) / w)) }
+    medir(); const ro = new ResizeObserver(medir); ro.observe(caja.current!); ro.observe(regla.current!)
     return () => ro.disconnect()
-  }, [valor, ancho, max])
-  return <div ref={caja} className="gigante" style={{ fontSize: tam, fontStretch: ancho + '%' }}>
-    <span ref={regla} className="regla" style={{ fontStretch: ancho + '%' }} aria-hidden="true">{antes + fmt(valor)}</span>
-    <span aria-hidden="true">{antes + fmt(n)}</span><span className="solo-lector">{antes + fmt(valor)} XP</span>
+  }, [valor, antes, max])
+  return <div ref={caja} className="gigante" style={{ fontSize: tam }}>
+    <span ref={regla} className="regla" aria-hidden="true">{antes + fmt(valor)}<small>XP</small></span>
+    <span aria-hidden="true">{antes + fmt(n)}<small>XP</small></span><span className="solo-lector">{antes + fmt(valor)} XP</span>
   </div>
 }
 export async function copiar(texto: string) {

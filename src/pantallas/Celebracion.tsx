@@ -26,20 +26,19 @@ function Fiesta({ r }: { r: Resultado }) {
   const desde = subio ? 0 : n.hasta ? (r.antes - n.desde) / (n.hasta - n.desde) : 1, hasta = n.hasta ? (r.ahora - n.desde) / (n.hasta - n.desde) : 1
   if (partido) return <JugarJuntos actividad={r.actividad} alCerrar={cerrar} />
   return <dialog ref={d} className="fiesta" aria-label="XP ganado" onCancel={e => { e.preventDefault(); cerrar() }}>
-    <div className="papelitos" aria-hidden="true">{Array.from({ length: 16 }, (_, i) => <i key={i} style={{ '--i': i, '--x': (i * 37) % 100, '--g': (i * 71) % 360 } as any} data-f={i % 4} />)}</div>
     <div className="fiesta-dentro">
-      <Figura pose={r.actividad.pose} ritmo={1.2} />
-      <Gigante valor={r.ganado} desde={0} progreso={Math.min(1, r.ganado / 260)} antes="+" max={200} />
+      <Figura pose={r.actividad.pose} ritmo={1.2} rastro={5} ropa="blanca" />
+      <div className="fiesta-num"><Gigante valor={r.ganado} desde={0} antes="+" max={200} /></div>
       <h2>{subio ? `Subiste a ${n.nombre}` : r.metas.length ? 'Cumpliste tu meta' : r.ganado === 0 ? 'Registrado' : r.racha > 1 ? `${r.racha} días de racha` : 'Sumaste'}</h2>
       {subio && <p>{n.lema}</p>}
       {r.ganado === 0 && <p>Hoy ya llegaste al máximo de puntos del día. Los minutos quedan igual en tus estadísticas.</p>}
       {r.metas.map((m, i) => <Estrellas key={i} n={m.estrellas} />)}
       <ul className="motivos">{r.detalle.map((x, i) => <li key={i}><span>{nombre[x.motivo] ?? x.motivo}</span><b>+{fmt(x.puntos)}</b></li>)}</ul>
       <div className="avance"><div style={{ '--a': Math.max(0, desde), '--b': hasta } as any}><i /></div><p>{n.hasta ? `Faltan ${fmt(n.hasta - r.ahora)} XP para ${n.siguiente}` : 'Llegaste al nivel más alto'}</p></div>
-      {r.insignias.length > 0 && <div className="ganadas">{r.insignias.map(i => <div key={i.id}><Insignia id={i.id} forma={i.forma} /><p><b>{i.nombre}</b>{i.detalle}</p></div>)}</div>}
+      {r.insignias.length > 0 && <div className="ganadas">{r.insignias.map(i => <div key={i.id}><Insignia id={i.id} /><p><b>{i.nombre}</b>{i.detalle}</p></div>)}</div>}
       <div className="fiesta-pie">
-        <Boton className="b-grande" onClick={() => setPartido(true)}><UserPlus />¿Fue con alguien? Vale ×2</Boton>
-        <Boton tipo="papel" className="b-grande" onClick={cerrar}>Seguir</Boton>
+        <Boton className="b-grande" onClick={cerrar}>Seguir</Boton>
+        <Boton tipo="papel" className="b-grande" onClick={() => setPartido(true)}><UserPlus />¿Fue con alguien? Vale ×2</Boton>
         <Boton tipo="texto" hacer={async () => { await hacer('borrar_actividad', { p_id: r.actividad.id }); cerrar(); avisar('Deshecho. No se sumó nada.') }}><Undo2 />Deshacer</Boton>
       </div>
     </div>

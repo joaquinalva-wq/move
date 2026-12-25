@@ -13,7 +13,7 @@ PWA gamificada de actividad física. El dueño es docente y **no programa**: hab
 | Publicar | `docs/PUESTA_EN_MARCHA.md` |
 
 ## Comandos
-- `npm install` · `npm run dev` (http://localhost:5180) · `npm test` · `npm run build` (incluye tipos) · `npm run iconos` · `npm run sql` (rehace `supabase/instalar.sql`)
+- `npm install` · `npm run dev` (http://localhost:5180) · `npm test` · `npm run build` (incluye tipos) · `npm run iconos` · `npm run atleta` (rehace las figuras; `-- correr` rehace una) · `npm run sql` (rehace `supabase/instalar.sql`)
 - Sin `VITE_SUPABASE_URL` corre en **modo prueba**: Postgres real (PGlite) en el navegador con las mismas migraciones. No hace falta Supabase para desarrollar.
 
 ## Reglas que no se rompen
@@ -24,7 +24,7 @@ PWA gamificada de actividad física. El dueño es docente y **no programa**: hab
 5. **MET oficiales sin modificar** y con código del Compendio 2024. Dato de salud: con fuente verificada, como asociación poblacional, jamás "tu riesgo bajó X %".
 6. **El ×2 multiplica solo XP**, nunca kcal ni salud. No cumplir una meta nunca quita XP.
 7. **Privacidad:** en rankings, solo alias, figura, nivel y puntos. Nunca mail, peso ni kcal personales de otros.
-8. **Bermellón solo para XP.** Nombre y contacto solo en `src/marca.ts`.
+8. **El naranja es la energía:** XP, acción principal y ropa del atleta. Nada más. Nombre y contacto solo en `src/marca.ts`.
 9. Sin testimonios ni cifras inventadas. Sin culpa ni lenguaje de "cuerpo ideal".
 10. **Secretos nunca en el repo, que es público durante el piloto.** Al navegador solo llega la clave pública.
 11. Sin servicios pagos ni cambios destructivos sobre infraestructura sin permiso del dueño. No tocar sus otros proyectos de Supabase.

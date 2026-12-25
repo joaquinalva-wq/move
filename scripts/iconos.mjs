@@ -3,9 +3,9 @@
 import { deflateSync } from 'node:zlib'
 import { writeFileSync } from 'node:fs'
 
-const FONDO = [0x3b, 0x2d, 0xd6], LETRA = [0xf3, 0xf5, 0xfa], DISCO = [0xff, 0x4a, 0x26]
-const M = [[96, 392], [96, 188], [158, 188], [216, 280], [274, 188], [336, 188], [336, 392], [272, 392], [272, 292], [216, 376], [160, 292], [160, 392]]
-const CX = 386, CY = 158, R = 46
+// La M inclinada de la marca, con dos exposiciones atrás: la misma idea que el atleta de la portada.
+const FONDO = [0xff, 0x52, 0x00], TINTA = [0x0b, 0x0b, 0x0c], PASO = 42
+const M = [[177,361],[219,151],[281,151],[299.4,249],[357,151],[419,151],[377,361],[323,361],[346.6,243],[295.8,327],[271.8,327],[254.6,243],[231,361]]
 
 const enM = (x, y) => {
   let dentro = false
@@ -15,7 +15,9 @@ const enM = (x, y) => {
   }
   return dentro
 }
-const color = (x, y) => (x - CX) ** 2 + (y - CY) ** 2 <= R * R ? DISCO : enM(x, y) ? LETRA : FONDO
+const mezcla = k => FONDO.map((v, i) => v * (1 - k) + TINTA[i] * k)
+const TONOS = [mezcla(.18), mezcla(.42)]
+const color = (x, y) => enM(x, y) ? TINTA : enM(x + PASO, y) ? TONOS[1] : enM(x + 2 * PASO, y) ? TONOS[0] : FONDO
 
 const crc = b => {
   let c = ~0
@@ -52,8 +54,8 @@ for (const lado of [180, 192, 512]) {
     let n = 0
     for (let a = 0; a < S; a++) for (let b = 0; b < S; b++) {
       // la M ocupa el lienzo casi entero: a 24 px tiene que leerse
-      const px = 76 + ((x + (a + .5) / S) * 376) / lado, py = 64 + ((y + (b + .5) / S) * 376) / lado
-      if ((px - CX) ** 2 + (py - CY) ** 2 <= R * R || enM(px, py)) n++
+      const px = 173 + ((x + (a + .5) / S) * 250) / lado, py = 131 + ((y + (b + .5) / S) * 250) / lado
+      if (enM(px, py)) n++
     }
     filas.set([255, 255, 255, Math.round((n * 255) / (S * S))], y * (lado * 4 + 1) + 1 + x * 4)
   }

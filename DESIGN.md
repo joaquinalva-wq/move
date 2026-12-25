@@ -1,37 +1,34 @@
 ---
 name: MOVE
-description: Planos de color que se mueven. El disco bermellón es el XP.
+description: Blanco, negro y un solo color de energía. Cada exposición del atleta es un día que apareciste.
 colors:
-  papel: "#F3F5FA"
-  plano: "#E6EAF5"
-  linea: "#D5DBEC"
+  negro: "#0B0B0C"
+  grafito: "#1B1B1D"
+  carbon: "#333336"
+  gris: "#626266"
+  medio: "#C9C9C6"
+  linea: "#E0E0DE"
+  plano: "#F2F2F0"
   blanco: "#FFFFFF"
-  tinta: "#17123B"
-  tinta2: "#544F78"
-  indigo: "#3B2DD6"
-  indigo2: "#2A1FA8"
-  xp: "#FF4A26"
-  oro: "#FFC21A"
-  verde: "#12A66A"
-  verde-texto: "#0B7A4D"
-  rosa: "#FFB3D1"
-  celeste: "#9AD7FF"
-  menta: "#8FDDB6"
-  mal: "#A3122E"
+  xp: "#FF5200"
+  xp2: "#FF7433"
+  verde: "#00804A"
+  amarillo: "#FFC800"
+  rojo: "#E0103A"
+  mal: "#C00D2E"
 typography:
   display:
-    fontFamily: "Anybody Variable, system-ui, sans-serif"
-    fontWeight: 850
-    lineHeight: 1.04
+    fontFamily: "Sofia Sans Extra Condensed Variable, Arial Narrow, sans-serif"
+    fontWeight: 900
+    lineHeight: 0.92
   body:
-    fontFamily: "Onest Variable, system-ui, sans-serif"
-    fontSize: "1rem"
+    fontFamily: "Sofia Sans Variable, system-ui, sans-serif"
+    fontSize: "1.0625rem"
     fontWeight: 400
     lineHeight: 1.5
 rounded:
-  base: "16px"
-  grande: "26px"
-  boton: "99px"
+  base: "0"
+  avatar: "50%"
 ---
 
 # Diseño de MOVE
@@ -40,42 +37,58 @@ Describe lo construido. Los valores viven en `src/estilos.css`.
 
 ## La idea
 
-Una figura hecha de planos de color, en la tradición del afiche gráfico japonés, que **se transforma** de un deporte a otro. Siempre la acompaña un disco bermellón: pelota, sol o meta, según el caso. **Ese disco es el XP.** Al cargar una actividad crece hasta llenar la pantalla.
+**Cronofotografía.** Un atleta en blanco y negro deja a su paso las exposiciones anteriores del mismo gesto. En la app, cada exposición es un día: la semana se ve como un movimiento que se va completando. Eso es la constancia, dibujada.
+
+Referencia de tono: las marcas deportivas grandes. Tipografía condensada enorme, blanco y negro, bloques rectos y un solo color fuerte. No se usan sus logos, letras ni fotos.
 
 ## Reglas
 
-1. **Bermellón solo para XP.** Ni errores, ni adornos, ni botones que no sumen puntos. El texto encima va en tinta, nunca en blanco.
-2. **Planos, no cajas.** Sin contornos, sombras duras, vidrio ni degradados. Las zonas se separan por color y espacio.
-3. **El XP es el número más grande de cada pantalla.**
-4. **El ancho también mide.** Anybody se estira: los números se ensanchan a medida que crece el progreso.
-5. Oro para estrellas. Verde para lo confirmado. Índigo para acciones y selección.
-6. Solo tema claro.
+1. **El naranja es la energía:** XP, acción principal y ropa del atleta. Nunca errores ni adornos. Encima va texto negro, nunca blanco.
+2. **El XP es el número más grande de cada pantalla**, en itálica. La itálica se reserva para el XP y la marca.
+3. **Bloques rectos.** Sin bordes redondeados, sombras, vidrio ni degradados. Solo los avatares, las insignias y las muestras de color son redondos.
+4. Negro para elegir y seleccionar. Verde para lo confirmado. Rojo `mal` solo para errores.
+5. Títulos y botones en mayúscula condensada; el texto que se lee, en minúscula y a 62 caracteres por línea como mucho.
+6. Solo tema claro. Se usa al sol.
 
-## Color por tema
+## Color de cada persona
 
-`data-c` (`indigo`, `rosa`, `celeste`, `oro`, `verde`, `xp`) define fondo `--c`, texto `--ct` y los colores de la figura. Sirve para portadas, avatares y grupos.
+El identificador guardado en la base no cambia; cambia el color que se ve.
 
-## Tipografía
+| Id | Nombre | Color | Texto encima |
+|---|---|---|---|
+| `indigo` | Azul | `#1746FF` | Blanco |
+| `rosa` | Rojo | `#E0103A` | Blanco |
+| `celeste` | Celeste | `#6CC6FF` | Negro |
+| `oro` | Amarillo | `#FFC800` | Negro |
+| `verde` | Verde | `#00804A` | Blanco |
 
-- **Anybody Variable:** títulos, números y códigos. Peso 750 a 900; ancho según jerarquía.
-- **Onest Variable:** todo lo demás. Línea de hasta 62 caracteres.
-- `h1` de 2 a 3,1 rem, `h2` de 1,3 a 1,65 rem.
+## El atleta
+
+- Modelo 3D propio, sin rostro identificable: anteojos envolventes y vincha. Hay figuras de mujer y de varón.
+- Son 16 gestos. `scripts/atleta/poses.ts` define cada uno y `npm run atleta` genera las tiras en `public/atleta/` y las medidas en `src/atletas.json`. `npm run atleta -- correr` rehace uno solo.
+- La tira viene en gris y una máscara aparte marca la ropa: el color se aplica en el navegador, así una sola imagen sirve para todos los colores.
+- `Figura` anima, `Retrato` es el avatar, `Icono` la versión chica. `rastro` muestra las exposiciones anteriores.
+- `poseDe` elige el gesto de cada deporte.
 
 ## Medidas
 
-Portada 1160 px, aplicación 980 px. El quiebre es a 900 px: debajo, navegación inferior con **Cargar** al centro; encima, lateral. Objetivos táctiles de 44 px como mínimo; botón principal, 56 px.
+Portada de 1240 px como máximo. El quiebre es a 900 px: debajo, navegación inferior con **Cargar** al centro; encima, barra lateral negra. Objetivos táctiles de 44 px como mínimo; botones de 48.
 
 ## Movimiento
 
 | Dónde | Qué |
 |---|---|
-| Figura | Se mueve en su gesto y muta entre deportes; el ritmo sigue al esfuerzo |
-| Festejo | El disco inunda la pantalla, cuenta el XP y avanza el nivel |
-| Portada | Los planos crecen con el desplazamiento, donde el navegador lo permite |
-| Pantallas | Transición de 200 a 240 ms |
-| Espera | El disco pica como una pelota |
+| Portada | El atleta corre dejando rastro y cambia de deporte |
+| Así funciona | La escena queda fija y cambia con el desplazamiento |
+| Festejo | El rastro se completa, el XP cuenta hacia arriba y avanza el nivel |
+| Inicio | La semana en siete exposiciones: las llenas son los días con actividad |
+| Pantallas | Entrada corta, sin demorar la lectura |
 
-Curva `cubic-bezier(.16,1,.3,1)`. Con **reducir movimiento** activado, la figura queda quieta y no hay papelitos. Fuera de pantalla, la figura se detiene para no gastar batería.
+Curva `cubic-bezier(.16,1,.3,1)`. Con **reducir movimiento** activado, el atleta queda quieto. Fuera de pantalla se detiene, para no gastar batería.
+
+## Datos
+
+Una sola tonalidad por gráfico; los textos van en negro o gris, nunca en el color del dato. Todo número de salud lleva su fuente al lado.
 
 ## Voz
 
@@ -83,4 +96,4 @@ Español rioplatense, frases cortas, de vos. Alienta sin culpar. Cada error dice
 
 ## No hacer
 
-Cuerpos "ideales", fotos de gimnasio, lenguaje de peso, rótulos chicos en mayúscula sobre los títulos, grillas de tarjetas idénticas, texto con degradado, bordes de color a un costado.
+Fotos de gimnasio, lenguaje de peso, rótulos chicos en mayúscula sobre los títulos, grillas de tarjetas idénticas, texto con degradado, bordes de color a un costado, un segundo color de energía.

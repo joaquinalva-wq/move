@@ -13,7 +13,7 @@ export const Meta = ({ m }: { m: TMeta }) => {
   const k = Math.min(1, m.progreso / m.objetivo), puntos = m.tipo === 'dias' && m.objetivo <= 31
   return <article className={'meta' + (m.cumplida ? ' cumplida' : '')}>
     <header><h3>{PERIODOS[m.periodo]}: {frase(m)}</h3><Estrellas n={m.cumplida ? m.estrellas : 0} de={m.estrellas} /></header>
-    {puntos ? <div className="pasos" role="img" aria-label={`${m.progreso} de ${m.objetivo}`}>{Array.from({ length: m.objetivo }, (_, i) => <i key={i} className={i < m.progreso ? 'si' : ''} />)}</div>
+    {puntos ? <div className="marcas" role="img" aria-label={`${m.progreso} de ${m.objetivo}`}>{Array.from({ length: m.objetivo }, (_, i) => <i key={i} className={i < m.progreso ? 'si' : ''} />)}</div>
       : <div className="tira" role="img" aria-label={`${Math.round(k * 100)} por ciento`}><i style={{ '--v': k } as any} /></div>}
     <p>{m.cumplida ? <><Check />Cumplida: +{fmt(m.premio)} XP</> : <>{m.tipo === 'dias' ? `Vas ${m.progreso}` : `Vas ${horas(m.progreso)}`}, hasta el {fecha(m.fin, { day: 'numeric', month: 'long' })}. Vale {fmt(m.premio)} XP.</>}</p>
   </article>

@@ -56,10 +56,10 @@ test('aviso diario: una vez por día, a la hora elegida, y solo a servicios cono
 
 test('mensajes del día: cortos, sin repetidos, sin citas atribuidas y sin culpa', () => {
   const m: { q: string; t: string; p: string }[] = JSON.parse(readFileSync(new URL('../src/mensajes.json', import.meta.url), 'utf8'))
-  const poses = readFileSync(new URL('../src/poses.ts', import.meta.url), 'utf8')
+  const poses = JSON.parse(readFileSync(new URL('../src/atletas.json', import.meta.url), 'utf8'))
   assert.ok(m.length >= 60); assert.equal(new Set(m.map(x => x.t)).size, m.length)
   for (const x of m) {
-    assert.ok(x.t.length <= 150 && x.q.length <= 40, x.t); assert.match(poses, new RegExp('\\b' + x.p + ':'), x.p)
+    assert.ok(x.t.length <= 150 && x.q.length <= 40, x.t); assert.ok(x.p in poses, x.p)
     assert.doesNotMatch(x.t, /[«»"]|calor[ií]as|bajar de peso|deberías[^”]/i, x.t)
   }
 })

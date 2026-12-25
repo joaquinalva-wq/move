@@ -1,5 +1,5 @@
 /**
- * La figura de MOVE: un cuerpo de pocos planos que hace cualquier deporte.
+ * Los gestos del atleta de MOVE. Los usa generar.ts para dibujar las imágenes; cada gesto va también en esqueleto.ts si lleva accesorio.
  * Los ángulos son absolutos y en grados: 0 = abajo, 90 = adelante, 180 = arriba, -90 = atrás.
  * Para sumar un deporte nuevo alcanza con reutilizar una pose o agregar una acá.
  */
@@ -13,10 +13,10 @@ export interface Cuadro {
 }
 export interface Forma { c: string; d: string }
 type Pose = { ms: number; quieto: number; cuadro: (p: number) => Cuadro; extra?: (j: Juntas, p: number) => { atras?: Forma[]; adelante?: Forma[] } }
-type P = { x: number; y: number }
-interface Juntas { cad: P; hom: P; cab: P; codoF: P; manoF: P; codoB: P; manoB: P; rodF: P; pieF: P; rodB: P; pieB: P; o: P & { r: number }; fb: Par; bb: Par; fp: Par; bp: Par }
+export type P = { x: number; y: number }
+export interface Juntas { cad: P; hom: P; cab: P; codoF: P; manoF: P; codoB: P; manoB: P; rodF: P; pieF: P; rodB: P; pieB: P; o: P & { r: number }; fb: Par; bb: Par; fp: Par; bp: Par }
 
-const L = { muslo: 34, pierna: 34, torso: 38, cuello: 25, brazo: 23, ante: 23 }
+export const L = { muslo: 36, pierna: 35, torso: 40, cuello: 19, brazo: 25, ante: 23 }
 const PISO = 62
 const R = Math.PI / 180
 const ir = (p: P, a: number, l: number): P => ({ x: p.x + l * Math.sin(a * R), y: p.y + l * Math.cos(a * R) })
@@ -70,6 +70,12 @@ const paso = c({ t: 11, h: 6, alto: 0, fp: [12, -8], bp: [24, -98], fb: [-12, 78
 const andar = c({ t: 4, h: 2, fp: [25, 14], bp: [-20, -36], fb: [-26, -6], bb: [24, 42], o: [54, -62, 13] })
 const andar2 = c({ t: 3, h: 1, alto: 1, fp: [3, -3], bp: [10, -34], fb: [-4, 14], bb: [2, 18], o: [54, -58, 13] })
 
+/** El palo de la escoba: dónde toca el piso y dónde va cada mano. */
+export function escoba(p: number) {
+  const k = (1 - Math.cos(p * 2 * Math.PI)) / 2, punta = { x: 4 + 12 * k, y: -52 + 3 * k }, piso = { x: 40 + 26 * k, y: 60 }, en = (f: number) => ({ x: punta.x + (piso.x - punta.x) * f, y: punta.y + (piso.y - punta.y) * f })
+  return { punta, piso, alta: en(0.1), baja: en(0.34) }
+}
+
 export const POSES: Record<string, Pose> = {
   correr: { ms: 720, quieto: 0, cuadro: ciclo([zancada, paso, espejo(zancada), espejo(paso)]) },
   caminar: { ms: 1150, quieto: 0, cuadro: ciclo([andar, andar2, espejo(andar), espejo(andar2)]) },
@@ -95,18 +101,18 @@ export const POSES: Record<string, Pose> = {
       fb: llegar(hom, man, L.brazo, L.ante, -1), bb: llegar(hom, { x: man.x + 3, y: man.y - 2 }, L.brazo, L.ante, -1), o: [64, -62 + 3 * onda(p), 11] }) },
     extra: () => ({ atras: [{ c: 'a', d: disco(-46, 38, 25) }, { c: 'a', d: disco(48, 38, 25) }, { c: 'x', d: poli([-18, -14], [-12, -14], [0, 38], [-46, 40], [-46, 36], [-6, 33]) }, { c: 'x', d: poli([-13, -6], [34, -10], [38, -20], [50, 38], [46, 40], [35, -2], [0, 36], [-4, 34], [26, -4], [-12, -1]) }] }) },
   nadar: { ms: 1700, quieto: 0.72, cuadro: p => { const a = 90 - p * 360, b = a - 180
-    return c({ t: 86, h: 78, cadera: [-20, 4 + 2 * onda(p * 2)], fb: [a, a + 14], bb: [b, b + 14], fp: [-84 + 9 * onda(p * 3), -92 + 12 * onda(p * 3, 0.1)], bp: [-84 - 9 * onda(p * 3), -92 - 12 * onda(p * 3, 0.1)], o: [58, -52 + 2 * onda(p), 13] }) },
+    return c({ t: 86, h: 78, cadera: [-4, 2 + 2 * onda(p * 2)], fb: [a, a + 14], bb: [b, b + 14], fp: [-84 + 9 * onda(p * 3), -92 + 12 * onda(p * 3, 0.1)], bp: [-84 - 9 * onda(p * 3), -92 - 12 * onda(p * 3, 0.1)], o: [58, -52 + 2 * onda(p), 13] }) },
     extra: (_, p) => ({ adelante: [{ c: 'a', d: `M-92 ${n(12 + 2 * onda(p))}Q-62 ${n(4 - 3 * onda(p))} -32 ${n(11)}T28 ${n(11 + 2 * onda(p))}T92 ${n(10 - 2 * onda(p))}V62H-92Z` }] }) },
   yoga: { ms: 7000, quieto: 0, cuadro: ciclo([
     c({ t: 0, h: 0, x: -8, fp: [74, 2], bp: [-56, -56], fb: [90, 90], bb: [-90, -90], o: [0, -96, 13] }),
     c({ t: -4, h: -4, x: -4, fp: [58, -2], bp: [-52, -52], fb: [168, 178], bb: [-168, -178], o: [0, -96, 17] })]),
     extra: () => ({ atras: [{ c: 'a', d: poli([-78, 60], [66, 60], [72, 66], [-72, 66]) }] }) },
-  salto: { ms: 1500, quieto: 0.5, cuadro: ciclo([
+  salto: { ms: 1500, quieto: 0.52, cuadro: ciclo([
     c({ t: 26, h: 4, x: -8, fp: [66, -30], bp: [54, -38], fb: [30, 100], bb: [16, 90], o: [34, -26, 13] }),
     c({ t: 6, h: 2, x: -4, alto: 9, fp: [24, -14], bp: [-8, -26], fb: [120, 160], bb: [100, 150], o: [32, -78, 13] }),
     c({ t: 2, h: -4, x: -4, alto: 18, fp: [58, -34], bp: [-20, -88], fb: [128, 166], bb: [96, 150], o: [48, -94, 12] }),
     c({ t: 12, h: 0, x: -6, alto: 6, fp: [22, -12], bp: [6, -22], fb: [90, 100], bb: [60, 80], o: [60, -60, 13] })]) },
-  baile: { ms: 1300, quieto: 0, cuadro: ciclo([
+  baile: { ms: 1300, quieto: 0.5, cuadro: ciclo([
     c({ t: -10, h: 8, x: 4, alto: 3, fp: [52, -22], bp: [-8, -12], fb: [118, 168], bb: [-70, -138], o: [-46, -74, 12] }),
     c({ t: 2, h: 0, x: 0, fp: [16, -10], bp: [-14, -22], fb: [80, 60], bb: [-60, -30], o: [-8, -100, 12] }),
     c({ t: 12, h: -8, x: -6, alto: 3, fp: [8, -2], bp: [-44, -84], fb: [64, 22], bb: [-128, -172], o: [46, -76, 12] }),
@@ -128,9 +134,13 @@ export const POSES: Record<string, Pose> = {
     return c({ t, h: 6 - 10 * k, cadera: [cad.x, cad.y], fp: llegar(cad, pi, L.muslo, L.pierna, 1), bp: llegar(cad, { x: pi.x + 3, y: pi.y }, L.muslo, L.pierna, 1),
       fb: llegar(hom, m, L.brazo, L.ante, -1), bb: llegar(hom, { x: m.x + 3, y: m.y }, L.brazo, L.ante, -1), o: [66, 34, 17] }) },
     extra: j => ({ atras: [{ c: 'a', d: poli([-70, 46], [66, 46], [66, 52], [-70, 52]) }, { c: 'x', d: cuna(j.manoF, { x: 66, y: 34 }, 2, 1.4) }, { c: 'x', d: poli([j.cad.x - 13, 40], [j.cad.x + 11, 40], [j.cad.x + 8, 46], [j.cad.x - 10, 46]) }] }) },
+  barrer: { ms: 1700, quieto: 0.15, cuadro: p => {
+    const k = (1 - Math.cos(p * 2 * Math.PI)) / 2, cad = { x: -16 + 7 * k, y: -4 }, t = 14 + 10 * k, hom = ir(cad, 180 - t, L.torso), { alta, baja } = escoba(p)
+    return c({ t, h: 22, cadera: [cad.x, cad.y], fp: llegar(cad, { x: 12, y: 60 }, L.muslo, L.pierna, 1), bp: llegar(cad, { x: -36, y: 59 }, L.muslo, L.pierna, 1),
+      fb: llegar(hom, baja, L.brazo, L.ante, -1), bb: llegar(hom, alta, L.brazo, L.ante, -1) }) } },
   trepar: { ms: 1500, quieto: 0, cuadro: ciclo([
     c({ t: 18, h: 6, x: -22, fp: [84, 4], bp: [-6, -14], fb: [-30, 30], bb: [52, 116], o: [64, -72, 12] }),
-    c({ t: 26, h: 8, x: -14, fp: [62, -14], bp: [-26, -44], fb: [44, 112], bb: [-34, 20], o: [66, -78, 12] })]),
+    c({ t: 14, h: 4, x: -5, alto: 26, fp: [52, -10], bp: [-14, -40], fb: [44, 112], bb: [-34, 20], o: [66, -78, 12] })]),
     extra: () => ({ atras: [{ c: 'a', d: poli([-4, 66], [-4, 36], [34, 36], [34, 6], [88, 6], [88, 66]) }] }) },
   patinar: { ms: 1900, quieto: 0, cuadro: ciclo([
     c({ t: 40, h: 20, x: -8, fp: [56, -18], bp: [-52, -74], fb: [-64, -86], bb: [66, 84], o: [66, -46, 13] }),
@@ -142,7 +152,7 @@ function ovalo(p: P, a: number, l: number, w: number) {
   return `M${n(b.x)} ${n(b.y)}A${l} ${w} ${n(90 - a)} 1 1 ${n(d.x)} ${n(d.y)}A${l} ${w} ${n(90 - a)} 1 1 ${n(b.x)} ${n(b.y)}Z`
 }
 
-function juntas(q: Cuadro): Juntas {
+export function juntas(q: Cuadro): Juntas {
   const cuerpo = (cad: P) => { const rodF = ir(cad, q.fp[0], L.muslo), pieF = ir(rodF, q.fp[1], L.pierna), rodB = ir(cad, q.bp[0], L.muslo), pieB = ir(rodB, q.bp[1], L.pierna); return { rodF, pieF, rodB, pieB } }
   let cad: P = { x: q.x, y: 0 }
   if (q.cadera) cad = { x: q.cadera[0], y: q.cadera[1] }
@@ -150,45 +160,4 @@ function juntas(q: Cuadro): Juntas {
   const hom = ir(cad, 180 - q.t, L.torso), cab = ir(hom, 180 - q.h, L.cuello)
   const codoF = ir(hom, q.fb[0], L.brazo), codoB = ir(hom, q.bb[0], L.brazo)
   return { cad, hom, cab, codoF, codoB, manoF: ir(codoF, q.fb[1], L.ante), manoB: ir(codoB, q.bb[1], L.ante), ...cuerpo(cad), o: { x: q.o[0], y: q.o[1], r: q.o[2] }, fb: q.fb, bb: q.bb, fp: q.fp, bp: q.bp }
-}
-
-/** Convierte un cuadro en la lista de planos a dibujar, de atrás hacia adelante. */
-function dibujar(nombre: string, q: Cuadro, p: number): Forma[] {
-  const j = juntas(q), e = POSES[nombre].extra?.(j, p) ?? {}
-  if (nombre === 'fuerza') { j.o.x = j.manoF.x; j.o.y = j.manoF.y }
-  const o: Forma = { c: 'o', d: disco(j.o.x, j.o.y, Math.max(0.1, j.o.r)) }
-  return [
-    ...(e.atras ?? []), ...(nombre === 'fuerza' ? [] : [o]),
-    { c: 'bb', d: cuna(j.hom, j.codoB, 9, 5.5) }, { c: 'bb', d: cuna(j.codoB, j.manoB, 6.5, 3.5) },
-    { c: 'bp', d: cuna(j.cad, j.rodB, 15, 7.5) }, { c: 'bp', d: cuna(j.rodB, j.pieB, 9.5, 3.5) }, { c: 'bp', d: pie(j.pieB, q.bp[1]) },
-    { c: 't', d: cuna(j.hom, ir(j.cad, -q.t, 7), 20, 10) }, { c: 'h', d: disco(j.cab.x, j.cab.y, 13) },
-    { c: 'fp', d: cuna(j.cad, j.rodF, 16, 8) }, { c: 'fp', d: cuna(j.rodF, j.pieF, 10, 3.8) }, { c: 'fp', d: pie(j.pieF, q.fp[1]) },
-    ...(nombre === 'fuerza' ? [o] : []), ...(nombre === 'nadar' ? [] : e.adelante ?? []),
-    { c: 'fb', d: cuna(j.hom, j.codoF, 10, 6) }, { c: 'fb', d: cuna(j.codoF, j.manoF, 7, 3.6) },
-    ...(nombre === 'nadar' ? e.adelante ?? [] : []),
-  ]
-}
-export const existe = (p: string) => (p in POSES ? p : 'correr')
-export const quieta = (nombre: string): Forma[] => { const k = existe(nombre), p = POSES[k].quieto; return dibujar(k, POSES[k].cuadro(p), p) }
-
-/** Motor: guarda la última posición para pasar de un deporte a otro sin cortes. */
-export function motor(inicial: string) {
-  let pose = existe(inicial), desde: Cuadro | null = null, t0 = 0, ultimo = POSES[pose].cuadro(POSES[pose].quieto), fase = POSES[pose].quieto, ant = 0
-  return {
-    cambiar(p: string, ahora: number) { if (existe(p) === pose) return; desde = ultimo; pose = existe(p); fase = POSES[pose].quieto; t0 = ahora },
-    cuadro(ahora: number, ritmo = 1): Forma[] {
-      fase = (fase + (ant ? Math.min(60, ahora - ant) : 0) * ritmo / POSES[pose].ms) % 1; ant = ahora
-      let q = POSES[pose].cuadro(fase)
-      if (desde) {
-        const k = Math.min(1, (ahora - t0) / 520), s = 1 - (1 - k) ** 4
-        if (k >= 1) desde = null
-        else { // en la mezcla, todo cuelga de la cadera para que no salte
-          const cad = (z: Cuadro): Par => { const j = juntas(z); return [j.cad.x, j.cad.y] }
-          q = mezclar({ ...desde, cadera: cad(desde) }, { ...q, cadera: cad(q) }, s)
-        }
-      }
-      ultimo = q
-      return dibujar(pose, q, fase)
-    },
-  }
 }

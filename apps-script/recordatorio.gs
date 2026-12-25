@@ -108,13 +108,13 @@ function enviar_(p) {
   MailApp.sendEmail({
     to: p.email, name: CONFIG.NOMBRE, subject: m.asunto,
     body: ['Hola, ' + p.alias + '.', m.texto, racha, 'Cargar: ' + CONFIG.SITIO + '/?ir=cargar', 'Para no recibir más este aviso: ' + CONFIG.SITIO + '/?ir=ajustes'].filter(Boolean).join('\n\n'),
-    htmlBody: '<div style="background:#F3F5FA;padding:32px 16px;font-family:Arial,Helvetica,sans-serif;color:#17123B">' +
+    htmlBody: '<div style="background:#F2F2F0;padding:32px 16px;font-family:Arial,Helvetica,sans-serif;color:#0B0B0C">' +
       '<div style="max-width:440px;margin:0 auto;background:#ffffff;border-radius:16px;padding:32px">' +
       '<p style="margin:0 0 12px;font-size:22px;font-weight:bold">Hola, ' + limpiar_(p.alias) + '</p>' +
       '<p style="margin:0 0 12px;font-size:17px;line-height:1.5">' + m.texto + '</p>' +
       (racha ? '<p style="margin:0 0 12px;font-size:17px;font-weight:bold">' + racha + '</p>' : '') +
-      '<p style="margin:24px 0 0"><a href="' + CONFIG.SITIO + '/?ir=cargar" style="display:inline-block;background:#FF4A26;color:#17123B;padding:15px 28px;border-radius:99px;font-size:17px;font-weight:bold;text-decoration:none">Cargar y sumar XP</a></p></div>' +
-      '<p style="max-width:440px;margin:16px auto 0;font-size:13px;color:#544F78;text-align:center">Te avisamos una vez por día, solo si no cargaste nada. <a href="' + CONFIG.SITIO + '/?ir=ajustes" style="color:#3B2DD6">No recibir más</a></p></div>',
+      '<p style="margin:24px 0 0"><a href="' + CONFIG.SITIO + '/?ir=cargar" style="display:inline-block;background:#FF5200;color:#0B0B0C;padding:15px 28px;border-radius:99px;font-size:17px;font-weight:bold;text-decoration:none">Cargar y sumar XP</a></p></div>' +
+      '<p style="max-width:440px;margin:16px auto 0;font-size:13px;color:#626266;text-align:center">Te avisamos una vez por día, solo si no cargaste nada. <a href="' + CONFIG.SITIO + '/?ir=ajustes" style="color:#0B0B0C">No recibir más</a></p></div>',
   })
 }
 

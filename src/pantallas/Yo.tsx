@@ -6,7 +6,7 @@ import { A } from '../ruta'
 import { useInstalacion } from '../instalacion'
 import { Instalar } from './Instalar'
 import { Boton, Esperando, fecha, fmt, Gigante, horas, plural, sumarDias, Vacio } from '../comunes'
-import { Figura, Icono } from '../Figura'
+import { Figura, Icono, poseDe, ropaSobre } from '../Figura'
 import { Insignia } from '../Insignia'
 import { Lista, type Actividad, type Catalogo } from './Inicio'
 
@@ -24,7 +24,7 @@ function Perfil({ id, propio, pie }: { id: string; propio?: boolean; pie?: (d: E
   const { datos: d, error, recargar } = useDatos<Est>('estadisticas', { p_usuario: id }), { datos: cat } = useDatos<Catalogo>('catalogo')
   if (!d || !cat) return error ? <Vacio pose="yoga" titulo="No pudimos abrir este perfil"><p>{error}</p><Boton onClick={recargar}>Probar de nuevo</Boton></Vacio> : <Esperando />
   const n = d.nivel, prog = n.hasta ? (d.xp - n.desde) / (n.hasta - n.desde) : 1
-  const tapa = <header className="tapa-yo" data-c={d.persona.color}><div><h1>{d.persona.alias}</h1><p>{n.nombre}{!d.privado && d.racha > 0 && <span className="racha"><Flame />{plural(d.racha, 'día', 'días')}</span>}</p><div className="placa-grande"><Gigante valor={d.xp} progreso={prog} max={120} /><b>XP</b></div></div><Figura pose={d.persona.pose} /></header>
+  const tapa = <header className="tapa-yo" data-c={d.persona.color}><div><h1>{d.persona.alias}</h1><p>{n.nombre}, paso {n.paso} de 5{!d.privado && d.racha > 0 && <span className="racha"><Flame />{plural(d.racha, 'día', 'días')}</span>}</p><div className="placa-grande"><Gigante valor={d.xp} max={120} /></div><div className="nivel-linea"><div className="nivel-barra"><i style={{ '--v': prog } as any} /></div></div></div><Figura pose={d.persona.pose} ropa={ropaSobre(d.persona.color)} /></header>
   if (d.privado) return <>{tapa}<div className="ancho-app"><p>{d.persona.alias} comparte solo su alias y su XP.</p></div></>
   const fav = d.deportes[0], totalDep = d.deportes.reduce((s, x) => s + x.minutos, 0), mejor = d.dia_semana.indexOf(Math.max(...d.dia_semana)), DIAS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo']
   return <>{tapa}<div className="ancho-app yo">
@@ -33,10 +33,10 @@ function Perfil({ id, propio, pie }: { id: string; propio?: boolean; pie?: (d: E
         <dl className="numeros"><div><dt>Tiempo total</dt><dd>{horas(d.total.minutos)}</dd></div><div><dt>Días en movimiento</dt><dd>{fmt(d.total.dias)}</dd></div><div><dt>Actividades</dt><dd>{fmt(d.total.actividades)}</dd></div><div><dt>Estrellas</dt><dd>{fmt(d.estrellas)}</dd></div>{d.total.kcal !== undefined && <div><dt>Energía activa</dt><dd>{fmt(d.total.kcal)} kcal</dd></div>}{d.total.metmin !== undefined && <div><dt>MET-minutos</dt><dd>{fmt(d.total.metmin)}</dd></div>}</dl>
         {propio && <A href="/metodo">¿Cómo se calcula?</A>}</section>
       <section><h2>XP por semana</h2><Semanas s={d.semanas} /></section>
-      <section><h2>Actividades</h2><ul className="deportes-barras">{d.deportes.map(x => <li key={x.id}><Icono pose={x.pose} /><span><b>{x.nombre}</b><small>{plural(x.veces, 'vez', 'veces')}, {horas(x.minutos)}</small></span><div><i style={{ '--v': x.minutos / Math.max(...d.deportes.map(y => y.minutos)) } as any} /></div><em>{Math.round((x.minutos / totalDep) * 100)} %</em></li>)}</ul></section>
-      <section><h2>Últimos cuatro meses</h2><Calendario d={d} /></section>
+      <section><h2>Actividades</h2><ul className="deportes-barras">{d.deportes.map(x => <li key={x.id}><Icono pose={poseDe(x.id, x.pose)} /><span><b>{x.nombre}</b><small>{plural(x.veces, 'vez', 'veces')}, {horas(x.minutos)}</small></span><div><i style={{ '--v': x.minutos / Math.max(...d.deportes.map(y => y.minutos)) } as any} /></div><em>{Math.round((x.minutos / totalDep) * 100)} %</em></li>)}</ul></section>
+      <section><h2>Últimos cuatro meses</h2><Calendario d={d} /><p className="calendario-clave">Menos{[0, 1, 2, 3, 4].map(n => <i key={n} data-n={n} />)}Más</p></section>
     </>}
-    <section><h2>Insignias</h2><ul className="insignias">{cat.insignias.map(i => { const si = d.insignias.includes(i.id); return <li key={i.id}><Insignia id={i.id} forma={i.forma} falta={!si} /><b>{i.nombre}</b><small>{i.detalle}</small>{!si && <span className="solo-lector">Todavía no ganada</span>}</li> })}</ul></section>
+    <section><h2>Insignias</h2><ul className="insignias">{cat.insignias.map(i => { const si = d.insignias.includes(i.id); return <li key={i.id}><Insignia id={i.id} falta={!si} /><b>{i.nombre}</b><small>{i.detalle}</small>{!si && <span className="solo-lector">Todavía no ganada</span>}</li> })}</ul></section>
     {pie?.(d)}
   </div></>
 }

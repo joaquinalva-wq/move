@@ -5,7 +5,8 @@ import { useYo } from '../Adentro'
 import { A, enlace, ir, useRuta } from '../ruta'
 import { Novedades } from './Novedades'
 import { avisar, Avatar, Boton, compartir, Confirmar, copiar, Elegir, Esperando, Fallo, fallo, fecha, fmt, Hoja, Llave, plural, sumarDias, Vacio } from '../comunes'
-import { Figura, Icono } from '../Figura'
+import { Cuadro, Figura, Icono, ropaSobre } from '../Figura'
+import { COLORES } from './Ingresar'
 import { Qr } from './Celebracion'
 import { Tabla } from './Ranking'
 
@@ -22,7 +23,7 @@ export function Grupos() {
   return <div className="ancho-app grupos">
     <h1>Grupos</h1>
     <section><div className="titulo"><h2>Tus grupos</h2><Boton tipo="suave" onClick={() => setAbre('grupo')}><Plus />Crear</Boton></div>
-      {d.mios.length ? <div className="grupos-l">{d.mios.map(g => <A key={g.id} href={'/grupo/' + g.id} data-c={g.color}><b>{g.nombre}</b><small>{plural(g.miembros, 'persona', 'personas')}, {g.tipo === 'empresa' ? 'empresa' : g.publico ? 'público' : 'privado'}</small></A>)}</div>
+      {d.mios.length ? <div className="grupos-l">{d.mios.map((g, i) => <A key={g.id} href={'/grupo/' + g.id} data-c={g.color}><b>{g.nombre}</b><small>{plural(g.miembros, 'persona', 'personas')}, {g.tipo === 'empresa' ? 'empresa' : g.publico ? 'público' : 'privado'}</small><Cuadro pose={['correr', 'patada', 'baile', 'raqueta', 'salto'][i % 5]} ropa={ropaSobre(g.color)} /></A>)}</div>
         : <p>Un grupo tiene su propio ranking. Creá uno para tus amigos, tu curso o tu trabajo, y mandales el enlace.</p>}
       <form className="unirse" onSubmit={e => e.preventDefault()}><label className="campo"><span>¿Te pasaron un código?</span><input value={cod} maxLength={10} autoCapitalize="characters" placeholder="PADEL234" onChange={e => setCod(e.target.value.toUpperCase().trim())} /></label>
         <Boton type="submit" disabled={cod.length < 6} hacer={async () => { const i = await rpc('invitacion', { p_codigo: cod }); if (!i) throw new Error('Ese código no corresponde a ningún grupo ni competencia.'); ir((i.clase === 'actividad' ? '/p/' : '/i/') + cod) }}>Unirme</Boton></form>
@@ -43,7 +44,7 @@ function CrearGrupo({ alCerrar }: { alCerrar: () => void }) {
   return <Hoja titulo="Crear grupo" alCerrar={alCerrar}><form className="apilar" onSubmit={e => e.preventDefault()}>
     <label className="campo"><span>Nombre</span><input autoFocus maxLength={40} value={n} onChange={e => setN(e.target.value)} placeholder="Los del lunes" /></label>
     <Elegir etiqueta="Tipo" valor={tipo} cambiar={setTipo} opciones={[{ id: 'grupo', nombre: 'Amigos, curso o club' }, { id: 'empresa', nombre: 'Empresa' }]} />
-    <Elegir etiqueta="Color" clase="colores" valor={color} cambiar={setColor} opciones={['indigo', 'rosa', 'celeste', 'oro', 'verde'].map(c => ({ id: c, nombre: <><i className="muestra" data-c={c} /><i className="solo-lector">{c}</i></> }))} />
+    <Elegir etiqueta="Color" clase="colores" valor={color} cambiar={setColor} opciones={COLORES.map(([id, n]) => ({ id, nombre: <><i className="muestra" data-c={id} /><i className="solo-lector">{n}</i></> }))} />
     <Llave valor={pub} cambiar={setPub} ayuda={pub ? 'Aparece en la lista y cualquiera se puede sumar.' : 'Solo entra quien tenga el enlace o el código.'}>Abierto a cualquiera</Llave>
     <Boton type="submit" className="b-grande" disabled={n.trim().length < 3} hacer={async () => { const g = await hacer('crear_grupo', { p_nombre: n, p_publico: pub, p_tipo: tipo, p_color: color }); alCerrar(); ir('/grupo/' + g.id) }}>Crear</Boton>
   </form></Hoja>
@@ -70,7 +71,7 @@ export function Grupo({ id }: { id: string }) {
   const g = d.mios.find(x => x.id === id)
   if (!g) return <Vacio pose="caminar" titulo="No estás en este grupo"><p>Pedile el enlace a alguien que esté adentro.</p><A className="b" href="/grupos">Ver mis grupos</A></Vacio>
   const quitar = async (u: string, n?: string) => { await rpc('quitar_de_grupo', { p_grupo: id, p_usuario: u }); if (u === yo.id) { ir('/grupos', true); avisar(`Saliste de ${g.nombre}`) } else avisar(`${n} ya no está en el grupo`); await hacer('mis_grupos') }
-  return <div className="ancho-app"><header className="tapa-grupo" data-c={g.color}><div><h1>{g.nombre}</h1><p>{plural(g.miembros, 'persona', 'personas')}, grupo {g.tipo === 'empresa' ? 'de empresa' : g.publico ? 'público' : 'privado'}</p><div className="fila"><Invitar codigo={g.codigo} nombre={g.nombre} />{g.soy_duenio && <Boton tipo="papel" onClick={() => setGente(true)}>Integrantes</Boton>}</div></div><Figura pose="salto" /></header>
+  return <div className="ancho-app"><header className="tapa-grupo" data-c={g.color}><div><h1>{g.nombre}</h1><p>{plural(g.miembros, 'persona', 'personas')}, grupo {g.tipo === 'empresa' ? 'de empresa' : g.publico ? 'público' : 'privado'}</p><div className="fila"><Invitar codigo={g.codigo} nombre={g.nombre} />{g.soy_duenio && <Boton tipo="papel" onClick={() => setGente(true)}>Integrantes</Boton>}</div></div><Figura pose="salto" ropa={ropaSobre(g.color)} rastro={2} /></header>
     {g.miembros === 1 && <section className="falta-gente"><Figura pose="baile" /><div><h2>Falta tu gente</h2><p>Mandá el enlace a dos o tres personas para arrancar. Quien lo abra crea su cuenta y queda adentro del grupo.</p><Invitar codigo={g.codigo} nombre={g.nombre} /></div></section>}
     <Novedades grupo={id} />
     <section><h2>Ranking del grupo</h2><Tabla grupo={id} /></section>
@@ -85,7 +86,7 @@ export function Competencia({ id }: { id: string }) {
   if (!c) return error ? <Fallo error={error} recargar={recargar} /> : <Esperando />
   const eq: E[] = c.equipos, max = Math.max(1, ...eq.map(e => e.xp)), termino = c.fin < c.hoy, falta = Math.round((Date.parse(c.fin) - Date.parse(c.hoy)) / 864e5), solo = c.tamanio === 1
   const unir = async (e: string | null) => { await hacer('unirse_competencia', { p_codigo: c.codigo, p_equipo: e, p_nombre_equipo: nombre }); recargar(); avisar('Adentro. Todo lo que cargues suma para la competencia.') }
-  return <div className="ancho-app"><header className="tapa-grupo" data-c="indigo"><div><h1>{c.nombre}</h1><p>{tam(c.tamanio)}, del {fecha(c.inicio, { day: 'numeric', month: 'long' })} al {fecha(c.fin, { day: 'numeric', month: 'long' })}. {termino ? 'Terminó.' : c.inicio > c.hoy ? 'Todavía no empezó.' : falta === 0 ? 'Cierra hoy.' : `Quedan ${plural(falta, 'día', 'días')}.`}</p>{!termino && <Invitar codigo={c.codigo} nombre={c.nombre} />}</div><Figura pose="correr" /></header>
+  return <div className="ancho-app"><header className="tapa-grupo" data-c="indigo"><div><h1>{c.nombre}</h1><p>{tam(c.tamanio)}, del {fecha(c.inicio, { day: 'numeric', month: 'long' })} al {fecha(c.fin, { day: 'numeric', month: 'long' })}. {termino ? 'Terminó.' : c.inicio > c.hoy ? 'Todavía no empezó.' : falta === 0 ? 'Cierra hoy.' : `Quedan ${plural(falta, 'día', 'días')}.`}</p>{!termino && <Invitar codigo={c.codigo} nombre={c.nombre} />}</div><Figura pose="correr" ropa="blanca" rastro={2} /></header>
     {!c.mi_equipo && !termino && <form className="unirse anotarse" onSubmit={e => e.preventDefault()}>{solo ? <p>Sumate: a partir de ahí compite todo tu XP dentro de las fechas.</p> : <label className="campo"><span>Armá tu equipo o sumate a uno de abajo</span><input maxLength={30} value={nombre} onChange={e => setNombre(e.target.value)} placeholder="Nombre del equipo" /></label>}
       <Boton type="submit" disabled={!solo && nombre.trim().length < 2} hacer={() => unir(null)}>{solo ? 'Participar' : 'Crear equipo'}</Boton></form>}
     {eq.length ? <ol className="carrera">{eq.map(e => <li key={e.id} className={e.id === c.mi_equipo ? 'yo' : ''}><b className="puesto">{e.puesto}</b><div><h3>{e.nombre}{e.id === c.mi_equipo && ' (vos)'}</h3>

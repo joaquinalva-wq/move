@@ -3,7 +3,7 @@ import { Hand } from 'lucide-react'
 import { hacer, useDatos } from '../datos'
 import { A } from '../ruta'
 import { Avatar, Boton, cuando, fmt, horas, useContado } from '../comunes'
-import { Icono } from '../Figura'
+import { Cuadro } from '../Figura'
 
 interface Novedad { id: string; alias: string; color: string; pose_deporte: string; actividad: string; deporte: string; minutos: number; fecha: string; soy_yo: boolean; aplausos: number; aplaudi: boolean }
 interface Datos { juntos: { personas: number; activas: number; minutos: number }; actividades: Novedad[] }
@@ -14,7 +14,7 @@ function Juntos({ j }: { j: Datos['juntos'] }) {
   return <section className="juntos-semana">
     <h2>{v >= 1 ? 'Entre todos, objetivo cumplido' : 'Entre todos, esta semana'}</h2>
     <p className="juntos-numero"><b>{fmt(n)}</b> de {fmt(meta)} minutos</p>
-    <div className="juntos-pista" role="img" aria-label={`${fmt(j.minutos)} de ${fmt(meta)} minutos`}><i style={{ '--v': v } as any} /><span style={{ '--v': v } as any}><Icono pose="correr" /></span></div>
+    <div className="juntos-pista" role="img" aria-label={`${fmt(j.minutos)} de ${fmt(meta)} minutos`}><i style={{ '--v': v } as any} /><span style={{ '--v': v } as any}><Cuadro pose="correr" /></span></div>
     <p>{j.activas === 1 ? 'Se movió' : 'Se movieron'} {fmt(j.activas)} de {fmt(j.personas)}. La cuenta usa 150 minutos por persona, lo que recomienda la OMS para adultos.</p>
   </section>
 }
