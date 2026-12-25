@@ -157,7 +157,10 @@ Volvé a cargar el sitio: en **Yo** aparece **Administración**. Nadie puede dar
 
 Un solo script de Google hace las dos cosas. Hasta terminar esta parte, la app no ofrece activar avisos.
 
-1. Entrá a <https://script.google.com> con la casilla de MOVE y creá un proyecto llamado `MOVE avisos`.
+1. Abrí una **ventana InPrivate o de incógnito** (Ctrl+Shift+N), entrá a <https://script.google.com> solo con la casilla de MOVE y creá un proyecto llamado `MOVE avisos`. Hacé toda esta parte en esa ventana.
+
+   > **¿"No se puede abrir el archivo en estos momentos"?** Es un problema conocido de Google cuando hay varias cuentas abiertas en el mismo navegador. Con la ventana privada y una sola cuenta se evita.
+
 2. Borrá lo que trae y pegá el contenido de [recordatorio.gs](../apps-script/recordatorio.gs).
 3. Completá arriba de todo `SUPABASE_URL`, `CLAVE_PUBLICA` y `SITIO` (`https://joaquinalva-wq.github.io/move`, sin barra final). Guardá.
 4. Elegí la función **preparar** y tocá **Ejecutar**. Google va a pedir permiso; como el script es tuyo, avisa que no está verificado: **Configuración avanzada > Ir a MOVE avisos**.
