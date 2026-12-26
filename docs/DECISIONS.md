@@ -55,3 +55,4 @@
 | 51 | Cada persona conecta su propio Garmin, con un programa en su cuenta de Google | Pedido del dueño. Es gratis, sin esperar una aprobación de Garmin, y MOVE nunca tiene la clave. Cuesta unos minutos en una computadora y renovar la clave al vencer. Con el acceso Starter sería un toque. |
 | 52 | Lo del reloj suma desde la inscripción | Pedido del dueño: todos arrancan de cero. Lo cargado a mano sigue con siete días de margen. |
 | 53 | Con Garmin, la intensidad sale de las pulsaciones | Es la medida más objetiva que hay. El cálculo se hace en la cuenta de la persona: a MOVE llega solo suave, media o fuerte. |
+| 54 | Sin conexión se carga igual y se suma después | En una cancha o en la montaña no hay señal, y quien no puede cargar en el momento se olvida. Cada pedido lleva una clave propia: aunque llegue dos veces, suma una. |

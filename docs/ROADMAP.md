@@ -33,5 +33,5 @@
 - Avisos al celular: hasta 300 por hora con Apps Script. En iPhone, solo con la app fijada en el inicio.
 - Las frases son 24 y después se repiten.
 - Hasta 100 recordatorios por día con Gmail gratuito. Con más usuarios hace falta un servicio de envío.
-- Sin conexión la app abre, pero no carga actividades.
+- Sin conexión se puede cargar, pero no ver lo de otros. Lo cargado espera en ese dispositivo: si se borran los datos del navegador antes de que vuelva la señal, se pierde.
 - Se confía en lo que carga cada uno. Con premios materiales de por medio, haría falta otra validación.

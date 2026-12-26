@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { ArrowLeft, Minus, Plus, Search, Watch } from 'lucide-react'
-import { hacer, useDatos } from '../datos'
+import { useDatos } from '../datos'
+import { cargar } from '../pendientes'
 import { A, ir, useRuta } from '../ruta'
 import { avisar, Boton, cuando, Elegir, Esperando, Fallo, fecha, fmt, guardado, sumarDias, UN } from '../comunes'
 import { Figura, Icono, poseDe } from '../Figura'
@@ -50,13 +51,15 @@ function TraerDelReloj({ cat, traida, alTraer }: { cat: Catalogo; traida: DelRel
 }
 /** Buscador y grilla de actividades, con las que la persona usa siempre arriba. */
 export function ElegirDeporte({ cat, id, alElegir }: { cat: Catalogo; id?: string | null; alElegir: (id: string) => void }) {
-  const [q, setQ] = useState(''), usados = useMemo<string[]>(() => JSON.parse(guardado.leer('usados') ?? '[]'), [id])
+  const [q, setQ] = useState(''), [tipo, setTipo] = useState(''), usados = useMemo<string[]>(() => JSON.parse(guardado.leer('usados') ?? '[]'), [id])
   const hallados = cat.deportes.filter(d => pelar(d.nombre + ' ' + d.categoria).includes(pelar(q.trim())))
+  const tipos = [...new Set(cat.deportes.map(d => d.categoria))]
   const grupos = q.trim() ? [['', hallados] as const] : [
-    ...(usados.length ? [['Lo tuyo', usados.map(u => cat.deportes.find(d => d.id === u)!).filter(Boolean)] as const] : []),
-    ...[...new Set(cat.deportes.map(d => d.categoria))].map(c => [c, cat.deportes.filter(d => d.categoria === c)] as const)]
+    ...(usados.length && !tipo ? [['Lo tuyo', usados.map(u => cat.deportes.find(d => d.id === u)!).filter(Boolean)] as const] : []),
+    ...tipos.filter(c => !tipo || c === tipo).map(c => [c, cat.deportes.filter(d => d.categoria === c)] as const)]
   return <>
       <label className="buscar"><Search /><span className="solo-lector">Buscar actividad</span><input type="search" placeholder="Buscar: pádel, escaleras, yoga…" value={q} onChange={e => setQ(e.target.value)} /></label>
+      {!q.trim() && <Elegir etiqueta="Tipo de actividad" clase="tipos" valor={tipo} cambiar={setTipo} opciones={[{ id: '', nombre: 'Todas' }, ...tipos.map(c => ({ id: c, nombre: c }))]} />}
       {grupos.map(([c, l]) => <div key={c || 'b'}>{c && <h2>{c}</h2>}<div className="deportes">{l.map(d => <button key={d.id} aria-pressed={d.id === id} onClick={() => alElegir(d.id)}><Icono pose={poseDe(d.id, d.pose)} /><span>{d.nombre}</span></button>)}</div></div>)}
       {!hallados.length && <p>No la tenemos con ese nombre. Elegí la que más se parezca: las calorías van a dar parecido.</p>}
   </>
@@ -84,11 +87,11 @@ function Detalle({ d, cat, reloj }: { d: Catalogo['deportes'][number]; cat: Cata
       {efecto.length > 0 && <ul className="logra" aria-live="polite">{efecto.map(x => <li key={x[0]}><b>{x[0]}</b>{x[1]}</li>)}</ul>}
     </div>
     <div className="detalle-pie"><Boton tipo="xp" className="b-grande" disabled={!min || !i.listo} hacer={async () => {
-      const r = await hacer('cargar_actividad', { p_deporte: d.id, ...i.pedido, p_minutos: min, p_fecha: dia, p_clave: clave.current })
-      if (reloj && !r.ganado) { avisar('Esa actividad ya estaba cargada.'); return ir('/inicio', true) }
+      const r = await cargar({ p_deporte: d.id, ...i.pedido, p_minutos: min, p_fecha: dia, p_clave: clave.current }, { nombre: d.nombre, minutos: min, kcal })
+      if (reloj && r && !r.ganado) { avisar('Esa actividad ya estaba cargada.'); return ir('/inicio', true) }
       guardado.poner('ultima.' + d.id, JSON.stringify({ m: min, ...i.recuerdo }))
       guardado.poner('usados', JSON.stringify([d.id, ...JSON.parse(guardado.leer('usados') ?? '[]').filter((x: string) => x !== d.id)].slice(0, 6)))
-      ir('/inicio', true); celebrar(r, mio)
+      ir('/inicio', true); if (r) celebrar(r, mio)
     }}>{UN === 'kcal' && kcal ? <>Sumar <b className="ancha">{fmt(kcal)}</b> kcal</> : 'Sumar'}</Boton></div>
   </section>
 }
@@ -99,7 +102,7 @@ function queLogra(d: Catalogo['deportes'][number], met: number | undefined, min:
   if (!min || !met || !eseDia) return l
   if (eseDia.minutos < activo && eseDia.minutos + min >= activo) l.push(['Un día más', 'en movimiento esta semana'])
   const eq = d.aerobico && met >= 3 ? min * (met >= 6 ? 2 : 1) : 0, antes = mio.salud?.equivalentes ?? 0
-  if (eq) l.push([`${antes + eq} de 150`, antes + eq >= 150 ? 'minutos: llegás a lo que recomienda la OMS' : `minutos de la OMS esta semana${met >= 6 ? ' (lo intenso cuenta doble)' : ''}`])
+  if (eq) l.push(antes >= 150 ? [`${antes + eq} minutos`, 'esta semana: ya pasaste los 150 que recomienda la OMS'] : [`${antes + eq} de 150`, antes + eq >= 150 ? 'minutos: llegás a lo que recomienda la OMS' : `minutos de la OMS esta semana${met >= 6 ? ' (lo intenso cuenta doble)' : ''}`])
   if (d.fuerza) l.push(['Fuerza', 'cuenta para los dos días por semana que recomienda la OMS'])
   if (mio.nivel.hasta && UN === 'kcal' && mio.xp + kcal >= mio.nivel.hasta) l.push(['Subís', `a ${mio.nivel.siguiente}`])
   return l

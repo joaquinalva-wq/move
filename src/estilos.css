@@ -385,6 +385,11 @@ a:has(>.marca){text-decoration:none}
 @media(hover:hover){.repetir .b:hover{background:var(--plano)}.repetir .b:hover em{padding-inline:20px}}
 .confirmar{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;padding:18px;background:var(--plano)}
 .confirmar>div{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pendientes{padding:18px;border-radius:var(--r3);background:var(--plano)}
+.pendientes h2{display:flex;align-items:center;gap:10px;font-size:1.5rem}.pendientes h2 svg{width:26px;height:26px;flex:none}
+.pendientes li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:10px;border-top:1px solid var(--linea)}.pendientes li span{display:grid;gap:2px}
+.pendientes em{font:900 1.35rem/1 var(--d);white-space:nowrap}
+.pendientes-pie{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px}.pendientes-pie p{flex:1 1 220px;font-size:.96rem}
 .te-aplauden{display:flex;gap:12px;align-items:center;padding:14px 0;border-block:1px solid var(--linea)}
 .te-aplauden svg{width:26px;height:26px;flex:none;color:var(--xp)}
 .meta{display:grid;gap:10px;padding-block:14px;border-top:1px solid var(--linea)}
@@ -523,6 +528,9 @@ a:has(>.marca){text-decoration:none}
 .elegir-deporte>div{display:grid;gap:12px}
 .cargar-primera{font-size:1.15rem;max-width:44ch;margin-top:-12px}
 .elegir-deporte h2{font-size:1.6rem}
+@media(max-width:899px){.elegir-deporte{gap:20px}}
+.elegir.tipos{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1*var(--lado));padding:4px var(--lado);scrollbar-width:none;scroll-padding-inline:var(--lado)}.elegir.tipos::-webkit-scrollbar{display:none}.elegir.tipos label{flex:none}
+@media(min-width:900px){.elegir.tipos{flex-wrap:wrap;margin:0;padding:0}}
 .deportes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .deportes button{display:grid;align-content:space-between;gap:2px;min-height:132px;padding:8px 10px 11px;border:0;background:var(--plano);text-align:left;transition:background .2s,color .2s;overflow:hidden}
 .deportes .icono{width:min(84px,100%);justify-self:center;transition:transform .4s var(--sale)}
@@ -550,7 +558,17 @@ a:has(>.marca){text-decoration:none}
 .detalle-pie .b{width:100%;border-radius:var(--r3);min-height:66px;font-size:1.8rem}
 .ancha{font-style:italic;font-weight:900;font-size:1.6em;line-height:.8;font-variant-numeric:tabular-nums}
 .detalle-vacio{display:none}
-@media(max-width:899px){.cargar.con{width:100%;padding:0}.cargar.con .elegir-deporte{display:none}.detalle{--nada:0}.pagina:has(.cargar.con){padding-bottom:calc(68px + env(safe-area-inset-bottom))}}
+/* En el celular, cargar es una pantalla de una sola tarea: sin barra de navegación y con el botón apoyado abajo. */
+@media(max-width:899px){
+  .cargar.con{width:100%;padding:0}.cargar.con .elegir-deporte,.marco:has(.cargar.con) .nav{display:none}
+  .pagina:has(.cargar.con){padding-bottom:0}
+  .detalle{min-height:100dvh;grid-template-rows:auto 1fr auto}
+  .detalle-escena{height:clamp(160px,23svh,230px)}
+  .detalle-escena h2{max-width:54%;font-size:clamp(2.3rem,10.4vw,3.6rem)}
+  .detalle-escena .fig{inset:10px 0 0 auto;width:min(54%,300px)}
+  .detalle-datos{align-content:start;padding-top:16px}
+  .detalle-pie{bottom:0;padding:10px var(--lado) calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--linea)}
+}
 @media(min-width:560px){.deportes{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}}
 @media(min-width:900px){
   .cargar{display:grid;grid-template-columns:minmax(0,1fr) minmax(380px,460px);gap:48px;width:auto;margin:0;padding:48px 0 48px 40px;align-items:start}

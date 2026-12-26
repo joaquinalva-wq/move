@@ -7,11 +7,13 @@ import { momento } from '../momento'
 import { A, ir } from '../ruta'
 import { avisar, Avatar, Boton, cuando, Esperando, Fallo, fecha, fmt, Gigante, guardado, horas, plural, sumarDias, UN } from '../comunes'
 import { Cuadro, Figura, Icono, poseDe, precalentar } from '../Figura'
+import { cargar } from '../pendientes'
 import { kcalDe, type Medible, type Medida, type Reglas } from '../reglas'
 import { celebrar } from './Celebracion'
 import { Frases } from './Frases'
 import { comoFue, metDe } from './Intensidad'
 import type { TMeta } from './Metas'
+import { Pendientes } from './Pendientes'
 import { ProximosPlanes } from './PlanFila'
 import { PrimerosPasos } from './PrimerosPasos'
 
@@ -28,7 +30,7 @@ export default function Inicio() {
   // El resumen se ofrece lunes y martes, hasta que la persona lo mira.
   const lunes = d?.semana[0].fecha, toca = nueva && !!d && d.hoy <= sumarDias(lunes!, 1) && guardado.leer('resumen') !== lunes, { datos: resumen } = useDatos<Resumen>(toca ? 'resumen_semana' : null)
   useEffect(() => { if (d) precalentar(d.habituales.map(h => poseDe(h.deporte, cat?.deportes.find(x => x.id === h.deporte)?.pose ?? 'correr')), yo) }, [!!d && !!cat])
-  if (!d || !cat) return error ? <Fallo error={error} recargar={recargar} /> : <Esperando />
+  if (!d || !cat) return error ? <><div className="ancho-app"><Pendientes /></div><Fallo error={error} recargar={recargar} /></> : <Esperando />
   const n = d.nivel, prog = n.hasta ? (d.xp - n.desde) / (n.hasta - n.desde) : 1
   const dep = (id: string) => cat.deportes.find(x => x.id === id)!
   const m = momento(d, cat.reglas, com, toca ? resumen : undefined)
@@ -52,6 +54,7 @@ export default function Inicio() {
       </div>
     </section>
     <div className="inicio-cuerpo">
+      <Pendientes />
       <PrimerosPasos cargo={d.xp > 0} metas={d.metas.length} grupos={d.grupos} />
       <div className="inicio-carga">
         {yo.cuerpo === null && d.xp > 0 && <A href="/atleta" className="ir-atleta"><Avatar de={yo} tam={52} /><span><b>Armá tu atleta</b><small>Contextura, peinado y ropa: que se parezca a vos.</small></span><ArrowRight /></A>}
@@ -66,7 +69,7 @@ export default function Inicio() {
         {!d.recientes.length && <p>Caminar hasta el trabajo cuenta. Subir la escalera también. Cargá lo de hoy o lo de los últimos siete días.</p>}
         <div className="repetir">
           {d.habituales.map(h => { const x = dep(h.deporte); const como = x && comoFue(h, x); return x && <Boton key={h.deporte + h.esfuerzo + h.minutos + h.dato} tipo="papel" hacer={async () => {
-            const r = await hacer('cargar_actividad', { p_deporte: h.deporte, p_esfuerzo: h.esfuerzo, p_minutos: h.minutos, p_fecha: d.hoy, p_clave: crypto.randomUUID(), ...(h.dato ? { p_dato: h.dato } : {}) }); celebrar(r, d)
+            const r = await cargar({ p_deporte: h.deporte, p_esfuerzo: h.esfuerzo, p_minutos: h.minutos, p_fecha: d.hoy, p_clave: crypto.randomUUID(), ...(h.dato ? { p_dato: h.dato } : {}) }, { nombre: x.nombre, minutos: h.minutos, kcal: kcalDe(metDe(x, h.esfuerzo, h.dato, h.minutos), h.minutos) }); if (r) celebrar(r, d)
           }}><Icono pose={poseDe(x.id, x.pose)} /><span><b>{x.nombre}</b><small>{horas(h.minutos)}{como && ', ' + como}</small></span>{UN === 'kcal' && <em>+{fmt(kcalDe(metDe(x, h.esfuerzo, h.dato, h.minutos), h.minutos))}</em>}</Boton> })}
         </div>
       </div>
@@ -100,6 +103,6 @@ export function Lista({ l, hoy }: { l: Actividad[]; hoy: string }) {
   return <ul className="lista">{l.map(a => <li key={a.id}><Icono pose={poseDe(a.deporte, a.pose)} /><span><b>{a.nombre}{a.juntos && <i className="doble">Juntos</i>}</b><small>{cuando(a.fecha, hoy)}, {horas(a.minutos)}{comoFue(a) && ', ' + comoFue(a)}</small></span><em>+{fmt(a.xp)}</em>
     <Boton tipo="texto" className="solo-icono" aria-label={`Borrar ${a.nombre}`} hacer={async () => {
       await hacer('borrar_actividad', { p_id: a.id })
-      avisar('Actividad borrada', { accion: { texto: 'Deshacer', hacer: () => { hacer('cargar_actividad', { p_deporte: a.deporte, p_esfuerzo: a.esfuerzo, p_minutos: a.minutos, p_fecha: a.fecha, p_clave: crypto.randomUUID(), ...(a.dato ? { p_dato: a.dato } : {}) }).then(() => avisar('Volvió a tu historial'), e => avisar(e.message, { mal: true })) } } })
+      avisar('Actividad borrada', { accion: { texto: 'Deshacer', hacer: () => { cargar({ p_deporte: a.deporte, p_esfuerzo: a.esfuerzo, p_minutos: a.minutos, p_fecha: a.fecha, p_clave: crypto.randomUUID(), ...(a.dato ? { p_dato: a.dato } : {}) }, { nombre: a.nombre, minutos: a.minutos, kcal: a.xp }).then(r => { if (r) avisar('Volvió a tu historial') }, e => avisar(e.message, { mal: true })) } } })
     }}><Trash2 /></Boton></li>)}</ul>
 }

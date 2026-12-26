@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ArrowRight, Download, Watch } from 'lucide-react'
 import { hacer, motorDatos, rpc } from '../datos'
 import { useYo } from '../Adentro'
+import { olvidarPendientes } from '../pendientes'
 import { A } from '../ruta'
 import { avisar, Avatar, Boton, Elegir, fallo, Hoja, Llave } from '../comunes'
 import { AvisoDiario } from './AvisoDiario'
@@ -30,6 +31,6 @@ export default function Ajustes() {
     <section><h2>Tus datos</h2><div className="fila"><Boton tipo="suave" hacer={async () => { const u = URL.createObjectURL(new Blob([JSON.stringify(await rpc('exportar_datos'), null, 2)], { type: 'application/json' })), a = document.createElement('a'); a.href = u; a.download = `${MARCA.nombre.toLowerCase()}-${yo.alias}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000) }}><Download />Descargar todo</Boton><Boton tipo="texto" className="peligro" onClick={() => setBorrar(true)}>Eliminar mi cuenta</Boton></div>
       <p className="nota"><A href="/privacidad">Política de privacidad</A> · <A href="/bases">Bases y condiciones</A></p></section>
     {borrar && <Hoja titulo="Eliminar tu cuenta" alCerrar={() => setBorrar(false)}><p>Se borran para siempre tu perfil, tus actividades y tus metas. No se puede deshacer. Si querés guardarlos, descargalos antes.</p>
-      <form className="apilar" onSubmit={e => e.preventDefault()}><label className="campo"><span>Escribí tu alias, {yo.alias}, para confirmar</span><input value={conf} onChange={e => setConf(e.target.value)} autoComplete="off" /></label><Boton type="submit" className="b-grande peligro-fuerte" disabled={conf !== yo.alias} hacer={async () => { await rpc('borrar_cuenta', { p_alias: conf }); await (await motorDatos()).salir(); avisar('Tu cuenta y tus datos fueron eliminados.') }}>Eliminar para siempre</Boton></form></Hoja>}
+      <form className="apilar" onSubmit={e => e.preventDefault()}><label className="campo"><span>Escribí tu alias, {yo.alias}, para confirmar</span><input value={conf} onChange={e => setConf(e.target.value)} autoComplete="off" /></label><Boton type="submit" className="b-grande peligro-fuerte" disabled={conf !== yo.alias} hacer={async () => { await rpc('borrar_cuenta', { p_alias: conf }); olvidarPendientes(); await (await motorDatos()).salir(); avisar('Tu cuenta y tus datos fueron eliminados.') }}>Eliminar para siempre</Boton></form></Hoja>}
   </div>
 }

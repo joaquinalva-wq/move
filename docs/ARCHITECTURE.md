@@ -100,3 +100,5 @@ Queda guardada en el dispositivo y se renueva sola. Si no hay señal o el servid
 ## Sin conexión y versiones nuevas
 
 Al compilar, `vite.config.ts` escribe en `sw.js` la versión y la lista de archivos de la app. El navegador los guarda en la primera visita, por eso después abre sin internet (los datos no: esos vienen siempre de la base). Si se publica una versión con la página abierta, `src/main.tsx` recarga una vez para tomar la nueva.
+
+Una actividad cargada sin señal se guarda en `localStorage`, por persona (`src/pendientes.ts`), y se manda al volver la conexión. `src/fallas.ts` separa lo que conviene reintentar (sin señal, servidor caído, ingreso vencido) de lo que el servidor rechazó: eso queda a la vista con su motivo.

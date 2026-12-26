@@ -2,6 +2,7 @@ import { createContext, lazy, Suspense, useContext, useEffect, useState } from '
 import { House, Plus, Trophy, User, Users } from 'lucide-react'
 import { MODO_PRUEBA, motorDatos, recordar, refrescar, useDatos } from './datos'
 import { useComunidad, useNueva } from './comunidad'
+import { useEnvioPendientes } from './pendientes'
 import { MiAtleta } from './Figura'
 import { A, ir, useRuta } from './ruta'
 import { Esperando, Fallo, guardado, Marca, usarUnidad } from './comunes'
@@ -81,6 +82,7 @@ function ConSesion() {
 function Marco({ camino }: { camino: string }) {
   const [, s, x] = camino.split('/'), nueva = useNueva(), sinLeer = useComunidad()?.sin_leer ?? 0, juntos = nueva ? 'planes' : 'grupos'
   const NAV = [['/inicio', 'Inicio', House], ['/ranking', 'Ranking', Trophy], ['/cargar', 'Cargar', Plus], ['/' + juntos, nueva ? 'Juntos' : 'Grupos', Users], ['/yo', 'Yo', User]] as const
+  useEnvioPendientes()
   // Al volver a la app se actualiza todo: pudo pasar algo mientras estaba en segundo plano.
   useEffect(() => { const v = () => { if (document.visibilityState === 'visible') refrescar() }; document.addEventListener('visibilitychange', v); addEventListener('online', v); return () => { document.removeEventListener('visibilitychange', v); removeEventListener('online', v) } }, [])
   const activa = { grupos: juntos, grupo: juntos, competencia: juntos, i: juntos, plan: juntos, mensajes: juntos, p: 'cargar', persona: 'ranking', metas: 'yo', ajustes: 'yo', admin: 'yo', atleta: 'yo', niveles: 'yo', garmin: 'yo', semana: 'inicio' }[s] ?? s

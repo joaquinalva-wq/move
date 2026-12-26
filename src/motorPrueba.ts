@@ -39,6 +39,7 @@ export const motorPrueba: Motor = {
   },
   alCambiar: f => { aviso = f },
   rpc: async (fn, args) => {
+    if (!navigator.onLine) throw new Error('Failed to fetch') // acá la base no necesita internet: así se puede probar qué pasa sin él
     const yo = localStorage.getItem(YO), r = await como(yo, fn, args)
     // en modo prueba, quien prueba también puede ver el panel de administración
     if (fn === 'crear_perfil') { await (await db()).query('update app.perfiles set es_admin = true where id = $1', [yo]); return como(yo, 'yo', {}) }

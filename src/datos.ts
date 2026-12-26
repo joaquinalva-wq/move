@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { falla } from './fallas'
 
 /** Una sola puerta: con servidor habla con Supabase; sin configurar, usa la misma base dentro del navegador. */
 export interface Motor {
@@ -17,14 +18,7 @@ let cargado: Promise<Motor> | undefined
 export const motorDatos = () => (cargado ??= MODO_PRUEBA ? import('./motorPrueba').then(m => m.motorPrueba) : import('./motorServidor').then(m => m.motorServidor))
 
 export async function rpc<T = any>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
-  try { return await (await motorDatos()).rpc(fn, args) } catch (e) { throw new Error(explicar(e)) }
-}
-export function explicar(e: unknown): string {
-  const x = e as { message?: string; code?: string }
-  const m = x?.message ?? String(e)
-  if (/failed to fetch|networkerror|load failed/i.test(m)) return 'No hay conexión. Revisá internet y probá de nuevo: no se perdió lo que escribiste.'
-  if (/jwt|not authenticated/i.test(m)) return 'Se venció tu ingreso. Volvé a entrar.'
-  return m
+  try { return await (await motorDatos()).rpc(fn, args) } catch (e) { throw falla(e) }
 }
 
 // ── Lecturas con memoria: se muestra lo último que se vio y se actualiza por detrás ──
@@ -33,6 +27,7 @@ const oyentes = new Set<() => void>()
 // Lo de la primera pantalla queda en el dispositivo, para abrir al instante aunque la conexión sea lenta. Al salir se borra.
 const AL_ABRIR = ['yo{}', 'inicio{}', 'catalogo{}', 'comunidad{}'], CAJA = 'move.visto'
 let duenio: string | null = null
+export const quien = () => duenio
 /** De quién es lo que se recuerda. Si cambia la persona no queda nada de la anterior. */
 export function recordar(id: string | null) {
   if (id && id === duenio) return

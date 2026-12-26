@@ -24,7 +24,10 @@ export const motorServidor: Motor = {
     // Con la sesión guardada pero sin poder renovarla, el pedido saldría como anónimo: es un problema de conexión y se dice así.
     const { error } = await sb.auth.getSession()
     if (error && guardada()) { pendiente = true; throw new Error('Failed to fetch') }
-    return ok(await sb.rpc(fn, args)).data
+    const r = await sb.rpc(fn, args)
+    // Con el número de respuesta se sabe si conviene reintentar (servidor caído) o si hay algo para corregir.
+    if (r.error) throw Object.assign(new Error(r.error.message), { estado: r.status })
+    return r.data
   },
   salir: async () => {
     // Sin conexión igual hay que poder salir: si la baja falla, el aviso muere solo cuando el dispositivo deja de existir.
