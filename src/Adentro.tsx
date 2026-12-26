@@ -38,7 +38,10 @@ export interface Perfil { id: string; alias: string; color: string; pose: string
   /** Desde la 0006: todo se cuenta en calorías. */
   unidad?: string
   /** Desde la 0007: si su Garmin ya dio señales. */
-  reloj?: boolean; creado: string }
+  reloj?: boolean
+  /** Desde la 0008: qué quiere que le avisen en el celular. */
+  avisa?: Aviso[]; creado: string }
+export type Aviso = 'dia' | 'mensaje' | 'plan' | 'hora'
 export interface Nivel { orden: number; nombre: string; lema: string; desde: number; hasta: number | null; siguiente: string | null; paso: number }
 const Ctx = createContext<Perfil>(null!)
 export const useYo = () => useContext(Ctx)

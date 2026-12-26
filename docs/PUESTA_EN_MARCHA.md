@@ -61,6 +61,7 @@ Se crea con la casilla nueva, así no toca ninguno de tus proyectos actuales.
 | [actualizar-0005.sql](../supabase/actualizar-0005.sql) | Planes, mensajes, desafío de la semana, ligas, ropa del atleta y reloj | En el menú, **Grupos** pasa a llamarse **Juntos** |
 | [actualizar-0006.sql](../supabase/actualizar-0006.sql) | Calorías en lugar de XP, e intensidad por distancia, vatios o qué hiciste | El número grande del inicio dice **kcal** |
 | [actualizar-0007.sql](../supabase/actualizar-0007.sql) | Garmin automático para quien lo conecte | En **Yo > Ajustes > Tu reloj**, el botón muestra el paso a paso |
+| [actualizar-0008.sql](../supabase/actualizar-0008.sql) | Avisos de mensajes y de planes, y copia de respaldo. Después hay que [volver a pegar el script](#si-el-script-ya-estaba-andando-actualizarlo) | En **Yo > Ajustes** aparece **Avisos en el celular**, con cuatro llaves |
 
 1. Abrí el archivo en GitHub y tocá **Copy raw file**.
 2. En Supabase, **SQL Editor**, consulta nueva: pegalo entero y tocá **Run**. Si avisa que hay operaciones destructivas, confirmá: cambia funciones, no borra ninguna actividad.
@@ -169,9 +170,9 @@ where id = (select id from auth.users where email = 'TU-MAIL-ACA');
 
 Volvé a cargar el sitio: en **Yo** aparece **Administración**. Nadie puede darse ese permiso desde la web.
 
-## H. Aviso diario en el celular y recordatorio por mail
+## H. Avisos en el celular, recordatorio por mail y copia de respaldo
 
-Un solo script de Google hace las dos cosas. Hasta terminar esta parte, la app no ofrece activar avisos.
+Un solo script de Google hace las tres cosas. Hasta terminar esta parte, la app no ofrece activar avisos.
 
 1. Abrí una **ventana InPrivate o de incógnito** (Ctrl+Shift+N), entrá a <https://script.google.com> solo con la casilla de MOVE y creá un proyecto llamado `MOVE avisos`. Hacé toda esta parte en esa ventana.
 
@@ -181,24 +182,29 @@ Un solo script de Google hace las dos cosas. Hasta terminar esta parte, la app n
 3. Completá arriba de todo `SUPABASE_URL`, `CLAVE_PUBLICA` y `SITIO` (`https://joaquinalva-wq.github.io/move`, sin barra final). Guardá.
 4. Elegí la función **preparar** y tocá **Ejecutar**. Google va a pedir permiso; como el script es tuyo, avisa que no está verificado: **Configuración avanzada > Ir a MOVE avisos**.
 5. El registro muestra una línea que empieza con `insert into app.ajustes`. Copiala entera, pegala en el SQL Editor de Supabase y **Run**.
-6. Elegí **probarConmigo** y **Ejecutar**: te llega un mail de ejemplo.
-7. En el celular, entrá a MOVE > **Yo > Ajustes > Aviso diario > Activar**. Aparece en el momento el del día.
+6. Elegí **probarConmigo** y **Ejecutar**: te llega un mail de ejemplo y en el Drive de la casilla aparece la carpeta **MOVE · copias de respaldo**, con la de hoy.
+7. En el celular, entrá a MOVE > **Yo > Ajustes > Avisos en el celular > Activar avisos**. Aparece en el momento la frase del día.
 
-### Si el script ya estaba andando: cambiar los mails
+### Si el script ya estaba andando: actualizarlo
 
-Publicar MOVE no actualiza el script de Google: cuando cambia [recordatorio.gs](../apps-script/recordatorio.gs) hay que pegarlo de nuevo.
+Publicar MOVE no actualiza el script de Google: cuando cambia [recordatorio.gs](../apps-script/recordatorio.gs) hay que pegarlo de nuevo. **Primero la base** (`actualizar-0008.sql`, parte C) y después esto.
 
 1. En la ventana de incógnito, con la casilla de MOVE, abrí `MOVE avisos` y copiá en un bloc de notas las líneas `SUPABASE_URL`, `CLAVE_PUBLICA` y `SITIO`.
 2. Borrá todo el código, pegá el nuevo, volvé a poner esas tres líneas en su lugar y guardá.
-3. Elegí **probarConmigo** y **Ejecutar**. **No hace falta `preparar`:** la clave y el horario ya están guardados.
-4. **Comprobación:** el botón del mail que llega dice **Cargar y sumar calorías**.
+3. Elegí **probarConmigo** y **Ejecutar**. **No hace falta `preparar`:** la clave ya está guardada.
+4. Google pide un permiso nuevo, el de **Drive**, para guardar las copias. Aceptalo como la primera vez: **Configuración avanzada > Ir a MOVE avisos**. Hasta que lo aceptes, el script no manda nada.
+5. **Comprobación:** llega el mail con el botón **Cargar y sumar calorías**, y en el Drive de la casilla está la carpeta **MOVE · copias de respaldo** con un archivo de hoy.
 
 ### Cuándo manda
 
-El script revisa cada hora:
+El script revisa cada diez minutos:
 
-- **Aviso al celular:** todos los días, en el horario que eligió cada uno (mañana, mediodía o tarde), con una frase textual de un deportista argentino. Son 24 y después vuelven a empezar.
+- **Avisos al celular.** Cada persona elige cuáles quiere en **Yo > Ajustes**:
+  - **Te escribieron** y **Alguien se suma a tu plan:** entre los dos, tres por día como máximo y nunca de 22 a 8.
+  - **Tu plan empieza en una hora.**
+  - **La frase del día,** en el horario elegido (mañana, mediodía o tarde): textual, de un deportista argentino. Son 24 y después vuelven a empezar.
 - **Mail:** solo a quien no cargó nada ese día, entre las 18 y las 21 de donde vive.
+- **Copia de respaldo:** una por día, en el Drive de la casilla. Se conservan 14.
 
 > **En iPhone** los avisos existen desde iOS 16.4 y solo con MOVE fijada en el inicio. La app lo explica. Al abrirla desde ahí por primera vez hay que ingresar de nuevo y activar los avisos **ahí**, no en Safari. Si el ícono abre Safari con la barra de direcciones, hay que borrarlo y fijarlo de nuevo con «Abrir como app web» prendido.
 > **Límite del mail:** una cuenta gratuita de Gmail manda hasta 100 por día. Si hay más personas que cupo, van rotando. Los avisos al celular no gastan ese cupo.
@@ -212,7 +218,8 @@ El script revisa cada hora:
 - [ ] Crear un grupo privado, mandar el enlace por WhatsApp (tiene que verse con imagen) y entrar desde la otra cuenta: queda adentro solo.
 - [ ] En el grupo, ver la novedad del otro y aplaudirla.
 - [ ] Ver el ranking público y el panel de administración.
-- [ ] Fijar MOVE en el inicio en un Android y en un iPhone, y activar el aviso diario en los dos.
+- [ ] Fijar MOVE en el inicio en un Android y en un iPhone, y activar los avisos en los dos.
+- [ ] Con dos cuentas: mandar un mensaje con la otra app cerrada y ver que el aviso llega en unos diez minutos y abre la charla.
 - [ ] Al día siguiente, confirmar que el aviso llegó solo y que es otro.
 - [ ] Abrir las bases y la privacidad y confirmar que figuran el titular y el contacto.
 
@@ -251,17 +258,34 @@ Con el plan gratuito, al volver privado el repositorio **GitHub Pages se despubl
 2. Cambiar la dirección en E.1, F.4, F.6 y H.3.
 3. Probar la dirección nueva, avisar a todos y recién ahí pasar el repositorio a privado.
 
-Los datos no se tocan: siguen en Supabase. **Sí cambia para cada persona:** tiene que ingresar otra vez, volver a fijar la app y activar de nuevo el aviso, porque para el celular es otro sitio. Con un dominio propio desde el principio, eso no pasa.
+Los datos no se tocan: siguen en Supabase. **Sí cambia para cada persona:** tiene que ingresar otra vez, volver a fijar la app y activar de nuevo los avisos, porque para el celular es otro sitio. Con un dominio propio desde el principio, eso no pasa.
 
 ## Mantenimiento
 
 | Tema | Qué saber |
 |---|---|
-| **Copias de seguridad** | El plan gratuito de Supabase no las incluye. Antes de abrirlo a más gente, pedile a Claude que arme una copia periódica. |
-| **Pausa por falta de uso** | Supabase pausa los proyectos gratuitos con muy poca actividad durante 7 días y avisa antes por mail. La consulta horaria del script debería alcanzar para evitarlo. Si pasa: entrar y tocar **Resume project**. |
+| **Copias de seguridad** | Automáticas, una por día, en el Drive de la casilla de MOVE: carpeta **MOVE · copias de respaldo**. Tienen los mails de todos: no la compartas. Mirá una vez por mes que haya una reciente. |
+| **Pausa por falta de uso** | Supabase pausa los proyectos gratuitos con muy poca actividad durante 7 días y avisa antes por mail. La consulta del script, cada diez minutos, debería alcanzar para evitarlo. Si pasa: entrar y tocar **Resume project**. |
 | **Cambios en la base** | Lo ya instalado no se edita más. Cada cambio nuevo trae un archivo `supabase/actualizar-....sql` que se pega una vez, como en la parte C. |
 | **Clave de Garmin** | La tiene y la renueva cada persona. La app avisa si dejó de llegar señal. |
 | **No ejecutar otra vez** | `preparar` se puede repetir (hay que pegar la línea nueva), pero no borres las *Propiedades del script*: ahí está la clave de los avisos y todos los celulares dejarían de recibirlos. |
+
+### Recuperar una copia
+
+Vuelve a poner lo que falte, sin pisar ni borrar lo que está. **Pedile a Claude que te acompañe:** está probado en una base de prueba, todavía no en un Supabase real.
+
+1. Si se perdió el proyecto entero, repetí las partes B y C para tener una base nueva. Si solo se borró algo, seguí en la misma.
+2. En el Drive de la casilla, bajá la copia que quieras, abrila con el Bloc de notas y copiá todo.
+3. En el **SQL Editor**, pegá esto con la copia en el lugar indicado y tocá **Run**:
+
+   ```sql
+   select app.restaurar($copia$ PEGAR ACÁ $copia$::jsonb);
+   ```
+
+4. Muestra cuántas filas volvieron de cada cosa. Si alguien había eliminado su cuenta después de esa copia, vuelve a aparecer: hay que eliminarla otra vez.
+5. En un proyecto nuevo hay que repetir además las partes D.2, E, F.4 y H, y cada persona entra con el mismo mail de siempre.
+
+No vuelven los mensajes entre personas ni los avisos activados: a propósito, no están en la copia. Si la copia es muy grande, el SQL Editor puede no aceptarla y hay que cargarla de otra forma.
 
 ## Fuentes de esta guía
 

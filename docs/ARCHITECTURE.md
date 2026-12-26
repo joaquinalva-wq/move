@@ -5,9 +5,10 @@ flowchart LR
   A[Navegador: React + Vite] -->|solo funciones public.*| B[(Supabase: Postgres)]
   A -->|Google o código| C[Supabase Auth]
   C -->|SMTP| D[Gmail de MOVE]
-  E[Apps Script, cada hora] -->|recordatorios con clave| B
+  E[Apps Script, cada diez minutos] -->|con su clave: a quién avisar| B
   E -->|mail de las 18 h| F[Persona]
-  E -->|aviso diario, vacío| I[Google, Apple, Mozilla, Microsoft] --> F
+  E -->|señal vacía| I[Google, Apple, Mozilla, Microsoft] --> A
+  E -->|copia de respaldo diaria| L[Drive privado de MOVE]
   J[Garmin de cada persona] -->|clave personal| K[Conector en su propia cuenta de Google] -->|actividades nuevas| B
   G[GitHub main] -->|pruebas y publicación| H[GitHub Pages: archivos estáticos] --> A
 ```
@@ -43,7 +44,7 @@ Si cambia una migración, la base de prueba se rearma sola y se pierden sus dato
 | `supabase/plantillas/` | Mail con el código |
 | `supabase/local/` | Solo para pruebas. Nunca en Supabase |
 | `supabase/instalar.sql` | Las migraciones en un solo archivo. Se genera con `npm run sql` |
-| `supabase/actualizar-0005.sql`, `actualizar-0006.sql`, `actualizar-0007.sql` | Lo mismo, para una base que ya está andando. Uno por cada migración posterior a la instalación |
+| `supabase/actualizar-0005.sql` a `actualizar-0008.sql` | Lo mismo, para una base que ya está andando. Uno por cada migración posterior a la instalación |
 | `src/frases.json` | 24 frases textuales de deportistas argentinos, con medio y enlace. Las usan el inicio y el aviso |
 | `src/comunidad.ts` | Mensajes sin leer, planes próximos, desafío y lo que llegó del reloj, en una sola consulta |
 | `src/reloj.ts` | Lee archivos FIT, TCX, GPX y ZIP en el dispositivo |
@@ -52,7 +53,7 @@ Si cambia una migración, la base de prueba se rearma sola y se pierden sus dato
 | `src/tarjeta.ts` | Imagen para compartir |
 | `src/avisos.ts`, `src/instalacion.ts` | Avisos al celular y fijar en el inicio |
 | `.github/workflows/publicar.yml` | Pruebas y publicación automática |
-| `apps-script/` | Aviso al celular y recordatorio por mail (`recordatorio.gs`) (corren en la casilla de MOVE). `garmin.gs` es el conector que cada persona copia desde la app |
+| `apps-script/` | `recordatorio.gs`: avisos al celular, recordatorio por mail y copia de respaldo (corre en la casilla de MOVE). `garmin.gs` es el conector que cada persona copia desde la app |
 | `tests/` | Pruebas contra un Postgres real en memoria |
 
 ## Rutas
@@ -74,11 +75,29 @@ Los enlaces que se comparten van siempre por la raíz (`/?i=`, `/?p=`, `/?plan=`
 
 `npm test` levanta Postgres en memoria, corre las migraciones y llama a las funciones con los mismos roles que usa Supabase. Cubre calorías, intensidad, repetición, metas, racha, actividades compartidas, paso de XP a calorías, competencias, permisos, privacidad, administración, catálogo MET y el script de Google con sus servicios simulados.
 
-## Aviso diario
+## Avisos en el celular
 
-Apps Script pregunta cada hora a `avisos` a qué dispositivos les toca y les manda una señal vacía, firmada. `sw.js` se despierta y muestra la frase del día, que ya tiene guardada. Los dispositivos que ya no existen se borran solos.
+| Aviso | Cuándo | Límite |
+|---|---|---|
+| Te escribieron | Hay mensajes sin leer desde hace más de un minuto. Dice quién, nunca qué | Entre los dos, tres por día y nunca de 22 a 8. Uno por persona que escribe y por día |
+| Alguien se suma a tu plan | Se sumó en las últimas 12 horas | El mismo |
+| Tu plan empieza en una hora | Entre 10 y 70 minutos antes | Siempre, salvo que lo hayas armado o te hayas sumado hace menos de dos horas |
+| La frase del día | En el horario que eligió | Una por día |
+
+Cada persona prende o apaga cada uno (`perfiles.avisa`). El recorrido:
+
+1. Apps Script llama a `avisos` cada diez minutos. `app.por_avisar` decide qué hay, lo deja en espera en `avisos.muestra` con vencimiento y lo anota en `avisados` para no repetir.
+2. El script manda a esos dispositivos una señal **vacía**, firmada. Los que ya no existen se borran solos.
+3. `sw.js` se despierta y le pregunta a `aviso_para`, con su propia dirección, qué mostrar. Si no hay nada, o no contesta en 8 segundos, muestra la frase del día, que ya tiene guardada.
+4. Al tocarlo se abre la charla o el plan (`/?ir=mensajes/ID`). Si la app ya estaba abierta, va ahí sin recargar.
+
+`vite.config.ts` escribe en `sw.js` la dirección y la clave pública de la base al compilar.
 
 El aviso figura activo solo si coinciden el celular y el servidor. Si algo falla, la hoja explica la causa y muestra el detalle técnico del navegador, para poder ayudar a distancia. Una página abierta en el navegador no puede saber si está fijada en el inicio: se recuerda en el dispositivo (`move.fijada`) cuando lo informa el sistema, al abrirla desde el ícono o con el botón «Ya la fijé».
+
+## Copia de respaldo
+
+Una vez por día, el mismo script pide `respaldo` y guarda `move-AAAA-MM-DD.json` en una carpeta privada del Drive de MOVE. Conserva 14; las anteriores van a la papelera. Qué trae y cómo se vuelve a poner: [DATABASE](DATABASE.md#copia-de-respaldo).
 
 ## Reloj
 
@@ -91,7 +110,7 @@ Dos caminos que terminan en las mismas reglas:
 
 ## Web nueva con base anterior
 
-La web se publica sola; la base se actualiza a mano. Por eso las pantallas nuevas preguntan con `useNueva()` si la base ya tiene la 0005 y, si no, muestran lo de antes. La unidad también la dice la base: `yo()` devuelve `unidad` desde la 0006, y mientras no venga la app sigue mostrando XP y suave, medio y fuerte. Lo mismo con Garmin: sin la 0007, `yo()` no trae `reloj` y la pantalla ofrece solo el archivo.
+La web se publica sola; la base se actualiza a mano. Por eso las pantallas nuevas preguntan con `useNueva()` si la base ya tiene la 0005 y, si no, muestran lo de antes. La unidad también la dice la base: `yo()` devuelve `unidad` desde la 0006, y mientras no venga la app sigue mostrando XP y suave, medio y fuerte. Lo mismo con Garmin: sin la 0007, `yo()` no trae `reloj` y la pantalla ofrece solo el archivo. Y con los avisos: sin la 0008 no trae `avisa` y Ajustes ofrece solo el aviso diario.
 
 ## La sesión
 

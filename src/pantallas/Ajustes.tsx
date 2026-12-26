@@ -1,12 +1,19 @@
 import { useState } from 'react'
 import { ArrowRight, Download, Watch } from 'lucide-react'
 import { hacer, motorDatos, rpc } from '../datos'
-import { useYo } from '../Adentro'
+import { useYo, type Aviso } from '../Adentro'
 import { olvidarPendientes } from '../pendientes'
 import { A } from '../ruta'
 import { avisar, Avatar, Boton, Elegir, fallo, Hoja, Llave } from '../comunes'
 import { AvisoDiario } from './AvisoDiario'
 import { MARCA } from '../marca'
+
+const AVISOS: { id: Aviso; nombre: string; ayuda: string }[] = [
+  { id: 'mensaje', nombre: 'Te escribieron', ayuda: 'Dice quién, nunca qué. No suena de 22 a 8.' },
+  { id: 'plan', nombre: 'Alguien se suma a tu plan', ayuda: 'Junto con los mensajes, tres por día como máximo.' },
+  { id: 'hora', nombre: 'Tu plan empieza en una hora', ayuda: 'De los que armaste y de los que te sumaste.' },
+  { id: 'dia', nombre: 'La frase del día', ayuda: 'Una frase real de un deportista argentino.' },
+]
 
 export default function Ajustes() {
   const yo = useYo(), [alias, setAlias] = useState(yo.alias), [peso, setPeso] = useState(yo.peso_kg ? String(yo.peso_kg).replace('.', ',') : ''), [borrar, setBorrar] = useState(false), [conf, setConf] = useState('')
@@ -23,7 +30,11 @@ export default function Ajustes() {
       <Elegir etiqueta="Quién ve tus estadísticas" valor={yo.comparte} cambiar={v => cambia({ comparte: v })} opciones={[{ id: 'todos', nombre: 'Cualquiera' }, { id: 'grupos', nombre: 'Mis grupos' }, { id: 'nadie', nombre: 'Solo yo' }]} />
       <p className="nota">Tu mail, tu peso y las calorías calculadas con él no los ve nadie en ningún caso.</p></section>
     <section><h2>Recordatorio por mail</h2><Llave valor={yo.recordatorio} cambiar={v => cambia({ recordatorio: v })} ayuda="Un mail cerca de las 18, solo si ese día no cargaste nada.">Avisarme si me olvido</Llave></section>
-    {yo.avisos.clave && <section><h2>Aviso diario</h2><p>Cada día, una frase real de un deportista argentino.</p><AvisoDiario /></section>}
+    {yo.avisos.clave && (yo.avisa ? <section><h2>Avisos en el celular</h2>
+      {yo.avisos.hora === null ? <p>Cuando te escriben, cuando alguien se suma a tu plan, una hora antes de empezar y una frase por día. Después elegís cuáles.</p>
+        : AVISOS.map(a => <Llave key={a.id} valor={yo.avisa!.includes(a.id)} cambiar={v => cambia({ avisa: v ? [...yo.avisa!, a.id] : yo.avisa!.filter(x => x !== a.id) })} ayuda={a.ayuda}>{a.nombre}</Llave>)}
+      <AvisoDiario /></section>
+      : <section><h2>Aviso diario</h2><p>Cada día, una frase real de un deportista argentino.</p><AvisoDiario /></section>)}
     <section><h2>Tu reloj</h2><p>{yo.reloj ? 'Tu Garmin está conectado: lo que grabás se suma solo.' : '¿Usás Garmin? Conectalo una vez y lo que grabes se suma solo. Es opcional.'}</p>
       <div><A href="/garmin" className="b b-suave"><Watch />{yo.reloj ? 'Ver mi Garmin' : 'Conectar mi Garmin'}</A></div></section>
     <section><h2>Peso</h2><p>Es opcional. Sirve para ver en tu perfil las calorías según tu peso, de lo que cargues desde ahora. El ranking no cambia: ahí todos cuentan con 70 kg.</p>

@@ -33,10 +33,10 @@ De quien camina diez minutos a quien entrena todos los días. Primero personas s
 | Desafío de la semana | Un objetivo que el grupo cumple entre todos, distinto cada semana |
 | Grupos | Públicos o privados, con enlace y QR. Tipo grupo o empresa. Novedades, aplausos y total entre todos |
 | Competencias | Individuales o en equipos de 2, 3 o 4, con fechas, por calorías |
-| Primeros pasos | En el inicio, uno por vez: cargar algo, fijar la app, activar el aviso, ponerse una meta y sumar a alguien |
+| Primeros pasos | En el inicio, uno por vez: cargar algo, fijar la app, activar los avisos, ponerse una meta y sumar a alguien |
 | Motivación propia | Esta semana contra la pasada a la misma altura y contra la mejor; frases textuales de deportistas argentinos que van pasando, cada una con su fuente; resumen de la semana los lunes |
 | Compartir | Imagen lista para historias con la actividad, el nivel o la semana |
-| Aviso diario | En el celular, a la hora elegida, la frase del día |
+| Avisos en el celular | Te escribieron, alguien se suma a tu plan, tu plan empieza en una hora y la frase del día. Cada uno se prende o apaga; mensajes y planes, tres por día como máximo y nunca de 22 a 8 |
 | Fijar en el inicio | Guía según sea iPhone, Android o computadora |
 | Recordatorio | Un mail a las 18 h, solo si no cargó nada. Se apaga en Ajustes |
 | Datos propios | Exportar todo y eliminar la cuenta |

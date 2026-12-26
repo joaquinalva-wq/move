@@ -7,10 +7,10 @@ Todo está en el esquema privado `app`, que la API no expone. La web llama funci
 | Tabla | Guarda |
 |---|---|
 | `reglas` | Versiones de las reglas de cálculo. Una sola activa |
-| `ajustes` | Clave y valor. Hoy, la huella de la clave del recordatorio y la clave pública de los avisos |
+| `ajustes` | Clave y valor. Hoy, la huella de la clave del script y la clave pública de los avisos |
 | `niveles`, `insignias` | Catálogos de progreso |
 | `deportes`, `deporte_met` | 50 deportes. `medida` dice qué dato se pide (km, metros o vatios) y `tope`, el máximo creíble. En `deporte_met`, las filas con `desde` son ritmos medidos; las que tienen `texto`, opciones para elegir; las demás son suave, medio y fuerte de antes, para el historial |
-| `perfiles` | Alias, figura, color, contextura, peinado, ropa, peso opcional, zona horaria, privacidad, si acepta mensajes, permiso de administración |
+| `perfiles` | Alias, figura, color, contextura, peinado, ropa, peso opcional, zona horaria, privacidad, si acepta mensajes, qué avisos quiere (`avisa`), permiso de administración |
 | `ropas` | Ropa del atleta y desde qué nivel |
 | `actividades` | Lo cargado, con el dato medido (`dato`), MET, energía y versión de reglas del momento |
 | `partidos`, `partido_jugadores` | Actividad compartida y quién está confirmado |
@@ -20,7 +20,8 @@ Todo está en el esquema privado `app`, que la API no expone. La web llama funci
 | `grupos`, `grupo_miembros` | Grupos y empresas |
 | `competencias`, `equipos`, `equipo_miembros` | Competencias de 1 a 4 por equipo |
 | `aplausos` | Quién aplaudió qué actividad. No suma calorías |
-| `avisos` | Dispositivos con aviso diario y su horario |
+| `avisos` | Dispositivos con avisos, su horario para la frase del día y lo que cada uno tiene para mostrar (`muestra`), con vencimiento |
+| `avisados` | Lo que ya se avisó, para no repetir y contar cuántos van en el día. Se limpia a los 30 días |
 | `ligas` | Liga de cada persona en cada semana |
 | `planes`, `plan_gente` | Qué, cuándo, zona, cupo, quién lo ve y quiénes se sumaron |
 | `mensajes`, `bloqueos` | Mensajes de aliento y quién bloqueó a quién |
@@ -57,17 +58,23 @@ El total de una persona es la suma de sus líneas. Corregir es agregar una líne
 | Administración | `admin_panel`, `admin_persona`, `admin_deporte` |
 | Avisos | `avisar_alta`, `avisar_baja` |
 | Reloj | `conectar_reloj`, `desconectar_reloj`, `mi_reloj` |
-| Automático | `recordatorios`, `avisos`, `reloj` |
+| Automático | `recordatorios`, `avisos`, `aviso_para`, `respaldo`, `reloj` |
 
-Sin cuenta solo se pueden llamar `catalogo`, `invitacion`, `recordatorios`, `avisos` y `reloj` (`recordatorios` y `avisos` exigen su clave; `reloj`, el código personal de quien conectó).
+Sin cuenta solo se pueden llamar `catalogo`, `invitacion`, `recordatorios`, `avisos`, `respaldo`, `aviso_para` y `reloj`. Las tres del script (`recordatorios`, `avisos`, `respaldo`) exigen su clave; `aviso_para`, la dirección que el navegador le dio a ese dispositivo; `reloj`, el código personal de quien conectó.
+
+## Copia de respaldo
+
+`respaldo` devuelve en un solo texto lo que no se puede rehacer: cuentas con su mail, perfiles, actividades, el libro, metas, insignias, grupos, competencias, aplausos, ligas, planes, bloqueos y lo del reloj. **Quedan afuera** los mensajes, las direcciones de los avisos, las claves (`ajustes`) y la auditoría. Los catálogos vuelven con `instalar.sql`. Una tabla nueva se suma en `app.del_respaldo()`, después de las que necesita.
+
+`app.restaurar(copia)` vuelve a poner lo que falte. Solo se puede correr desde el SQL Editor. No pisa ni borra lo que ya está y devuelve cuántas filas agregó en cada tabla. **Cuidado:** quien eliminó su cuenta después de esa copia volvería a aparecer; hay que eliminarla de nuevo. El paso a paso está en [PUESTA_EN_MARCHA](PUESTA_EN_MARCHA.md#recuperar-una-copia).
 
 ## Cambiar la base
 
-Las migraciones `0001` a `0004` están instaladas en el Supabase real desde el 25 de diciembre de 2026 y no se editan. La `0005`, la `0006` y la `0007` tampoco, porque ya se publicaron. Cada cambio es un archivo nuevo:
+Las migraciones `0001` a `0004` están instaladas en el Supabase real desde el 25 de diciembre de 2026 y no se editan. De la `0005` a la `0008` tampoco, porque ya se publicaron. Cada cambio es un archivo nuevo:
 
-1. Crear `supabase/migrations/0008_que_hace.sql`.
+1. Crear `supabase/migrations/0009_que_hace.sql`.
 2. Correr `npm test`; el modo prueba lo toma solo.
-3. Correr `npm run sql`: rehace `instalar.sql` (base vacía) y crea `actualizar-0008.sql` (base andando).
+3. Correr `npm run sql`: rehace `instalar.sql` (base vacía) y crea `actualizar-0009.sql` (base andando).
 4. Pegar ese último, una vez, en el SQL Editor.
 5. Anotar el motivo en [DECISIONS](DECISIONS.md) si cambia el producto.
 

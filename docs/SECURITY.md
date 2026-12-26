@@ -10,9 +10,9 @@
 | Hacerse administrador | `es_admin` solo cambia por SQL, desde el panel de Supabase |
 | Deducir el peso de alguien | Rankings con 70 kg para todos y sin calorías en perfiles ajenos |
 | Robo de contraseñas | No hay contraseñas |
-| Abusar del recordatorio | Exige una clave de 64 caracteres. En la base solo está su huella SHA-256 |
+| Abusar del recordatorio o bajarse la copia de respaldo | Exigen la clave del script, de 64 caracteres. En la base solo está su huella SHA-256 |
 | Incrustar el sitio en otro | Cabeceras en `public/_headers`. **Solo rigen en Cloudflare**: GitHub Pages no permite configurarlas |
-| Espiar los avisos al celular | Viajan vacíos. La base solo acepta direcciones de los servicios de Google, Apple, Mozilla y Microsoft |
+| Espiar los avisos al celular | La señal viaja vacía. El celular le pregunta a MOVE qué mostrar con la dirección que le dio su navegador, que es al azar y no se puede adivinar; se le contesta una sola vez. El aviso dice quién escribió, nunca qué. La base solo acepta direcciones de los servicios de Google, Apple, Mozilla y Microsoft |
 | Mensajes de desconocidos | Solo se escriben quienes comparten un grupo o un plan. 280 letras, 10 seguidos sin respuesta y 200 por día. Se bloquea a una persona o se apagan en Ajustes. Los desconocidos no pueden abrir una charla ni probando identificadores |
 | Saber dónde está alguien | La zona de un plan la escribe la persona. MOVE no pide la ubicación. El plan lo ven sus grupos, salvo que elija mostrarlo a todos, y quien tenga el enlace, que no se puede adivinar |
 | Datos del reloj | El archivo se lee en el dispositivo y no se sube. De Garmin viajan identificador, tipo, fecha, duración, velocidad, vatios e intensidad (suave, media o fuerte); nunca recorrido ni pulsaciones |
@@ -32,9 +32,12 @@
 | Client secret de Google | **Sí** | Supabase, proveedor Google |
 | Clave personal de Garmin | **Sí** | En la cuenta de Google de cada persona, dentro de su conector. MOVE no la recibe. Vence sola |
 | Código personal del conector | **Sí** | En el mismo programa. Solo permite sumar actividades a esa cuenta |
-| Clave del recordatorio y clave privada de los avisos | **Sí** | Propiedades del script |
+| Clave del script y clave privada de los avisos | **Sí** | Propiedades del script. La primera también permite bajar la copia de respaldo, con los mails de todos |
+| Copias de respaldo | **Sí** | Carpeta privada en el Drive de MOVE. No compartirla ni subirla a GitHub |
 
-Si uno se filtra: generar otro en su origen, reemplazarlo y anular el viejo. Para el recordatorio alcanza con ejecutar `preparar` de nuevo y pegar la línea nueva.
+**La casilla de MOVE es la llave de todo:** quien entre ahí ve las copias y administra la base. Tiene que tener verificación en dos pasos.
+
+Si uno se filtra: generar otro en su origen, reemplazarlo y anular el viejo. Para la clave del script alcanza con ejecutar `preparar` de nuevo y pegar la línea nueva.
 
 ## Datos que se guardan
 
@@ -51,5 +54,5 @@ Esto es orientación, no asesoramiento jurídico.
 
 ## Pendiente
 
-- Copias de seguridad automáticas.
+- Probar una recuperación completa en un proyecto real de Supabase. La ida y vuelta está probada en Postgres en memoria.
 - Revisar los avisos de **Security Advisor** en Supabase después de crear el proyecto.

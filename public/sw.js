@@ -1,9 +1,10 @@
-// Hace tres cosas: abre la app sin conexión, muestra el aviso diario y lo abre al tocarlo.
+// Hace tres cosas: abre la app sin conexión, muestra los avisos y los abre al tocarlos.
 // Los datos de las personas nunca se guardan acá.
-// Al compilar, vite.config.ts completa estas tres líneas con los archivos y mensajes de esa versión.
+// Al compilar, vite.config.ts completa estas cuatro líneas con los archivos, los mensajes y la base de esa versión.
 const VERSION = 'desarrollo'
 const ARCHIVOS = []
 const MENSAJES = []
+const SERVIDOR = null
 const CAJA = 'move-' + VERSION
 // Los atletas pesan: se guardan a medida que se ven. Si se regeneran las imágenes, subir el número.
 const ATLETAS = 'move-atletas-2'
@@ -24,12 +25,43 @@ self.addEventListener('fetch', e => {
   if (u.pathname.includes('/atleta/')) e.respondWith(caches.open(ATLETAS).then(c => c.match(e.request).then(g => g || fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()); return r }))))
 })
 
-// El aviso llega vacío (no viaja ningún dato): el texto del día sale de la lista guardada en el celular.
-self.addEventListener('push', e => {
+// La señal llega vacía: no viaja ningún dato por los servicios que la entregan. El celular le pregunta a MOVE qué mostrar.
+// Si no hay nada, no hay conexión o tarda, muestra la frase del día, que ya está guardada acá.
+async function pendiente() {
+  if (!SERVIDOR) return null
+  try {
+    const s = await self.registration.pushManager.getSubscription()
+    if (!s) return null
+    const r = await fetch(SERVIDOR.url + '/rest/v1/rpc/aviso_para', {
+      method: 'POST', headers: { apikey: SERVIDOR.clave, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_endpoint: s.endpoint }), signal: AbortSignal.timeout(8000),
+    })
+    return r.ok ? await r.json() : null
+  } catch { return null }
+}
+function cuando(fecha, hora) {
+  const [a, m, d] = fecha.split('-').map(Number), dia = new Date(a, m - 1, d), hoy = new Date().setHours(0, 0, 0, 0), faltan = Math.round((dia - hoy) / 864e5)
+  return (faltan === 0 ? 'hoy' : faltan === 1 ? 'mañana' : dia.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric' }).replace(',', '')) + ' a las ' + hora
+}
+/** Título, texto y pantalla de cada aviso. Nunca dice qué te escribieron: eso se lee adentro. */
+function armar(a) {
+  const quienes = a?.mas ? a.quien + ' y ' + a.mas + ' más' : a?.quien
+  if (a?.tipo === 'mensaje') return { titulo: quienes + (a.mas ? ' te escribieron' : ' te escribió'), texto: 'Tocá para leer y contestar.', ir: a.ir, tag: 'mensaje' }
+  if (a?.tipo === 'plan') return { titulo: quienes + (a.mas ? ' se suman a tu plan' : ' se suma a tu plan'), texto: a.deporte + ', ' + cuando(a.fecha, a.hora), ir: a.ir, tag: a.ir }
+  if (a?.tipo === 'hora') return { titulo: 'Tu plan es a las ' + a.hora, texto: a.deporte + (a.zona ? ' en ' + a.zona : '') + (a.van > 1 ? '. Van ' + a.van : ''), ir: a.ir, tag: a.ir }
   const m = MENSAJES[Math.floor((Date.now() - 3 * 36e5) / 864e5) % MENSAJES.length] ?? { q: 'MOVE', t: 'Hoy también suma. ¿Qué vas a hacer?' }
-  e.waitUntil(self.registration.showNotification(m.q, { body: m.t, icon: 'icono-192.png', badge: 'insignia.png', tag: 'dia', lang: 'es-AR' }))
-})
+  return { titulo: m.q, texto: m.t, ir: 'inicio', tag: 'dia' }
+}
+self.addEventListener('push', e => e.waitUntil(pendiente().then(armar).then(m => self.registration.showNotification(m.titulo, {
+  body: m.texto, icon: 'icono-192.png', badge: 'insignia.png', tag: m.tag, renotify: m.tag !== 'dia', data: { ir: m.ir }, lang: 'es-AR',
+}))))
+// Con la app abierta no se recarga nada: se le pide que vaya a esa pantalla. El del día solo la trae al frente.
 self.addEventListener('notificationclick', e => {
+  const a = e.notification.data?.ir ?? 'inicio'
   e.notification.close()
-  e.waitUntil(clients.matchAll({ type: 'window' }).then(l => l.length ? l[0].focus() : clients.openWindow('./?ir=inicio')))
+  e.waitUntil(clients.matchAll({ type: 'window' }).then(async ([v]) => {
+    if (!v) return clients.openWindow('./?ir=' + a)
+    await v.focus()
+    if (a !== 'inicio') v.postMessage({ ir: a })
+  }))
 })

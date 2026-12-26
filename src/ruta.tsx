@@ -8,12 +8,12 @@ export const BASE = import.meta.env.BASE_URL.replace(/\/+$/, '')
  *  encuentra la página y muestra la vista previa en cualquier alojamiento. */
 export const enlace = (consulta: string) => `${location.origin}${BASE}/?${consulta}`
 
-/** Traduce la dirección compartida (?i= grupo o competencia, ?p= actividad, ?plan= plan, ?ir= pantalla) a la pantalla que corresponde. */
+/** Traduce la dirección compartida (?i= grupo o competencia, ?p= actividad, ?plan= plan, ?ir= pantalla, como inicio o mensajes/ID) a la pantalla que corresponde. */
 function traducir() {
   const c = new URLSearchParams(location.search)
   const clase = ['i', 'p', 'plan'].find(k => c.has(k)) ?? 'i'
   const codigo = (c.get(clase) ?? '').replace(/[^\w-]/g, '')
-  const pantalla = (c.get('ir') ?? '').replace(/[^\w-]/g, '')
+  const pantalla = c.get('ir')?.match(/^[\w-]+(\/[\w-]+)?$/)?.[0]
   for (const k of ['i', 'p', 'plan', 'ir']) c.delete(k)
   const resto = c.toString() // lo que vuelve de Google (?code=) tiene que llegar entero
   const a = codigo ? `/${clase}/${codigo}` : pantalla ? `/${pantalla}` : null

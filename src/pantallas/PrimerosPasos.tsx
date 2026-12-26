@@ -18,7 +18,7 @@ export function PrimerosPasos({ cargo, metas, grupos }: { cargo: boolean; metas:
     { id: 'cargar', hecho: cargo, nombre: 'Cargar algo que hiciste', ayuda: 'Una caminata de diez minutos ya suma.', hacer: () => ir('/cargar') },
     ...(esCelular ? [{ id: 'fijar', hecho: instalada, nombre: 'Fijar MOVE en el inicio', ayuda: 'Se abre con un toque, como cualquier app.', hacer: () => setAbierta('instalar') }] : []),
     { id: 'atleta', hecho: yo.cuerpo !== null, nombre: 'Armar tu atleta', ayuda: 'Contextura, peinado y ropa: que se parezca a vos.', hacer: () => ir('/atleta') },
-    ...(yo.avisos.clave && permiso !== 'no-hay' ? [{ id: 'aviso', hecho: yo.avisos.hora !== null, nombre: 'Activar el aviso diario', ayuda: 'Cada día, una frase de un deportista argentino.', hacer: () => setAbierta('avisos') }] : []),
+    ...(yo.avisos.clave && permiso !== 'no-hay' ? [{ id: 'aviso', hecho: yo.avisos.hora !== null, nombre: yo.avisa ? 'Activar los avisos' : 'Activar el aviso diario', ayuda: yo.avisa ? 'Mensajes, planes y una frase por día.' : 'Cada día, una frase de un deportista argentino.', hacer: () => setAbierta('avisos') }] : []),
     { id: 'meta', hecho: metas > 0, nombre: 'Ponerte una meta', ayuda: 'Fácil al principio: tres días por semana alcanza.', hacer: () => ir('/metas') },
     { id: 'grupo', hecho: grupos > 0, nombre: 'Sumar a alguien', ayuda: 'Armá un grupo y mandá el enlace por WhatsApp.', hacer: () => ir('/grupos') },
   ]
@@ -30,6 +30,6 @@ export function PrimerosPasos({ cargo, metas, grupos }: { cargo: boolean; metas:
     <div key={sigue.id} className="primeros-paso"><h2>{sigue.nombre}</h2><p>{sigue.ayuda}</p></div>
     <div className="primeros-pie"><Boton onClick={sigue.hacer}>Vamos<ArrowRight /></Boton>{sigue.id !== 'cargar' && <Boton tipo="texto" onClick={saltar}>Ahora no</Boton>}</div>
     {abierta === 'instalar' && <Instalar alCerrar={() => setAbierta(null)} />}
-    {abierta === 'avisos' && <Hoja titulo="Un empujón por día" alCerrar={() => setAbierta(null)}><p>Cada día, una frase real de un deportista argentino, para que te den ganas. Nada de publicidad.</p><AvisoDiario alListo={() => { revisar(); setAbierta(null) }} /></Hoja>}
+    {abierta === 'avisos' && <Hoja titulo={yo.avisa ? 'Que no se te pase' : 'Un empujón por día'} alCerrar={() => setAbierta(null)}><p>{yo.avisa ? 'Te avisamos cuando te escriben, cuando alguien se suma a tu plan y una hora antes de empezar. Y cada día, una frase real de un deportista argentino. Nada de publicidad.' : 'Cada día, una frase real de un deportista argentino, para que te den ganas. Nada de publicidad.'}</p><AvisoDiario alListo={() => { revisar(); setAbierta(null) }} /></Hoja>}
   </section>
 }

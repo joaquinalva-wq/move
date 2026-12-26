@@ -4,12 +4,15 @@ import { join } from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 
-// Le dice al service worker qué archivos guardar para que la app abra sin conexión, y qué frase mostrar cada día.
+// Le dice al service worker qué archivos guardar para que la app abra sin conexión, qué frase mostrar cada día y a quién preguntarle por los avisos.
 // Quedan afuera el modo prueba (pesa mucho) y los alfabetos que no usamos.
 function guardarSinConexion(): Plugin {
+  let servidor = 'null'
   return {
     name: 'guardar-sin-conexion',
     apply: 'build',
+    // Los mismos dos datos públicos que ya lleva la página. En modo prueba no hay a quién preguntarle.
+    configResolved({ env }) { if (env.VITE_SUPABASE_URL) servidor = JSON.stringify({ url: env.VITE_SUPABASE_URL, clave: env.VITE_SUPABASE_CLAVE_PUBLICA }) },
     writeBundle({ dir }, bundle) {
       const archivos = Object.keys(bundle)
         .filter(a => /\.(js|css)$/.test(a) ? !/motorPrueba|pglite/i.test(a) : /-latin-(standard|wght)-.*\.woff2$/.test(a))
@@ -22,7 +25,8 @@ function guardarSinConexion(): Plugin {
         .replace("const VERSION = 'desarrollo'", `const VERSION = '${version}'`)
         .replace('const ARCHIVOS = []', `const ARCHIVOS = ${JSON.stringify(archivos)}`)
         .replace('const MENSAJES = []', () => `const MENSAJES = ${mensajes}`)
-      if (!despues.includes(version) || /const (ARCHIVOS|MENSAJES) = \[\]/.test(despues)) this.error('No se pudo completar sw.js con la lista de archivos')
+        .replace('const SERVIDOR = null', () => `const SERVIDOR = ${servidor}`)
+      if (!despues.includes(version) || !despues.includes('const SERVIDOR = ' + servidor) || /const (ARCHIVOS|MENSAJES) = \[\]/.test(despues)) this.error('No se pudo completar sw.js con la lista de archivos')
       writeFileSync(ruta, despues)
     },
   }

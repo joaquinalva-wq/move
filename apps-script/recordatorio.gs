@@ -1,10 +1,11 @@
 /**
- * MOVE · Aviso diario en el celular y recordatorio por mail de las 18 h
+ * MOVE · Avisos en el celular, recordatorio por mail de las 18 h y copia de respaldo diaria
  * Va en https://script.google.com con la casilla de MOVE. Paso a paso: docs/PUESTA_EN_MARCHA.md, parte H.
  *
  * 1. Completar los tres datos de CONFIG (son públicos, no son secretos).
  * 2. Ejecutar "preparar" una sola vez y pegar en Supabase la línea que muestra el registro.
- * 3. Ejecutar "probarConmigo" para ver cómo llega el mail.
+ * 3. Ejecutar "probarConmigo": manda un mail de ejemplo, guarda la primera copia y deja todo programado.
+ *    Al pegar una versión nueva de este script alcanza con completar CONFIG y repetir solo este paso.
  *
  * Las claves secretas las inventa este script y quedan guardadas en sus Propiedades: nunca se escriben acá.
  */
@@ -17,6 +18,8 @@ const CONFIG = {
 
 /** Mails que se reservan del cupo diario de Gmail, para que siempre quede margen. */
 const RESERVA = 5
+/** Copias de respaldo que se conservan, una por día. */
+const COPIAS = 14
 
 /** Uno por día. Las calorías son las mismas que da la app: tests/recordatorio.test.ts las compara con el catálogo. */
 const MENSAJES = [
@@ -29,7 +32,7 @@ const MENSAJES = [
   { asunto: 'Media hora de bici son 221 kcal', texto: 'A buen ritmo, en la calle o en el parque. Y si hoy toca más tranquilo, también suma.' },
 ]
 
-/** Se ejecuta UNA vez: crea la clave, la guarda y programa el control de cada hora. */
+/** Se ejecuta UNA vez: crea la clave, la guarda y programa el control de cada diez minutos. */
 function preparar() {
   revisarConfig_()
   const clave = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '')
@@ -37,24 +40,29 @@ function preparar() {
   props.setProperty('CLAVE', clave)
   // la clave de los avisos no se cambia nunca: si cambiara, todos los celulares dejarían de recibirlos
   if (!props.getProperty('AVISOS')) props.setProperty('AVISOS', azar_())
-  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'enviarRecordatorios').forEach(t => ScriptApp.deleteTrigger(t))
-  ScriptApp.newTrigger('enviarRecordatorios').timeBased().everyHours(1).create()
+  programar_()
   const huella = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, clave, Utilities.Charset.UTF_8)
     .map(b => ('0' + (b & 255).toString(16)).slice(-2)).join('')
   console.log("Copiá esta línea entera en Supabase > SQL Editor y tocá Run:\n\n" +
     "insert into app.ajustes (clave, valor) values ('recordatorio_sha256', '" + huella + "'), ('aviso_clave_publica', '" + publica_(props.getProperty('AVISOS')) + "') on conflict (clave) do update set valor = excluded.valor;")
 }
 
-/** Corre sola cada hora: primero los avisos al celular, después los mails. Si algo falla, lo otro sale igual. */
+/** Diez minutos: un mensaje o un plan que empieza en una hora no pueden esperar más. */
+function programar_() {
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'enviarRecordatorios').forEach(t => ScriptApp.deleteTrigger(t))
+  ScriptApp.newTrigger('enviarRecordatorios').timeBased().everyMinutes(10).create()
+}
+
+/** Corre sola cada diez minutos: avisos al celular, mails y, una vez por día, la copia. Si algo falla, lo otro sale igual. */
 function enviarRecordatorios() {
   revisarConfig_()
   const errores = []
-  ;[enviarAvisos_, enviarMails_].forEach(f => { try { f() } catch (e) { errores.push(e.message) } })
+  ;[enviarAvisos_, enviarMails_, copiaDelDia_].forEach(f => { try { f() } catch (e) { errores.push(e.message) } })
   if (errores.length) throw new Error(errores.join(' · '))
 }
 
 /**
- * Despierta a los celulares que eligieron este horario. El aviso viaja vacío: el mensaje del día ya está en la app.
+ * Despierta a los celulares que tienen algo para mostrar. La señal viaja vacía: cada celular le pregunta a MOVE qué es.
  * Así ningún dato personal pasa por los servicios de Google, Apple, Mozilla o Microsoft que lo entregan.
  */
 function enviarAvisos_() {
@@ -85,12 +93,35 @@ function enviarMails_() {
   if (fallas.length) throw new Error(fallas.length + ' mails no salieron. El primero: ' + fallas[0])
 }
 
-/** Manda un ejemplo a la propia casilla y comprueba la conexión con Supabase, sin avisarle a nadie. */
+const hoy_ = () => Utilities.formatDate(new Date(), 'America/Argentina/Buenos_Aires', 'yyyy-MM-dd')
+function copiaDelDia_() {
+  if (PropertiesService.getScriptProperties().getProperty('COPIA') !== hoy_()) guardarCopia_()
+}
+/** Guarda la copia en una carpeta privada del Drive de esta casilla y manda a la papelera las que pasan de COPIAS. */
+function guardarCopia_() {
+  const datos = llamar_('respaldo', {}), props = PropertiesService.getScriptProperties(), nombre = 'move-' + hoy_() + '.json'
+  if (!datos || !Array.isArray(datos.perfiles)) throw new Error('La copia de respaldo llegó incompleta y no se guardó.')
+  let carpeta = null
+  try { carpeta = DriveApp.getFolderById(props.getProperty('CARPETA')); if (carpeta.isTrashed()) carpeta = null } catch (e) { /* todavía no existe, o la borraron */ }
+  if (!carpeta) { carpeta = DriveApp.createFolder('MOVE · copias de respaldo'); props.setProperty('CARPETA', carpeta.getId()) }
+  const nueva = carpeta.createFile(nombre, JSON.stringify(datos), 'application/json').getId(), otras = []
+  // Solo toca archivos con el nombre exacto de una copia: lo demás que haya en la carpeta queda.
+  for (const l = carpeta.getFiles(); l.hasNext();) { const a = l.next(); if (a.getId() !== nueva && /^move-\d{4}-\d\d-\d\d\.json$/.test(a.getName())) otras.push(a) }
+  const sobran = otras.filter(a => a.getName() === nombre) // si ya había una de hoy, vale la última
+    .concat(otras.filter(a => a.getName() !== nombre).sort((a, b) => b.getName().localeCompare(a.getName())).slice(COPIAS - 1))
+  sobran.forEach(a => a.setTrashed(true))
+  props.setProperty('COPIA', hoy_())
+  console.log('Copia guardada: ' + nombre + ', con ' + datos.perfiles.length + ' personas y ' + datos.actividades.length + ' actividades.')
+}
+
+/** Manda un ejemplo a la propia casilla, guarda una copia y deja programado el control de cada diez minutos. No le avisa a nadie. */
 function probarConmigo() {
   revisarConfig_()
   pedir_(0)
   enviar_({ alias: 'Ejemplo', email: Session.getEffectiveUser().getEmail(), racha: 4 })
-  console.log('Conexión correcta. Te mandamos un ejemplo a tu casilla.')
+  programar_()
+  guardarCopia_()
+  console.log('Todo en orden. Te mandamos un ejemplo a tu casilla y quedó guardada la copia de hoy en tu Drive.')
 }
 
 const pedir_ = limite => llamar_('recordatorios', { p_limite: limite })

@@ -15,7 +15,7 @@ test('privacidad: sin puerta trasera a tablas, perfiles ni peso', async () => {
     assert.equal(t.rows[0].n, 0)
   }
   const anon = await db.query<any>(`select array_agg(p.proname::text order by p.proname) a from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and has_function_privilege('anon', p.oid, 'execute')`)
-  assert.deepEqual(anon.rows[0].a, ['avisos', 'catalogo', 'invitacion', 'recordatorios', 'reloj'])
+  assert.deepEqual(anon.rows[0].a, ['aviso_para', 'avisos', 'catalogo', 'invitacion', 'recordatorios', 'reloj', 'respaldo'])
   const rk = await como(a, 'ranking', { p_grupo: null, p_periodo: 'semana', p_metrica: 'xp' })
   assert.deepEqual(rk.filas.map((f: any) => f.alias), ['Hugo'], 'quien no quiso aparecer, no aparece')
   assert.deepEqual(Object.keys(rk.filas[0]).sort(), ['alias', 'antes', 'color', 'cuerpo', 'id', 'nivel', 'pelo', 'pose', 'puesto', 'ropa', 'soy_yo', 'valor'], 'del resto solo se ve alias, figura, nivel y puntos')

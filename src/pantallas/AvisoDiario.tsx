@@ -6,9 +6,9 @@ import { esApp, esCelular, esIphone, useInstalacion } from '../instalacion'
 import { useYo } from '../Adentro'
 import { Instalar } from './Instalar'
 
-/** Prender, cambiar de horario o apagar el aviso diario de este dispositivo. */
+/** Prender los avisos en este dispositivo, cambiar el horario de la frase del día o apagarlos. */
 export function AvisoDiario({ alListo }: { alListo?: () => void }) {
-  const { avisos } = useYo(), { permiso, revisar } = usePermiso(avisos), [hora, setHora] = useState(avisos.hora ?? 9), [guia, setGuia] = useState(false), [problema, setProblema] = useState<Error | null>(null)
+  const { avisos, avisa } = useYo(), { permiso, revisar } = usePermiso(avisos), [hora, setHora] = useState(avisos.hora ?? 9), [guia, setGuia] = useState(false), [problema, setProblema] = useState<Error | null>(null)
   const fijada = useInstalacion() === 'fijada'
   if (!avisos.clave || permiso === 'mirando') return null
   if (permiso === 'fijar') return <>
@@ -30,12 +30,12 @@ export function AvisoDiario({ alListo }: { alListo?: () => void }) {
     try { const si = await activarAvisos(rpc, avisos.clave!, h); if (si) refrescar(); await revisar(); return si } catch (e) { setProblema(e as Error); return false }
   }
   return <>
-    <Elegir etiqueta="¿Cuándo te viene bien?" valor={hora} opciones={HORARIOS} cambiar={async h => {
+    {avisa?.includes('dia') !== false && <Elegir etiqueta="¿Cuándo te viene bien la frase del día?" valor={hora} opciones={HORARIOS} cambiar={async h => {
       setHora(h)
       if (permiso === 'activo' && await prender(h)) avisar('Horario cambiado')
-    }} />
+    }} />}
     {problema && <div className="problema" role="alert"><p>{problema.message}</p>{problema instanceof ProblemaAviso && problema.detalle && <small>Detalle técnico: {problema.detalle}</small>}</div>}
     {permiso === 'activo' ? <Boton tipo="texto" hacer={async () => { await apagarAvisos(rpc); refrescar(); await revisar(); avisar('Ya no te vamos a avisar en este dispositivo') }}>Apagar en este dispositivo</Boton>
-      : <Boton hacer={async () => { if (await prender(hora)) { avisar('Listo. Te mandamos el de hoy como prueba'); alListo?.() } }}>{problema ? 'Probar de nuevo' : 'Activar aviso diario'}</Boton>}
+      : <Boton hacer={async () => { if (await prender(hora)) { avisar('Listo. Te mandamos la frase de hoy como prueba'); alListo?.() } }}>{problema ? 'Probar de nuevo' : avisa ? 'Activar avisos' : 'Activar aviso diario'}</Boton>}
   </>
 }
