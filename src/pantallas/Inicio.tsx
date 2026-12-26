@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { ArrowRight, Check, Flame, Hand, Trash2, Watch, X } from 'lucide-react'
 import { hacer, useDatos } from '../datos'
 import { useYo, type Perfil } from '../Adentro'
-import { textoDesafio, useComunidad, useNueva, type Desafio, type Resumen } from '../comunidad'
+import { textoDesafio, useComunidad, useNueva, type Desafio, type Resumen, type ResumenMes } from '../comunidad'
 import { momento } from '../momento'
 import { A, ir } from '../ruta'
 import { avisar, Avatar, Boton, cuando, Esperando, Fallo, fecha, fmt, Gigante, guardado, horas, plural, sumarDias, UN } from '../comunes'
@@ -33,11 +33,13 @@ export default function Inicio() {
   const { datos: d, error, recargar } = useDatos<DatosInicio>('inicio'), { datos: cat } = useDatos<Catalogo>('catalogo'), nueva = useNueva(), com = useComunidad(), yo = useYo()
   // El resumen se ofrece lunes y martes, hasta que la persona lo mira.
   const lunes = d?.semana[0].fecha, toca = nueva && !!d && d.hoy <= sumarDias(lunes!, 1) && guardado.leer('resumen') !== lunes, { datos: resumen } = useDatos<Resumen>(toca ? 'resumen_semana' : null)
+  // El del mes, los primeros cinco días.
+  const primero = d && d.hoy.slice(0, 8) + '01', tocaMes = (yo.base ?? 0) >= 9 && !!d && Number(d.hoy.slice(8)) <= 5 && (guardado.leer('mes') ?? '') < sumarDias(primero!, -27).slice(0, 8), { datos: delMes } = useDatos<ResumenMes>(tocaMes ? 'resumen_mes' : null)
   useEffect(() => { if (d) precalentar(d.habituales.map(h => poseDe(h.deporte, cat?.deportes.find(x => x.id === h.deporte)?.pose ?? 'correr')), yo) }, [!!d && !!cat])
   if (!d || !cat) return error ? <><div className="ancho-app"><Pendientes /></div><Fallo error={error} recargar={recargar} /></> : <Esperando />
   const n = d.nivel, prog = n.hasta ? (d.xp - n.desde) / (n.hasta - n.desde) : 1
   const dep = (id: string) => cat.deportes.find(x => x.id === id)!
-  const m = momento(d, cat.reglas, com, toca ? resumen : undefined)
+  const m = momento(d, cat.reglas, com, toca ? resumen : undefined, tocaMes ? delMes : undefined)
   // El número grande responde "¿cómo vengo?": hoy, o la semana si hoy todavía no se movió. El total queda en la línea del nivel.
   const [cuanto, que] = d.xp_hoy > 0 ? [d.xp_hoy, 'hoy'] : d.xp_semana > 0 ? [d.xp_semana, 'esta semana'] : [d.xp, d.xp > 0 ? 'en total' : 'por ahora']
   const dicho = <><h2>{m.texto}</h2>{m.detalle && <p>{m.detalle}</p>}</>

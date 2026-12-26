@@ -3,7 +3,7 @@
 ## 1. Para salir a la luz
 - [x] Supabase real, ingreso con código y con Google, y recordatorio por mail.
 - [x] Actualizaciones de la base 0005, 0006 y 0007.
-- [ ] Correr la [actualización de la base](PUESTA_EN_MARCHA.md) 0008 (parte C).
+- [ ] Correr las [actualizaciones de la base](PUESTA_EN_MARCHA.md) 0008 y 0009, en ese orden (parte C).
 - [ ] Volver a pegar el script de Google y aceptar el permiso de Drive (parte H).
 - [ ] Confirmar los avisos en un Android y en un iPhone reales.
 - [ ] Que alguien con Garmin lo conecte (parte K): se probó con respuestas simuladas, falta con una clave real.
@@ -18,16 +18,18 @@
 - [x] **Mensajes** de aliento, **desafío de la semana** y **tarjetas para compartir**.
 - [ ] **Garmin en un toque**, sin computadora ni clave: pedir a Garmin el acceso Starter (gratis, hasta 1.000 personas). Si lo aprueban, hace falta una función que reciba sus avisos.
 - [x] Avisos al celular de mensajes, de quien se suma a un plan y una hora antes de empezar.
-- [ ] Resumen del mes.
+- [x] **Tu plan de 4 semanas**, **récords propios**, destacados del grupo y **resumen del mes**.
+- [x] Planes con filtros, al calendario del celular y para cargar con un toque lo que ya hiciste.
 
 ## 3. Después del piloto
 - [ ] Pasar a Cloudflare con dominio propio y repositorio privado ([parte L](PUESTA_EN_MARCHA.md)).
 
 ## 4. Para empresas y colegios
-- [ ] **Modo TV:** ranking a pantalla completa que se actualiza solo.
-- [ ] Administración por organización, con sus propios permisos.
-- [ ] Informe agregado sin datos individuales de salud.
-- [ ] Alta masiva por invitación.
+- [x] **Pantalla grande:** ranking, desafío y QR, que se actualizan solos.
+- [x] **Panel e informe imprimible** con totales, sin datos de nadie en particular.
+- [x] Alta de mucha gente con un enlace, un QR, un mensaje listo y un afiche.
+- [ ] Probar la pantalla grande en una tele y el informe en una impresora reales.
+- [ ] Varias personas a cargo de un mismo grupo. Hoy el panel es solo de quien lo creó.
 
 ## Límites conocidos
 - El panel permite activar, desactivar y renombrar deportes, pero no crear: cada uno necesita sus valores MET oficiales. Se agregan en una migración.

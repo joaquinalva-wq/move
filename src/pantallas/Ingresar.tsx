@@ -3,15 +3,13 @@ import { ArrowLeft } from 'lucide-react'
 import { MODO_PRUEBA, motorDatos, rpc, refrescar, useDatos } from '../datos'
 import { encerrada, esApp, esIphone } from '../instalacion'
 import { Cuadro, Figura, Icono, Retrato, type Look } from '../Figura'
-import { CUERPOS, PEINADOS } from '../ropas'
+import { CUERPOS, FIGURAS, PEINADOS } from '../ropas'
 import { A, enlace } from '../ruta'
 import { avisar, Avatar, Boton, copiar, cuando, Elegir, guardado, fallo, Llave, Marca } from '../comunes'
 import { MARCA } from '../marca'
 import { Pie } from './Pie'
 
 export const COLORES = [['indigo', 'Azul'], ['rosa', 'Rojo'], ['celeste', 'Celeste'], ['oro', 'Amarillo'], ['verde', 'Verde']] as const
-export const FIGURAS = [['correr', 'Correr'], ['caminar', 'Caminar'], ['patada', 'Fútbol'], ['raqueta', 'Raqueta'], ['bici', 'Bici'], ['nadar', 'Nadar'], ['baile', 'Bailar'], ['yoga', 'Yoga'], ['fuerza', 'Fuerza'], ['salto', 'Saltar'], ['boxeo', 'Boxeo'], ['trepar', 'Subir'], ['patinar', 'Patinar'], ['golf', 'Golf'], ['remo', 'Remo']] as const
-
 const Marco = ({ pose, color, de, children }: { pose: string; color?: string; de?: Look; children: React.ReactNode }) => <div className={de ? 'puerta con-atleta' : 'puerta'}>
   <aside data-c={color}><A href="/"><Marca /></A><Figura pose={pose} rastro={4} de={de} sobre={color ?? 'naranja'} /></aside>
   <main>{children}<Pie /></main>
@@ -72,7 +70,8 @@ export function CrearPerfil() {
       <Llave valor={rk} cambiar={setRk} ayuda="Se ven tu alias y tus calorías, calculadas como si todos pesaran 70 kg. Lo podés cambiar cuando quieras.">Aparecer en el ranking público</Llave>
       <Boton type="submit" className="b-grande" disabled={alias.length < 3} hacer={async () => {
         await rpc('crear_perfil', { p_alias: alias, p_en_ranking: rk, p_color: color, p_pose: 'correr', p_zona: Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Argentina/Buenos_Aires' })
-        await rpc('actualizar_perfil', { p_cambios: look }).catch(fallo)
+        // La contextura grande llega con la 0009: si esa base todavía no la conoce, queda la más parecida.
+        await rpc('actualizar_perfil', { p_cambios: look }).catch(e => look.cuerpo === 'c' ? rpc('actualizar_perfil', { p_cambios: { ...look, cuerpo: 'b' } }) : Promise.reject(e)).catch(fallo)
         // Lo primero es cargar algo y ver cuánto suma. Quien vino por una invitación va a la invitación.
         if (!/^\/[ip]\//.test(guardado.leer('destino') ?? '')) guardado.poner('destino', '/cargar')
         refrescar()
@@ -86,10 +85,10 @@ export const ElegirColor = ({ color, setColor }: { color: string; setColor: (c: 
 export const ElegirPose = ({ pose, setPose }: { pose: string; setPose: (p: string) => void }) =>
   <Elegir etiqueta="Tu deporte" clase="figuras" valor={pose} cambiar={setPose} opciones={FIGURAS.map(([p, n]) => ({ id: p as string, nombre: <><Icono pose={p} /><i className="solo-lector">{n}</i></> }))} />
 /** Contextura y peinado, cada opción con la otra ya puesta. */
-export function ElegirLook({ look, cambiar }: { look: Look; cambiar: (c: { cuerpo?: string; pelo?: number }) => void }) {
+export function ElegirLook({ look, cambiar, grande = true }: { look: Look; grande?: boolean; cambiar: (c: { cuerpo?: string; pelo?: number }) => void }) {
   const cuerpo = look.cuerpo ?? 'a', pelo = look.cuerpo ? look.pelo ?? 0 : 4
   return <>
-    <Elegir etiqueta="Contextura" clase="cuerpos" valor={cuerpo} cambiar={c => cambiar({ cuerpo: c, pelo })} opciones={CUERPOS.map(([id, n]) => ({ id: id as string, nombre: <><Cuadro pose="correr" de={{ ...look, cuerpo: id, pelo }} /><i className="solo-lector">{n}</i></> }))} />
+    <Elegir etiqueta="Contextura" clase="cuerpos" valor={cuerpo} cambiar={c => cambiar({ cuerpo: c, pelo })} opciones={CUERPOS.filter(c => grande || c[0] !== 'c').map(([id, n]) => ({ id: id as string, nombre: <><Cuadro pose="correr" de={{ ...look, cuerpo: id, pelo }} /><i className="solo-lector">{n}</i></> }))} />
     <Elegir etiqueta="Peinado" clase="peinados" valor={pelo} cambiar={p => cambiar({ cuerpo, pelo: p })} opciones={PEINADOS.map(([id, n]) => ({ id: id as number, nombre: <><Retrato pose="correr" de={{ cuerpo, pelo: id }} /><i>{n}</i></> }))} />
   </>
 }

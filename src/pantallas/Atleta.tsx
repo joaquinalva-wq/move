@@ -21,7 +21,7 @@ export default function Atleta() {
     <section className="atleta-escena" data-c={yo.color}><h1>Tu atleta</h1><Figura pose={yo.pose} de={yo} sobre={yo.color} titulo="Tu atleta en movimiento" /><div className="atleta-alias"><Avatar de={yo} tam={52} /><p><b>{yo.alias}</b>Así te ven los demás</p></div></section>
     <div className="atleta-datos">
       {completo && <>
-        <section><h2>Contextura y peinado</h2><ElegirLook look={yo} cambiar={cambiar} /></section>
+        <section><h2>Contextura y peinado</h2><ElegirLook look={yo} cambiar={cambiar} grande={(yo.base ?? 0) >= 9} /></section>
         <section><div className="titulo"><h2>Ropa</h2><A href="/niveles">Ver niveles</A></div><p>{proxima ? `Cada nivel suma una. La próxima es la ${proxima.nombre.toLowerCase().replace('naranja move', 'naranja')}.` : 'Tenés el ropero completo.'}</p>
           <fieldset className="ropero"><legend className="solo-lector">Ropa</legend>{ROPAS.map(r => { const falta = r.nivel > nivel
             return <label key={r.id} className={falta ? 'falta' : ''}><input type="radio" name="ropa" disabled={falta} checked={(yo.ropa ?? 'naranja') === r.id} onChange={() => cambiar({ ropa: r.id })} /><span><Cuadro pose="correr" de={yo} ropa={r.id} /><b>{r.nombre}</b><small>{falta ? <><Lock />Nivel {r.nivel}</> : r.nivel > 1 ? 'Ganada' : 'De entrada'}</small></span></label> })}</fieldset>

@@ -60,3 +60,12 @@
 | 56 | El consejo sale de lo que cada uno hizo o va a hacer | Qué comer importa antes o después de moverse, no en abstracto. Si no hay nada cargado ni planeado, va uno general distinto por día, siempre con la fuente a la vista. |
 | 57 | Avisos de mensajes y planes, con tope de tres por día y silencio de 22 a 8 | Sin aviso, un mensaje de aliento se lee dos días tarde. Con demasiados, la gente los apaga todos. El de una hora antes sale siempre: es una cita con otros. La señal viaja vacía y el celular le pregunta a MOVE qué mostrar: ningún nombre pasa por Google ni Apple. |
 | 58 | Copia de respaldo diaria en el Drive de la casilla, sin los mensajes | El plan gratuito de Supabase no trae copias y perder el historial mata la constancia. Los mensajes quedan afuera: son privados y no hacen falta para volver a empezar. |
+| 59 | El plan de 4 semanas parte de lo que cada uno viene haciendo | Un plan igual para todos aburre a unos y corre a otros. Va hacia los 150 minutos de la OMS; quien ya está ahí suma una hora, y de 300 en adelante se sostiene. No llegar no quita nada |
+| 60 | Récords contra uno mismo, por deporte | Superar a otro depende del otro; superarse, no. Hace falta haber hecho ese deporte dos veces antes, porque la primera vez todo sería récord. Ritmo y potencia piden 20 minutos |
+| 61 | En el grupo se destaca por días y por mejora, no por calorías | Para eso ya está el ranking. Así puede aparecer quien camina todos los días o quien duplicó lo suyo |
+| 62 | Quien carga desde un plan queda unido con los demás sin confirmar | Ya habían dicho que iban. El código sigue para lo que no se planeó |
+| 63 | Tu mes, contado de a una idea por pantalla | Se mira en medio minuto y se comparte. Suma cuánto falta para cada insignia |
+| 64 | Cada deporte con su gesto y una tercera contextura | Un remate de vóley dibujado como tenis le quita sentido a la figura. Que más personas se reconozcan vale el peso de las imágenes |
+| 65 | El panel de empresas y colegios da solo totales, desde 5 personas | Quien organiza necesita saber si funciona, no quién se movió. Con menos de 5 se podría deducir |
+| 66 | La pantalla grande muestra solo a quien aceptó el ranking general | La ve cualquiera que pase por ahí, no solo el grupo |
+| 67 | Todo lo anterior en un solo archivo de base, la 0009 | Se pega una vez y no seis |

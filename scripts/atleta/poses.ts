@@ -66,6 +66,7 @@ function llegar(a: P, b: P, l1: number, l2: number, lado: 1 | -1): Par {
 const onda = (p: number, f = 0) => Math.sin((p + f) * 2 * Math.PI)
 
 const zancada = c({ t: 15, h: 8, alto: 9, fp: [64, 2], bp: [-34, -78], fb: [-58, 32], bb: [46, 132], o: [62, -58, 13] })
+const ronda = (f: (p: number) => Cuadro, g: (q: Cuadro, p: number) => Partial<Cuadro>) => (p: number): Cuadro => { const q = f(p); return { ...q, ...g(q, p) } }
 const paso = c({ t: 11, h: 6, alto: 0, fp: [12, -8], bp: [24, -98], fb: [-12, 78], bb: [0, 84], o: [60, -52, 13] })
 const andar = c({ t: 4, h: 2, fp: [25, 14], bp: [-20, -36], fb: [-26, -6], bb: [24, 42], o: [54, -62, 13] })
 const andar2 = c({ t: 3, h: 1, alto: 1, fp: [3, -3], bp: [10, -34], fb: [-4, 14], bb: [2, 18], o: [54, -58, 13] })
@@ -146,6 +147,52 @@ export const POSES: Record<string, Pose> = {
     c({ t: 40, h: 20, x: -8, fp: [56, -18], bp: [-52, -74], fb: [-64, -86], bb: [66, 84], o: [66, -46, 13] }),
     c({ t: 30, h: 16, x: -4, fp: [40, -14], bp: [18, -58], fb: [10, 40], bb: [-6, 30], o: [66, -52, 13] })]),
     extra: j => ({ atras: [{ c: 'a', d: disco(j.pieF.x - 5, j.pieF.y + 7, 4) }, { c: 'a', d: disco(j.pieF.x + 12, j.pieF.y + 7, 4) }] }) },
+  basquet: { ms: 1040, quieto: 0.02, cuadro: ronda(ciclo([
+    c({ t: 22, h: 8, alto: 5, x: -8, fp: [58, -2], bp: [-26, -68], fb: [34, 84], bb: [-34, 40] }), c({ t: 20, h: 8, x: -8, fp: [16, -8], bp: [26, -84], fb: [30, 92], bb: [-8, 62] }),
+    c({ t: 22, h: 8, alto: 5, x: -8, fp: [-26, -68], bp: [58, -2], fb: [34, 84], bb: [24, 88] }), c({ t: 20, h: 8, x: -8, fp: [26, -84], bp: [16, -8], fb: [30, 92], bb: [-8, 62] })]), (_, p) => {
+    const k = Math.abs(Math.sin(p * 2 * Math.PI)), cae = 1 - k // 0 en el piso, 1 en la mano
+    return { fb: [30 + 8 * cae, 74 + 26 * (1 - k)], o: [38, 51 - 58 * (1 - (1 - Math.abs(Math.cos(p * 2 * Math.PI))) ** 1.7), 9.5] } }) },
+  remate: { ms: 1700, quieto: 0.5, cuadro: ronda(ciclo([
+    c({ t: 30, h: 0, x: -14, fp: [62, -30], bp: [40, -46], fb: [-50, -30], bb: [-46, -26] }),
+    c({ t: 2, h: -14, x: -10, alto: 14, fp: [16, -18], bp: [-14, -40], fb: [150, 215], bb: [138, 160] }),
+    c({ t: 6, h: -8, x: -8, alto: 26, fp: [8, -46], bp: [-26, -80], fb: [164, 158], bb: [70, 100] }),
+    c({ t: 26, h: 4, x: -6, alto: 8, fp: [30, -10], bp: [6, -30], fb: [54, 40], bb: [-20, 20] })]), (_, p) => {
+    const g = 0.5, k = p < g ? p / g : (p - g) / (1 - g)
+    return p < g ? { o: [6 + 14 * k, -128 + 6 * k * k, 9 * Math.min(1, k * 3)] } : { o: [20 + 66 * k, -122 + 92 * k * k + 28 * k, 9 * Math.min(1, (1 - k) * 3.5)] } }) },
+  hockey: { ms: 900, quieto: 0, cuadro: ciclo([
+    c({ t: 44, h: 26, alto: 4, x: -26, fp: [66, -4], bp: [-22, -66], fb: [20, 40], bb: [20, 40], o: [62, 57, 4.4] }), c({ t: 42, h: 26, x: -26, fp: [30, -22], bp: [34, -80], fb: [20, 40], bb: [20, 40], o: [68, 57, 4.4] }),
+    c({ t: 44, h: 26, alto: 4, x: -26, fp: [-22, -66], bp: [66, -4], fb: [20, 40], bb: [20, 40], o: [62, 57, 4.4] }), c({ t: 42, h: 26, x: -26, fp: [34, -80], bp: [30, -22], fb: [20, 40], bb: [20, 40], o: [68, 57, 4.4] })]) },
+  rugby: { ms: 760, quieto: 0, cuadro: ronda(ciclo([zancada, paso, espejo(zancada), espejo(paso)]), q => ({ t: q.t + 9, h: q.h + 6, fb: [6, 104] })) },
+  soga: { ms: 620, quieto: 0.5, cuadro: p => { const k = (1 - Math.cos(p * 2 * Math.PI)) / 2
+    return c({ t: 4, h: 0, x: 0, alto: 11 * k, fp: [16 - 12 * k, -16 + 8 * k], bp: [16 - 12 * k, -18 + 4 * k], fb: [-8, 62], bb: [-8, 62] }) } },
+  flexion: { ms: 2000, quieto: 0, cuadro: p => {
+    const k = (1 - Math.cos(p * 2 * Math.PI)) / 2, pie = { x: -70, y: 52 }, alto = 41 - 24 * k, g = Math.asin(alto / 111) / R
+    const cad = { x: pie.x + 71 * Math.cos(g * R), y: pie.y - 71 * Math.sin(g * R) }, hom = { x: pie.x + 111 * Math.cos(g * R), y: pie.y - 111 * Math.sin(g * R) }
+    return c({ t: 90 - g, h: 70, cadera: [cad.x, cad.y], fp: [-(90 - g), -(90 - g)], bp: [-(90 - g), -(90 - g)], fb: llegar(hom, { x: 36, y: 57 }, L.brazo, L.ante, -1), bb: llegar(hom, { x: 36, y: 57 }, L.brazo, L.ante, -1) }) } },
+  marcial: { ms: 1500, quieto: 0.5, cuadro: ciclo([
+    c({ t: 6, h: 6, x: -16, fp: [28, -2], bp: [-22, -36], fb: [40, 142], bb: [22, 132] }), c({ t: -8, h: 4, x: -14, fp: [104, -6], bp: [4, -8], fb: [36, 138], bb: [30, 130] }),
+    c({ t: -30, h: 0, x: -14, fp: [116, 114], bp: [-5, -7], fb: [-24, 20], bb: [52, 138] }), c({ t: -10, h: 4, x: -14, fp: [88, -4], bp: [2, -10], fb: [30, 134], bb: [30, 130] })]) },
+  kayak: { ms: 2300, quieto: 0.62, cuadro: p => c({ t: 12 + 3 * onda(p * 2), h: 4, cadera: [-14, 34], fp: [104, 74], bp: [104, 74], fb: [40, 90], bb: [40, 90] }) },
+  sup: { ms: 2300, quieto: 0.1, cuadro: p => { const k = (1 - Math.cos(p * 2 * Math.PI)) / 2
+    return c({ t: 14 + 16 * k, h: 8, x: -6, fp: [22, -14], bp: [16, -20], fb: [60, 70], bb: [60, 70] }) } },
+  surf: { ms: 2600, quieto: 0.2, cuadro: p => c({ t: 30 + 6 * onda(p), h: 4, x: -8, fp: [58 + 7 * onda(p), -32 - 5 * onda(p)], bp: [58 + 7 * onda(p), -32 - 5 * onda(p)], fb: [30, 60], bb: [30, 60] }) },
+  skate: { ms: 1900, quieto: 0.7, cuadro: p => { const k = Math.max(0, Math.sin(p * 2 * Math.PI - Math.PI)), a = 52 + 12 * onda(p, 0.12) * (1 - k)
+    return c({ t: 26, h: 4, x: -6, alto: 13, fp: [a + 10 * k, -28 - 16 * k], bp: [a + 10 * k, -28 - 16 * k], fb: [30, 60], bb: [30, 60] }) } },
+  esqui: { ms: 1900, quieto: 0.3, cuadro: p => c({ t: 46 + 4 * onda(p), h: 22, x: -12, fp: [58 + 7 * onda(p), -26 - 5 * onda(p)], bp: [54 + 7 * onda(p, 0.12), -28 - 5 * onda(p, 0.12)], fb: [40, 74], bb: [44, 80] }) },
+  bate: { ms: 1900, quieto: 0.06, cuadro: ciclo([
+    c({ t: 12, h: 8, x: -10, fp: [22, -10], bp: [18, -16], fb: [30, 90], bb: [30, 90] }), c({ t: 14, h: 8, x: -8, fp: [28, -12], bp: [20, -20], fb: [30, 90], bb: [30, 90] }),
+    c({ t: 6, h: 6, x: -6, fp: [20, -4], bp: [18, -26], fb: [30, 90], bb: [30, 90] }), c({ t: 10, h: 8, x: -9, fp: [22, -10], bp: [18, -18], fb: [30, 90], bb: [30, 90] })]) },
+  escalar: { ms: 3200, quieto: 0.1, cuadro: p => c({ t: 8, h: -14, cadera: [-2 + 2 * onda(p * 2), 14], fp: [60, -20], bp: [60, -20], fb: [120, 160], bb: [120, 160] }) },
+  sendero: { ms: 1300, quieto: 0, cuadro: ronda(ciclo([andar, andar2, espejo(andar), espejo(andar2)]), q => ({ t: q.t + 10, h: q.h + 6, fp: [q.fp[0] * 1.12 + 3, q.fp[1]], fb: [q.fb[0] * 0.8 + 8, q.fb[1] * 0.5 + 60], bb: [q.bb[0] * 0.8 + 8, q.bb[1] * 0.5 + 60] })) },
+  vertical: { ms: 3600, quieto: 0.25, cuadro: p => { const k = onda(p)
+    return c({ t: 180 + 2 * onda(p, 0.2), h: 196, cadera: [0, -30], fp: [180 - 34 * k, 180 - 40 * k], bp: [180 + 34 * k, 180 + 40 * k], fb: [0, 0], bb: [0, 0] }) } },
+  estirar: { ms: 5200, quieto: 0.5, cuadro: p => { const k = (1 - Math.cos(p * 2 * Math.PI)) / 2
+    return c({ t: 6 + 50 * k, h: 4 + 52 * k, cadera: [-40, 53], fp: [90, 91], bp: [90, 91], fb: [172 - 84 * k, 178 - 90 * k], bb: [168 - 80 * k, 176 - 88 * k] }) } },
+  pilates: { ms: 4200, quieto: 0.5, cuadro: p => { const k = (1 - Math.cos(p * 2 * Math.PI)) / 2, g = 108 + 24 * k
+    return c({ t: -58 + 24 * k, h: -30 + 24 * k, cadera: [-16, 52], fp: [g, g], bp: [g, g], fb: [92 + 26 * k, 94 + 28 * k], bb: [92 + 26 * k, 94 + 28 * k] }) } },
+  taichi: { ms: 7000, quieto: 0.5, cuadro: ciclo([
+    c({ t: 2, h: 2, x: -20, fp: [34, 14], bp: [22, -34], fb: [28, 100], bb: [30, 84] }), c({ t: 2, h: 0, x: -10, fp: [40, 0], bp: [0, -40], fb: [64, 118], bb: [52, 104] }),
+    c({ t: 6, h: 2, x: -2, fp: [52, -4], bp: [-34, -42], fb: [82, 96], bb: [70, 90] }), c({ t: 2, h: 0, x: -10, fp: [40, 4], bp: [0, -40], fb: [50, 84], bb: [40, 72] })]) },
 }
 function ovalo(p: P, a: number, l: number, w: number) {
   const b = ir(p, a, -l), d = ir(p, a, l)

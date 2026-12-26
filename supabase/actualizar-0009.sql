@@ -252,6 +252,14 @@ begin
     'dias', (select jsonb_agg(coalesce((select sum(a.minutos)::int from app.actividades a join app.grupo_miembros m on m.usuario = a.usuario and m.grupo = p_grupo where a.fecha = d::date), 0) order by d) from generate_series(s::timestamp, (s + 6)::timestamp, interval '1 day') d));
 end $$;
 
+-- ───────────── Figuras nuevas y tercera contextura ─────────────
+update app.deportes d set pose = v.pose from (values
+  ('huerta','barrer'), ('limpieza','barrer'), ('caballo','caminar'), ('basquet','basquet'), ('handball','basquet'), ('voley','remate'), ('beach_voley','remate'), ('hockey','hockey'), ('rugby','rugby'), ('softbol','bate'),
+  ('marciales','marcial'), ('hiit','flexion'), ('calistenia','flexion'), ('soga','soga'), ('kayak','kayak'), ('sup','sup'), ('surf','surf'), ('skate','skate'), ('esqui','esqui'), ('senderismo','sendero'), ('escalada','escalar'),
+  ('pilates','pilates'), ('gimnasia','vertical'), ('taichi','taichi'), ('estirar','estirar')) v(id, pose) where d.id = v.id;
+alter table app.perfiles drop constraint perfiles_cuerpo_check, add constraint perfiles_cuerpo_check check (cuerpo in ('a','b','c'));
+select app.parche('public.actualizar_perfil', 'not in (''a'',''b'')', 'not in (''a'',''b'',''c'')');
+
 -- ───────────── Respaldo, datos propios y permisos ─────────────
 select app.parche('app.del_respaldo', 'externas,relojes', 'externas,relojes,programas');
 select app.parche('public.exportar_datos', '''planes'', (select', '''programa'', (select to_jsonb(g) - ''usuario'' from app.programas g where g.usuario = u),

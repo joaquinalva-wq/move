@@ -62,6 +62,7 @@ Se crea con la casilla nueva, así no toca ninguno de tus proyectos actuales.
 | [actualizar-0006.sql](../supabase/actualizar-0006.sql) | Calorías en lugar de XP, e intensidad por distancia, vatios o qué hiciste | El número grande del inicio dice **kcal** |
 | [actualizar-0007.sql](../supabase/actualizar-0007.sql) | Garmin automático para quien lo conecte | En **Yo > Ajustes > Tu reloj**, el botón muestra el paso a paso |
 | [actualizar-0008.sql](../supabase/actualizar-0008.sql) | Avisos de mensajes y de planes, y copia de respaldo. Después hay que [volver a pegar el script](#si-el-script-ya-estaba-andando-actualizarlo) | En **Yo > Ajustes** aparece **Avisos en el celular**, con cuatro llaves |
+| [actualizar-0009.sql](../supabase/actualizar-0009.sql) | Tu plan de 4 semanas, récords, tu mes, planes que se cargan juntos, tercera contextura, y panel y pantalla grande para empresas y colegios | En **Yo** aparece **Tu plan de 4 semanas** |
 
 1. Abrí el archivo en GitHub y tocá **Copy raw file**.
 2. En Supabase, **SQL Editor**, consulta nueva: pegalo entero y tocá **Run**. Si avisa que hay operaciones destructivas, confirmá: cambia funciones, no borra ninguna actividad.

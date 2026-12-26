@@ -23,5 +23,14 @@ export function ropaSobre(ropa = 'naranja', fondo = 'blanco') {
 }
 export const ropaDe = (id: string) => ROPAS.find(x => x.id === id) ?? ROPAS[0]
 
-export const CUERPOS = [['a', 'Contextura fina'], ['b', 'Contextura ancha']] as const
+export const CUERPOS = [['a', 'Contextura fina'], ['b', 'Contextura ancha'], ['c', 'Contextura grande']] as const
 export const PEINADOS = [[0, 'Al ras'], [1, 'Corto'], [2, 'Rulos'], [3, 'Rodete'], [4, 'Cola'], [5, 'Melena']] as const
+
+/** El gesto de cada deporte desde la 0009. Una prueba controla que coincida con la base. */
+export const MEJOR: Record<string, string> = { huerta: 'barrer', limpieza: 'barrer', caballo: 'caminar', basquet: 'basquet', handball: 'basquet', voley: 'remate', beach_voley: 'remate', hockey: 'hockey', rugby: 'rugby', softbol: 'bate',
+  marciales: 'marcial', hiit: 'flexion', calistenia: 'flexion', soga: 'soga', kayak: 'kayak', sup: 'sup', surf: 'surf', skate: 'skate', esqui: 'esqui', senderismo: 'sendero', escalada: 'escalar', pilates: 'pilates', gimnasia: 'vertical', taichi: 'taichi', estirar: 'estirar' }
+
+/** Los gestos que cada persona puede elegir para su atleta. */
+export const FIGURAS = [['correr', 'Correr'], ['caminar', 'Caminar'], ['patada', 'Fútbol'], ['raqueta', 'Raqueta'], ['bici', 'Bici'], ['nadar', 'Nadar'], ['fuerza', 'Fuerza'], ['basquet', 'Básquet'], ['remate', 'Vóley'], ['hockey', 'Hockey'], ['rugby', 'Rugby'], ['yoga', 'Yoga'],
+  ['baile', 'Bailar'], ['pilates', 'Pilates'], ['flexion', 'Flexiones'], ['soga', 'Soga'], ['boxeo', 'Boxeo'], ['marcial', 'Artes marciales'], ['sendero', 'Senderismo'], ['escalar', 'Escalada'], ['trepar', 'Subir'], ['patinar', 'Patinar'], ['skate', 'Skate'], ['remo', 'Remo'],
+  ['kayak', 'Kayak'], ['sup', 'Stand up paddle'], ['surf', 'Surf'], ['esqui', 'Esquí'], ['golf', 'Golf'], ['bate', 'Sóftbol'], ['vertical', 'Gimnasia'], ['taichi', 'Tai chi'], ['estirar', 'Estirar'], ['salto', 'Saltar']] as const

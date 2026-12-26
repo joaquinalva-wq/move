@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useRef, type CSSProperties, type SyntheticEvent } from 'react'
 import atletas from './atletas.json'
-import { ropaDe, ropaSobre, type Ropa } from './ropas'
+import { MEJOR, ropaDe, ropaSobre, type Ropa } from './ropas'
 import { BASE } from './ruta'
 
 /** El atleta de MOVE. Las imágenes salen de `npm run atleta` (scripts/atleta). Por deporte y contextura hay una tira de 24
@@ -50,8 +50,7 @@ export function Cuadro({ pose, i, de, sobre, ropa, className = '' }: Vestido & {
   } as CSSProperties}>{h && <u style={{ backgroundImage: `url(${h})` }} />}</i>
 }
 
-/** Actividades cuya figura del catálogo no las representa bien. */
-const MEJOR: Record<string, string> = { huerta: 'barrer', limpieza: 'barrer', caballo: 'caminar' }
+/** La figura de cada actividad que cambió desde el catálogo original. La base la tiene igual desde la 0009; esto la adelanta. */
 export const poseDe = (deporte: string, pose: string) => MEJOR[deporte] ?? pose
 
 // Pocas tiras a la vez en memoria: una decodificada pesa bastante en un celular.

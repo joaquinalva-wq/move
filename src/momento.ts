@@ -1,14 +1,15 @@
-import { fmt, horas, plural, UN } from './comunes'
-import { cargarPlan, cuandoPlan, empieza, termina, van, type Comunidad, type Plan, type Resumen } from './comunidad'
+import { fecha, fmt, horas, plural, UN } from './comunes'
+import { cargarPlan, cuandoPlan, empieza, termina, van, type Comunidad, type Plan, type Resumen, type ResumenMes } from './comunidad'
 import type { DatosInicio } from './pantallas/Inicio'
 import type { Reglas } from './reglas'
 
 /** Lo más importante para decirle a la persona ahora mismo. Una sola cosa, con sus números. */
 export interface Momento { texto: string; detalle?: string; href?: string }
 
-export function momento(d: DatosInicio, r: Reglas, com?: Comunidad, resumen?: Resumen, ahora = new Date()): Momento {
+export function momento(d: DatosInicio, r: Reglas, com?: Comunidad, resumen?: Resumen, mes?: ResumenMes, ahora = new Date()): Momento {
   const hora = ahora.toTimeString().slice(0, 5), activo = r.dia_activo_minutos, hoy = d.semana.find(x => x.fecha === d.hoy), quieto = (hoy?.minutos ?? 0) < activo
   if (!d.xp) return { texto: 'Diez minutos y arrancás', detalle: `Una caminata corta ya cuenta como un día en movimiento.` }
+  if (mes?.actividades) return { texto: `Tu ${fecha(mes.inicio, { month: 'long' })} está listo`, detalle: `${plural(mes.dias, 'día', 'días')} en movimiento y ${fmt(mes.xp)} ${UN}. Mirá cómo fue.`, href: '/mes' }
   if (resumen?.actividades) return { texto: 'Tu semana está lista', detalle: `${plural(resumen.dias, 'día', 'días')} en movimiento y ${fmt(resumen.xp)} ${UN}. Miralo en medio minuto.`, href: '/semana' }
 
   const con = (p: Plan) => { const otros = van(p).filter(x => x.id !== d.id); return otros.length ? ` con ${otros[0].alias}${otros.length > 1 ? ` y ${otros.length - 1} más` : ''}` : '' }

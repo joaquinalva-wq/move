@@ -5,7 +5,7 @@ import { deflateRawSync } from 'node:zlib'
 import vm from 'node:vm'
 import { claveDe, datoDe, deporteDe, leerReloj } from '../src/reloj'
 import { armarConector } from '../src/conector'
-import { ROPAS } from '../src/ropas'
+import { FIGURAS, MEJOR, ROPAS } from '../src/ropas'
 import { base } from './ayuda'
 
 const texto = (t: string) => new TextEncoder().encode(t), INICIO = Date.parse('2026-12-20T13:00:00Z')
@@ -74,6 +74,9 @@ test('la web y la base coinciden en deportes, distancia del reloj y ropa', async
   }
   const ropas = (await db.query('select * from app.ropas')).rows as any[]
   assert.deepEqual(ropas.map(x => [x.id, x.nivel]).sort(), ROPAS.map(x => [x.id, x.nivel]).sort())
+  const poses = Object.keys(JSON.parse(readFileSync(new URL('../src/atletas.json', import.meta.url), 'utf8')))
+  for (const { id, pose } of (await db.query('select id, pose from app.deportes')).rows as any[]) { assert.equal(MEJOR[id] ?? pose, pose, id); assert.ok(poses.includes(pose), pose) }
+  for (const [p] of FIGURAS) assert.ok(poses.includes(p), p)
 })
 
 /** Corre el conector real, como en Google, con Garmin y MOVE simulados. mover: qué contesta MOVE a cada lista. */

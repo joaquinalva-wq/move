@@ -31,6 +31,9 @@ const Mensajes = lazy(() => import('./pantallas/Mensajes').then(m => ({ default:
 const ConPersona = lazy(() => import('./pantallas/Mensajes').then(m => ({ default: m.ConPersona })))
 const Garmin = lazy(() => import('./pantallas/Garmin'))
 const Semana = lazy(() => import('./pantallas/Semana'))
+const Mes = lazy(() => import('./pantallas/Mes'))
+const Panel = lazy(() => import('./pantallas/Panel').then(m => ({ default: m.Panel })))
+const PantallaGrande = lazy(() => import('./pantallas/Tv').then(m => ({ default: m.PantallaGrande })))
 const Programa = lazy(() => import('./pantallas/Programa'))
 
 export interface Perfil { id: string; alias: string; color: string; pose: string; xp: number; racha: number; nivel: Nivel; peso_kg: number | null; en_ranking: boolean; comparte: 'todos' | 'grupos' | 'nadie'; recordatorio: boolean; es_admin: boolean; estado: string; avisos: { clave: string | null; hora: number | null }
@@ -91,9 +94,10 @@ function Marco({ camino }: { camino: string }) {
   useEnvioPendientes()
   // Al volver a la app se actualiza todo: pudo pasar algo mientras estaba en segundo plano.
   useEffect(() => { const v = () => { if (document.visibilityState === 'visible') refrescar() }; document.addEventListener('visibilitychange', v); addEventListener('online', v); return () => { document.removeEventListener('visibilitychange', v); removeEventListener('online', v) } }, [])
-  const activa = { grupos: juntos, grupo: juntos, competencia: juntos, i: juntos, plan: juntos, mensajes: juntos, p: 'cargar', persona: 'ranking', metas: 'yo', ajustes: 'yo', admin: 'yo', atleta: 'yo', niveles: 'yo', garmin: 'yo', semana: 'inicio', programa: 'inicio' }[s] ?? s
+  const activa = { grupos: juntos, grupo: juntos, competencia: juntos, i: juntos, plan: juntos, mensajes: juntos, p: 'cargar', persona: 'ranking', metas: 'yo', ajustes: 'yo', admin: 'yo', atleta: 'yo', niveles: 'yo', garmin: 'yo', semana: 'inicio', mes: 'yo', programa: 'inicio', panel: juntos }[s] ?? s
   const pantalla = s === 'cargar' ? <Cargar /> : s === 'ranking' ? <Ranking /> : s === 'grupos' ? <Grupos /> : s === 'grupo' ? <Grupo id={x} key={x} /> : s === 'competencia' ? <Competencia id={x} key={x} />
-    : s === 'i' ? <Invitacion codigo={x} /> : s === 'p' ? <Partido codigo={x} /> : s === 'metas' ? <Metas /> : s === 'yo' ? <Yo /> : s === 'persona' ? <Persona id={x} key={x} /> : s === 'ajustes' ? <Ajustes /> : s === 'atleta' ? <Atleta /> : s === 'niveles' ? <Niveles /> : s === 'garmin' ? <Garmin /> : s === 'semana' ? <Semana /> : s === 'programa' ? <Programa /> : s === 'planes' ? <Planes /> : s === 'plan' ? x === 'nuevo' ? <PlanNuevo /> : <PlanUno id={x} key={x} /> : s === 'mensajes' ? x ? <ConPersona id={x} key={x} /> : <Mensajes /> : s === 'admin' ? <Admin /> : <Inicio />
+    : s === 'i' ? <Invitacion codigo={x} /> : s === 'p' ? <Partido codigo={x} /> : s === 'metas' ? <Metas /> : s === 'mes' ? <Mes mes={x} key={x} /> : s === 'yo' ? <Yo /> : s === 'persona' ? <Persona id={x} key={x} /> : s === 'ajustes' ? <Ajustes /> : s === 'atleta' ? <Atleta /> : s === 'niveles' ? <Niveles /> : s === 'garmin' ? <Garmin /> : s === 'semana' ? <Semana /> : s === 'panel' ? <Panel id={x} key={x} /> : s === 'programa' ? <Programa /> : s === 'planes' ? <Planes /> : s === 'plan' ? x === 'nuevo' ? <PlanNuevo /> : <PlanUno id={x} key={x} /> : s === 'mensajes' ? x ? <ConPersona id={x} key={x} /> : <Mensajes /> : s === 'admin' ? <Admin /> : <Inicio />
+  if (s === 'tv') return <Suspense fallback={<Esperando />}><PantallaGrande id={x} key={x} /></Suspense>
   return <div className="marco">
     <nav className="nav" aria-label="Principal">
       <A href="/inicio" className="nav-marca"><Marca /></A>

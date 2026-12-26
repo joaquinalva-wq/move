@@ -44,7 +44,7 @@ Si cambia una migración, la base de prueba se rearma sola y se pierden sus dato
 | `supabase/plantillas/` | Mail con el código |
 | `supabase/local/` | Solo para pruebas. Nunca en Supabase |
 | `supabase/instalar.sql` | Las migraciones en un solo archivo. Se genera con `npm run sql` |
-| `supabase/actualizar-0005.sql` a `actualizar-0008.sql` | Lo mismo, para una base que ya está andando. Uno por cada migración posterior a la instalación |
+| `supabase/actualizar-0005.sql` a `actualizar-0009.sql` | Lo mismo, para una base que ya está andando. Uno por cada migración posterior a la instalación |
 | `src/frases.json` | 24 frases textuales de deportistas argentinos, con medio y enlace. Las usan el inicio y el aviso |
 | `src/comunidad.ts` | Mensajes sin leer, planes próximos, desafío y lo que llegó del reloj, en una sola consulta |
 | `src/reloj.ts` | Lee archivos FIT, TCX, GPX y ZIP en el dispositivo |
@@ -110,7 +110,7 @@ Dos caminos que terminan en las mismas reglas:
 
 ## Web nueva con base anterior
 
-La web se publica sola; la base se actualiza a mano. Por eso las pantallas nuevas preguntan con `useNueva()` si la base ya tiene la 0005 y, si no, muestran lo de antes. La unidad también la dice la base: `yo()` devuelve `unidad` desde la 0006, y mientras no venga la app sigue mostrando XP y suave, medio y fuerte. Lo mismo con Garmin: sin la 0007, `yo()` no trae `reloj` y la pantalla ofrece solo el archivo. Y con los avisos: sin la 0008 no trae `avisa` y Ajustes ofrece solo el aviso diario.
+La web se publica sola; la base se actualiza a mano. Por eso las pantallas nuevas preguntan con `useNueva()` si la base ya tiene la 0005 y, si no, muestran lo de antes. La unidad también la dice la base: `yo()` devuelve `unidad` desde la 0006, y mientras no venga la app sigue mostrando XP y suave, medio y fuerte. Lo mismo con Garmin: sin la 0007, `yo()` no trae `reloj` y la pantalla ofrece solo el archivo. Y con los avisos: sin la 0008 no trae `avisa` y Ajustes ofrece solo el aviso diario. Desde la 0009, `yo()` dice en `base` qué número de actualización tiene: lo nuevo se muestra con `(yo.base ?? 0) >= 9`.
 
 ## La sesión
 

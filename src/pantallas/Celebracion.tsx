@@ -6,6 +6,7 @@ import { hacer, MODO_PRUEBA, motorDatos, refrescar, rpc, useDatos } from '../dat
 import { useYo, type Nivel } from '../Adentro'
 import { avisar, Avatar, Boton, compartir, copiar, Estrellas, fmt, Gigante, guardado, Hoja, horas, plural, reducido, UN } from '../comunes'
 import { consejo } from '../despues'
+import { festejo, rastroDe } from '../festejo'
 import { Cuadro, Figura, poseDe, type Look } from '../Figura'
 import { Insignia } from '../Insignia'
 import { esCelular, useInstalacion } from '../instalacion'
@@ -43,6 +44,11 @@ export function Celebracion() {
   return fijar ? <Instalar primera alCerrar={() => { guardado.poner('instalar', 'visto'); setFijar(false) }} /> : null
 }
 
+/** El atleta del deporte cargado, que entra a su manera: el que corre llega corriendo, el que salta cae, el que hace yoga aparece despacio. */
+function Entra({ pose, n, ...x }: { pose: string; n: number; sobre: string; ropa?: string }) {
+  const { entrada } = festejo(pose)
+  return <Figura pose={pose} ritmo={entrada === 'calma' ? 1 : 1.2} rastro={rastroDe(entrada, n)} className={'entra-' + entrada} {...x} />
+}
 /** Tres festejos según lo que pasó: sumar es una hoja breve; un logro ocupa la pantalla; subir de nivel la da vuelta. */
 function Fiesta({ r, cerrar }: { r: Resultado; cerrar: () => void }) {
   const d = useRef<HTMLDialogElement>(null), yo = useYo(), { datos: cat } = useDatos<Catalogo>('catalogo'), [partido, setPartido] = useState(false), [puesta, setPuesta] = useState(false)
@@ -50,12 +56,13 @@ function Fiesta({ r, cerrar }: { r: Resultado; cerrar: () => void }) {
   const marcas = r.ganado > 0 ? r.marcas ?? [] : [], marca = marcas[0], dice = (m: MarcaNueva, v: number) => decirMarca(m.clase, v, r.actividad.deporte).join(' ').trim()
   const logro = racha ? 'racha' : r.record ? 'record' : r.metas.length ? 'meta' : r.insignias.length ? 'insignia' : marcas.length ? 'marca' : null, clase = subio ? 'nivel' : logro ? 'logro' : 'suma'
   const ropa = subio && yo.cuerpo !== undefined ? ROPAS.find(x => x.nivel === n.orden) : undefined
-  useEffect(() => { const x = d.current!; if (!x.open) x.showModal(); vibrar(clase === 'suma' ? [18] : clase === 'logro' ? [30, 60, 30] : [40, 60, 40, 60, 140]); return () => x.close() }, [])
+  useEffect(() => { const x = d.current!; if (!x.open) x.showModal(); x.querySelector<HTMLElement>('.b-grande')?.focus({ preventScroll: true }); vibrar(clase === 'suma' ? [18] : clase === 'logro' ? [30, 60, 30] : [40, 60, 40, 60, 140]); return () => x.close() }, [])
   const nombre: Record<string, string> = { actividad: `${r.actividad.nombre}, ${horas(r.actividad.minutos)}`, dia: 'Día en movimiento', juntos: 'Hecho con alguien', meta: 'Meta cumplida', desafio: 'Desafío del grupo' }
   const desde = subio ? 0 : n.hasta ? (r.antes - n.desde) / (n.hasta - n.desde) : 1, hasta = n.hasta ? (r.ahora - n.desde) / (n.hasta - n.desde) : 1
+  const pose = poseDe(r.actividad.deporte, r.actividad.pose)
   const titulo = subio ? n.nombre : logro === 'racha' ? `${r.racha} días seguidos` : logro === 'record' ? 'Tu mejor semana' : logro === 'meta' ? 'Meta cumplida' : logro === 'insignia' ? r.insignias[0].nombre : logro === 'marca' ? nombreMarca(marca.clase, r.actividad.deporte)
-    : r.racha > 1 ? `${r.racha} días de racha` : 'Sumaste'
-  const c = consejo(r.actividad, cat), pose = poseDe(r.actividad.deporte, r.actividad.pose)
+    : r.racha > 1 ? `${r.racha} días de racha` : festejo(pose).dice
+  const c = consejo(r.actividad, cat)
   if (partido) return <JugarJuntos actividad={r.actividad} alCerrar={cerrar} />
   const compartirla = () => compartirTarjeta({ alias: yo.alias, de: yo, pose, negra: subio, detalle: `${r.actividad.nombre}, ${horas(r.actividad.minutos)}`,
     ...(subio ? { numero: String(n.orden), unidad: 'Nivel', titulo: n.nombre, detalle: n.lema } : logro === 'racha' ? { numero: String(r.racha), unidad: 'días seguidos', titulo: 'Racha' } : logro === 'record' ? { numero: fmt(r.record![1]), unidad: UN + ' en la semana', titulo } : logro === 'marca' ? { numero: decirMarca(marca.clase, marca.valor, r.actividad.deporte)[0], unidad: decirMarca(marca.clase, marca.valor, r.actividad.deporte)[1] || r.actividad.nombre.toLowerCase(), titulo } : { numero: '+' + fmt(r.ganado), unidad: UN, titulo: logro ? titulo : r.actividad.nombre, detalle: logro ? undefined : horas(r.actividad.minutos) }) })
@@ -66,17 +73,17 @@ function Fiesta({ r, cerrar }: { r: Resultado; cerrar: () => void }) {
   return <dialog ref={d} className={'fiesta ' + clase} aria-label={titulo} onCancel={e => { e.preventDefault(); cerrar() }} onClick={e => { if (e.target === d.current && clase === 'suma') cerrar() }}>
     <div className="fiesta-dentro">
       {clase === 'suma' ? <>
-        <div className="suma-tapa"><Gigante valor={r.ganado} desde={0} antes="+" max={150} /><Figura pose={pose} ritmo={1.2} rastro={3} sobre="naranja" /></div>
+        <div className="suma-tapa"><Gigante valor={r.ganado} desde={0} antes="+" max={150} /><Entra pose={pose} n={3} sobre="naranja" /></div>
         <h2>{titulo}</h2>
       </> : clase === 'nivel' ? <>
         <p className="nivel-numero" aria-hidden="true">{n.orden}</p>
-        <Figura pose={pose} ritmo={1.2} rastro={5} sobre="negro" ropa={puesta ? ropa?.id : undefined} />
+        <Entra pose={pose} n={5} sobre="negro" ropa={puesta ? ropa?.id : undefined} />
         <div className="nivel-nombre"><h2>{n.nombre}</h2><p>{n.lema}</p></div>
       </> : <>
         {logro === 'racha' ? <div className="logro-racha" aria-hidden="true">{Array.from({ length: Math.min(7, r.racha) }, (_, i) => <span key={i} style={{ '--i': i } as any}><Cuadro pose="correr" i={i * 3} sobre="naranja" /></span>)}</div>
-          : logro === 'record' ? <><Figura pose={pose} ritmo={1.2} rastro={5} sobre="naranja" /><div className="logro-record"><p><span>Tu mejor semana hasta hoy</span><i style={{ '--v': r.record![0] / r.record![1] } as any} /><b>{fmt(r.record![0])}</b></p><p><span>Esta</span><i style={{ '--v': 1 } as any} /><b>{fmt(r.record![1])}</b></p></div></>
-          : logro === 'marca' ? <><Figura pose={pose} ritmo={1.2} rastro={5} sobre="naranja" /><div className="logro-record"><p><span>Tu récord anterior</span><i style={{ '--v': marca.antes / marca.valor } as any} /><b>{dice(marca, marca.antes)}</b></p><p><span>Ahora</span><i style={{ '--v': 1 } as any} /><b>{dice(marca, marca.valor)}</b></p></div></>
-          : logro === 'meta' ? <><Figura pose={pose} ritmo={1.2} rastro={5} sobre="naranja" />{r.metas.map((m, i) => <Estrellas key={i} n={m.estrellas} />)}</>
+          : logro === 'record' ? <><Entra pose={pose} n={5} sobre="naranja" /><div className="logro-record"><p><span>Tu mejor semana hasta hoy</span><i style={{ '--v': r.record![0] / r.record![1] } as any} /><b>{fmt(r.record![0])}</b></p><p><span>Esta</span><i style={{ '--v': 1 } as any} /><b>{fmt(r.record![1])}</b></p></div></>
+          : logro === 'marca' ? <><Entra pose={pose} n={5} sobre="naranja" /><div className="logro-record"><p><span>Tu récord anterior</span><i style={{ '--v': marca.antes / marca.valor } as any} /><b>{dice(marca, marca.antes)}</b></p><p><span>Ahora</span><i style={{ '--v': 1 } as any} /><b>{dice(marca, marca.valor)}</b></p></div></>
+          : logro === 'meta' ? <><Entra pose={pose} n={5} sobre="naranja" />{r.metas.map((m, i) => <Estrellas key={i} n={m.estrellas} />)}</>
           : <div className="logro-insignia"><Insignia id={r.insignias[0].id} /></div>}
         <h2>{titulo}</h2>
         {logro === 'insignia' && <p>{r.insignias[0].detalle}</p>}

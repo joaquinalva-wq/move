@@ -17,7 +17,9 @@ Ejemplo: correr 5 km en 30 minutos son 10 km/h, 9,3 MET: 8,3 × 70 × 0,5 = **29
 
 1. Quien cargó genera un código. 2. La otra persona se suma y carga lo suyo. 3. Quien creó confirma.
 
-Las dos actividades quedan marcadas como hechas juntos y cuentan para las insignias. No cambia las calorías de nadie.
+Si lo que hicieron estaba en **Planes**, no hace falta código: cada uno lo carga desde el plan con un toque y quedan unidos solos, porque ya habían dicho que iban.
+
+Las actividades quedan marcadas como hechas juntos y cuentan para las insignias. No cambia las calorías de nadie.
 
 ## Metas
 
@@ -41,6 +43,35 @@ Reglas para que las estrellas valgan:
 - Una sola meta por período. "Repetir" la vuelve a crear en cada uno.
 - Si se borra una actividad y la meta deja de cumplirse, las estrellas se van.
 - No llegar nunca descuenta.
+
+## Tu plan de 4 semanas
+
+Un camino con minutos y días de fuerza por semana. Parte del promedio de las últimas semanas completas de cada uno (hasta cuatro) y sube en cuatro pasos iguales. Los minutos se cuentan como la OMS: moderados, y los intensos valen doble.
+
+| Viene haciendo por semana | La cuarta semana llega a |
+|---|---|
+| Menos de 150 minutos | 150 (el punto de partida es 30 como mínimo) |
+| 150 a 300 | Una hora más, hasta 300 |
+| 300 o más | 300: se trata de sostener |
+
+- Fuerza: de 1 a 2 días por semana, o 2 desde el principio para quien ya los hace.
+- De lunes a miércoles empieza esa misma semana; de jueves a domingo, el lunes siguiente.
+- La persona elige cuántos días reparte (2 a 6). Uno por vez: empezar otro reemplaza al anterior.
+- No suma calorías ni resta nada. Llegar a los minutos de la última semana da la insignia **Cuatro semanas**.
+- Es una propuesta de MOVE apoyada en las cantidades de la OMS, no una indicación médica.
+
+## Récords propios
+
+Por deporte: más tiempo, más distancia, mejor ritmo, más potencia y más calorías. Se festejan al cargar. Hace falta haber hecho ese deporte al menos dos veces antes. Ritmo y potencia cuentan desde los 20 minutos. No dan calorías.
+
+## Destacados del grupo
+
+Cada lunes, sobre la semana terminada, si se movieron dos personas o más:
+
+- **Quien más días se movió**, desde 3. Si empatan, aparecen hasta tres.
+- **Quien más creció respecto de sí mismo:** al menos 10 minutos por encima de su promedio de las cuatro semanas anteriores, con actividad en dos de ellas.
+
+No se muestra quién hizo menos.
 
 ## Niveles
 
@@ -66,7 +97,7 @@ Días activos seguidos. Un día de descanso por semana no la corta y el día de 
 
 ## Insignias
 
-Arrancaste · Tres en la semana · Semana entera (racha 7) · Ya es costumbre (racha 30) · De a dos · Siempre hay equipo (10 compartidas) · Curioso (5 deportes) · Todoterreno (10) · Diez, cincuenta y cien horas · Semana recomendada (150 minutos equivalentes) · Lo dijiste, lo hiciste (primera meta) · Diamante (meta de 5 estrellas) · Empuje de grupo (desafío de la semana). Una vez ganadas, no se pierden.
+Arrancaste · Tres en la semana · Semana entera (racha 7) · Ya es costumbre (racha 30) · De a dos · Siempre hay equipo (10 compartidas) · Curioso (5 deportes) · Todoterreno (10) · Diez, cincuenta y cien horas · Semana recomendada (150 minutos equivalentes) · Lo dijiste, lo hiciste (primera meta) · Diamante (meta de 5 estrellas) · Empuje de grupo (desafío de la semana) · Cuatro semanas (tu plan). Una vez ganadas, no se pierden. Las que faltan muestran cuánto falta.
 
 ## Desafío de la semana
 
@@ -80,6 +111,10 @@ Lo cumple el grupo entero, no una persona contra otra. Hace falta un grupo de do
 | 4 | Que n personas se muevan al menos dos días |
 
 Al cumplirse, quien aportó una actividad esa semana gana la insignia **Empuje de grupo**. No se pierde por lo que borre otra persona.
+
+## Tu mes
+
+Los primeros días de cada mes, el anterior contado de a una idea por pantalla: calorías, días, deportes, con quién y qué se ganó. Se compara con el mes previo; si está en curso, a la misma altura. Las semanas recomendadas se cuentan en el mes en que terminan.
 
 ## Ligas
 

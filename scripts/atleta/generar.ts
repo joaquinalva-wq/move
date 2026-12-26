@@ -1,5 +1,6 @@
 // npm run atleta            → rehace todas las imágenes del atleta en public/atleta
 // npm run atleta -- minis   → rehace solo las versiones livianas, a partir de las imágenes que ya están
+// npm run atleta -- <poses> grande → solo la contextura grande de esas poses (sin poses, de todas), sin tocar las otras dos
 // npm run atleta -- prueba  → una lámina con todas las poses, para mirar (no toca public)
 import { spawn } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -23,9 +24,9 @@ await cdp('Page.navigate', { url: pathToFileURL(join(import.meta.dirname, 'lienz
 const cerrar = async () => { await cdp('Browser.close'); await espera(500); nav.kill(); process.exit() }
 // Versión liviana de cada tira: es la que se ve en chico, y la que aparece primero mientras llega la grande.
 const CHICA = 0.55
-async function achicar(pose: string, f: any) {
+async function achicar(pose: string, f: any, cuerpos = 'abc') {
   f.mw = Math.round(f.w * CHICA); f.mh = Math.round(f.h * CHICA); let kb = 0
-  for (const c of 'ab') for (const [cual, q] of [['', 0.62], ['-ropa', 0.4], ...[1, 2, 3, 4, 5].map(h => [h, 0.5])] as [string, number][]) {
+  for (const c of cuerpos) for (const [cual, q] of [['', 0.62], ['-ropa', 0.4], ...[1, 2, 3, 4, 5].map(h => [h, 0.5])] as [string, number][]) {
     const a = `public/atleta/${pose}-${c}${cual}`
     if (!existsSync(a + '.webp')) throw new Error('Falta ' + a)
     const b = Buffer.from(await ev(`(async()=>{const i=await createImageBitmap(await(await fetch('data:image/webp;base64,${readFileSync(a + '.webp').toString('base64')}')).blob()),c=new OffscreenCanvas(${f.mw * f.cols},${f.mh * Math.ceil(f.n / f.cols)}),x=c.getContext('2d');x.imageSmoothingQuality='high';for(let k=0;k<${f.n};k++){const X=k%${f.cols},Y=Math.floor(k/${f.cols});x.drawImage(i,X*${f.w},Y*${f.h},${f.w},${f.h},X*${f.mw},Y*${f.mh},${f.mw},${f.mh})}return webp(c,${q})})()`), 'base64')
@@ -35,7 +36,7 @@ async function achicar(pose: string, f: any) {
 }
 if (process.argv[2] === 'minis') {
   const f = JSON.parse(readFileSync('src/atletas.json', 'utf8'))
-  for (const p of process.argv[3] ? process.argv.slice(3) : Object.keys(POSES)) console.log(p, await achicar(p, f[p]), 'KB las doce')
+  for (const p of process.argv[3] ? process.argv.slice(3) : Object.keys(POSES)) console.log(p, await achicar(p, f[p]), 'KB en total')
   writeFileSync('src/atletas.json', JSON.stringify(f, null, 1) + '\n'); await cerrar()
 }
 const t0 = Date.now(); console.log('placa', await ev('armar()'), Date.now() - t0, 'ms')
@@ -43,7 +44,7 @@ const tw = Date.now(); await ev(`cuadro(${JSON.stringify({ ...cuadro3d('correr',
 
 const poses = Object.keys(POSES), arg = process.argv.slice(2)
 if (arg[0] === 'prueba') {
-  const cual = arg[1] ? arg[1].split(',') : poses, T = Number(arg[2] ?? 320), n = Number(arg[3] ?? 1), F = cual.flatMap(p => Array.from({ length: n }, (_, i) => ({ ...cuadro3d(p, POSES[p].quieto + i / n), caja: [-104, -84, 208] })))
+  const cual = arg[1] ? arg[1].split(',') : poses, T = Number(arg[2] ?? 320), n = Number(arg[3] ?? 1), cuerpo = arg[5] ? Number(arg[5]) : undefined, F = cual.flatMap(p => Array.from({ length: n }, (_, i) => ({ ...cuadro3d(p, POSES[p].quieto + i / n, cuerpo), caja: [-104, -84, 208] })))
   const col = Math.min(5, F.length)
   const b = await ev(`(async()=>{const F=${JSON.stringify(F)},c=new OffscreenCanvas(${col * T},${Math.ceil(F.length / col) * T}),x=c.getContext('2d');for(let i=0;i<F.length;i++){const X=i%${col}*${T},Y=Math.floor(i/${col})*${T};x.fillStyle=['#fff','#0b0b0c','#ff5200'][i%3];x.fillRect(X,Y,${T},${T});x.drawImage(await cuadro(F[i],${T},${T},2,0),X,Y)}return webp(c,.92)})()`)
   const s = await ev(`(async()=>{const i=await createImageBitmap(await(await fetch('data:image/webp;base64,${b}')).blob());const c=document.createElement('canvas');c.width=i.width;c.height=i.height;c.getContext('2d').drawImage(i,0,0);return c.toDataURL('image/png').split(',')[1]})()`)
@@ -58,19 +59,21 @@ if (arg[0] === 'peinados') {
 const N = 24, COLS = 6, VISTA = [-120, -90, 240], SAL = 'public/atleta', NARANJA = '#ff5200'
 mkdirSync(SAL, { recursive: true })
 const guarda = async (nombre: string, x: string, q: number) => { const b = Buffer.from(await ev(`(async()=>webp(await ${x},${q}))()`), 'base64'); writeFileSync(`${SAL}/${nombre}.webp`, b); return Math.round(b.length / 1024) }
-const lista = arg.filter(x => x !== 'iconos').length ? arg.filter(x => x !== 'iconos') : poses, ficha: Record<string, any> = (() => { try { return JSON.parse(readFileSync('src/atletas.json', 'utf8')) } catch { return {} } })()
-// Cada pose sale en dos contexturas (a, b) y con seis peinados. Los peinados son tiras aparte, que se apoyan encima: así
+const lista = arg.some(x => POSES[x]) ? arg.filter(x => POSES[x]) : poses, soloGrande = arg.includes('grande'), ficha: Record<string, any> = (() => { try { return JSON.parse(readFileSync('src/atletas.json', 'utf8')) } catch { return {} } })()
+// Cada pose sale en tres contexturas (a, b, c) y con seis peinados. Los peinados son tiras aparte, que se apoyan encima: así
 // cada persona baja solo su cuerpo y su pelo.
 const PELOS = [1, 2, 3, 4, 5]
 for (const pose of lista) {
-  const todos = [1, 0].map(c => ({ F: Array.from({ length: N }, (_, i) => ({ ...cuadro3d(pose, i / N, c), caja: VISTA })), Q: { ...cuadro3d(pose, POSES[pose].quieto, c), caja: VISTA } }))
-  // un solo encuadre para las dos contexturas y todos los peinados
+  const cuerpos = soloGrande ? 'c' : 'abc', todos = [...cuerpos].map(x => ({ a: 1, b: 0, c: -1 })[x]!).map(c => ({ F: Array.from({ length: N }, (_, i) => ({ ...cuadro3d(pose, i / N, c), caja: VISTA })), Q: { ...cuadro3d(pose, POSES[pose].quieto, c), caja: VISTA } }))
+  // un solo encuadre para todas las contexturas y todos los peinados
   const m: number[][] = await ev(`(async()=>{const r=[];for(const f of ${JSON.stringify(todos.flatMap(t => t.F))})for(const peinado of [2,4])r.push(await medir({...f,peinado}));return r})()`)
   const a = [Math.min(...m.map(v => v[0])) - 2, Math.min(...m.map(v => v[1])) - 2, Math.max(...m.map(v => v[2])) + 2, Math.max(...m.map(v => v[3])) + 2]
-  const an = a[2] - a[0], al = a[3] - a[1], esc = (pose === 'correr' ? 640 : 520) / Math.max(al, an * 0.8), fw = Math.round(an * esc), fh = Math.round(al * esc), caja = [a[0], a[1], an]
+  if (soloGrande) { // las medidas de la tira ya están fijas: se ajusta el encuadre a esa proporción, apoyado abajo y centrado
+    const r = ficha[pose].w / ficha[pose].h, mas = Math.max(0, (a[3] - a[1]) * r - (a[2] - a[0])) / 2; a[0] -= mas; a[2] += mas; a[3] = a[1] + (a[2] - a[0]) / r }
+  const an = a[2] - a[0], al = a[3] - a[1], esc = (pose === 'correr' ? 640 : 520) / Math.max(al, an * 0.8), fw = soloGrande ? ficha[pose].w : Math.round(an * esc), fh = soloGrande ? ficha[pose].h : Math.round(al * esc), caja = [a[0], a[1], an]
   let kb: number[] = []
   for (const [i, { F, Q }] of todos.entries()) {
-    const n = pose + '-' + 'ab'[i], T = (peinado: number) => JSON.stringify(F.map(f => ({ ...f, caja, peinado })))
+    const n = pose + '-' + cuerpos[i], T = (peinado: number) => JSON.stringify(F.map(f => ({ ...f, caja, peinado })))
     kb.push(await guarda(n, `tira(${T(0)},${fw},${fh},${COLS},2)`, 0.62), await guarda(n + '-ropa', `tira(${T(0)},${fw},${fh},${COLS},2,1)`, 0.4))
     for (const h of PELOS) kb.push(await guarda(n + h, `tira(${T(h)},${fw},${fh},${COLS},2,2)`, 0.5))
     // retrato: cabeza y torso, para el avatar
@@ -82,7 +85,7 @@ for (const pose of lista) {
     kb.push(await guarda(pose + '-icono', `vestir(${JSON.stringify({ ...Q, caja: [(q[0] + q[2] - lado) / 2, (q[1] + q[3] - lado) / 2, lado] })},176,176,4,'${NARANJA}')`, 0.86))
   }
   ficha[pose] = { w: fw, h: fh, n: N, cols: COLS, ms: POSES[pose].ms, quieto: Math.round(POSES[pose].quieto * N) % N }
-  await achicar(pose, ficha[pose])
+  await achicar(pose, ficha[pose], cuerpos)
   writeFileSync('src/atletas.json', JSON.stringify(ficha, null, 1) + '\n'); console.log(pose, fw + 'x' + fh, kb.join(' '), 'KB', Date.now() - t0, 'ms')
 }
 await cerrar()

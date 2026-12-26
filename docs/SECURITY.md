@@ -15,6 +15,8 @@
 | Espiar los avisos al celular | La señal viaja vacía. El celular le pregunta a MOVE qué mostrar con la dirección que le dio su navegador, que es al azar y no se puede adivinar; se le contesta una sola vez. El aviso dice quién escribió, nunca qué. La base solo acepta direcciones de los servicios de Google, Apple, Mozilla y Microsoft |
 | Mensajes de desconocidos | Solo se escriben quienes comparten un grupo o un plan. 280 letras, 10 seguidos sin respuesta y 200 por día. Se bloquea a una persona o se apagan en Ajustes. Los desconocidos no pueden abrir una charla ni probando identificadores |
 | Saber dónde está alguien | La zona de un plan la escribe la persona. MOVE no pide la ubicación. El plan lo ven sus grupos, salvo que elija mostrarlo a todos, y quien tenga el enlace, que no se puede adivinar |
+| Que una empresa o un colegio vigile a su gente | El panel lo abre solo quien creó el grupo y trae totales, nunca nombres. Promedios, porcentajes y actividades viajan vacíos si salen de menos de 5 personas |
+| Exponer a alguien en la pantalla grande | Solo aparece quien aceptó el ranking general. Los demás suman al total sin nombre |
 | Datos del reloj | El archivo se lee en el dispositivo y no se sube. De Garmin viajan identificador, tipo, fecha, duración, velocidad, vatios e intensidad (suave, media o fuerte); nunca recorrido ni pulsaciones |
 | Cargar actividades a nombre de otro | `reloj` exige el código personal de 64 caracteres y solo carga en la cuenta que lo creó. En la base está su huella SHA-256. Se anula al desconectar o al copiar un conector nuevo |
 | Repositorio público | No contiene claves ni datos de personas. La seguridad está en la base, no en esconder el código |

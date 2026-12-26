@@ -68,12 +68,12 @@ El identificador guardado en la base no cambia; cambia el color que se ve.
 
 ## El atleta
 
-- Modelo 3D propio, sin rostro identificable: anteojos envolventes y vincha. Dos contexturas y seis peinados.
-- Son 16 gestos. `scripts/atleta/poses.ts` define cada uno y `npm run atleta` genera las tiras en `public/atleta/` y las medidas en `src/atletas.json`. `npm run atleta -- correr` rehace uno solo.
+- Modelo 3D propio, sin rostro identificable: anteojos envolventes y vincha. Tres contexturas (fina, ancha y grande) y seis peinados.
+- Son 35 gestos. `scripts/atleta/poses.ts` define cada uno y `npm run atleta` genera las tiras en `public/atleta/` y las medidas en `src/atletas.json`. `npm run atleta -- correr` rehace uno solo y `-- correr grande`, solo su contextura grande.
 - La tira viene en gris y una máscara aparte marca la ropa: el color se aplica en el navegador, así una sola imagen sirve para toda la ropa. Cada tira tiene una versión liviana (`-m`) para los tamaños chicos.
 - Si la ropa elegida no se despega del fondo, `ropaSobre` pone una lisa.
 - `Figura` anima, `Retrato` es el avatar, `Icono` la versión chica. `rastro` muestra las exposiciones anteriores.
-- `poseDe` elige el gesto de cada deporte.
+- `poseDe` elige el gesto de cada deporte (`MEJOR`, en `src/ropas.ts`).
 
 ## Medidas
 
@@ -85,10 +85,10 @@ Portada de 1240 px como máximo. El quiebre es a 900 px: debajo, navegación inf
 |---|---|
 | Portada | El atleta corre dejando rastro y cambia de deporte |
 | Así funciona | La escena queda fija y cambia con el desplazamiento |
-| Festejo | Tres intensidades: una carga común, un logro y un nivel nuevo. Las calorías cuentan hacia arriba y avanza el nivel |
+| Festejo | Tres intensidades: una carga común, un logro y un nivel nuevo. Las calorías cuentan hacia arriba y avanza el nivel. La entrada depende del deporte (`src/festejo.ts`). Un récord se dice con el valor nuevo y el anterior |
 | Inicio | La semana en siete exposiciones: las llenas son los días con actividad |
 | Consejo del día | El plato se sirve o el vaso se llena una sola vez, al aparecer. El agua es celeste: el naranja sigue siendo solo energía |
-| Frases | Pasan solas; se detienen al tocarlas o al apretar pausa |
+| Frases | Pasan solas; se detienen al tocarlas o al apretar pausa. A pantalla completa, una por vez |
 | Ranking | Las filas se acomodan y marcan cuántos puestos cambió cada una |
 | Pantallas | Entrada corta, sin demorar la lectura |
 
@@ -97,6 +97,21 @@ Curva `cubic-bezier(.16,1,.3,1)`. Con **reducir movimiento** activado, el atleta
 ## Calendario de planes
 
 Día grande en condensada, hora y zona arriba de todo. El bloque lleva el color y el atleta de quien propone, así se reconoce a la persona antes de leer. Dos vistas: por día y por persona.
+
+Los filtros van en una sola fila que se desliza y solo aparecen si hay algo que filtrar. Lo que ya pasó y falta cargar va primero, con el botón naranja.
+
+## Plan, récords y mes
+
+- **Plan de 4 semanas:** una escalera de cuatro escalones. La altura son los minutos de esa semana y el relleno, lo hecho.
+- **Récords:** el número grande y, al lado, cuándo fue. Sin medallas ni podios: es contra uno mismo.
+- **Destacados:** el atleta de cada persona y una frase con su dato. Nunca una lista ordenada.
+- **Tu mes:** pantallas llenas en naranja, blanco y negro, una idea en cada una. Se pasan tocando, deslizando o con las flechas; nunca solas.
+
+## Empresas y colegios
+
+- **Panel:** título, cuatro totales y un gráfico por pregunta, cada uno con su tabla para leer los números.
+- **Papel:** el informe sale en dos hojas A4 y el afiche en una, en blanco y negro con un solo acento. Lo que solo sirve en pantalla no se imprime.
+- **Pantalla grande:** fondo negro, letras para leer a cuatro metros, escenas que rotan. El QR queda siempre a la vista.
 
 ## Datos
 

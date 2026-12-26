@@ -22,16 +22,20 @@ De quien camina diez minutos a quien entrena todos los días. Primero personas s
 | Ingreso | Google o código por mail, sin contraseña. Alias, deporte, contextura y color. Se elige ahí si aparecer en el ranking |
 | Cargar | 50 deportes; distancia o vatios si los hay, y si no, qué hiciste; minutos, hasta 7 días atrás. Muestra las calorías antes de guardar y festeja después |
 | Reloj | Archivo FIT, TCX o GPX de cualquier reloj, para todos. Garmin automático, opcional, con tutorial en la app: deporte, tiempo e intensidad, cada hora y desde la inscripción |
-| Hecho juntos | Quien cargó comparte código, enlace o QR; la otra persona carga lo suyo; quien creó confirma. Queda la marca y cuenta para insignias |
+| Hecho juntos | Quien cargó comparte código, enlace o QR; la otra persona carga lo suyo; quien creó confirma. Si estaba en un plan, alcanza con cargarlo desde ahí. Queda la marca y cuenta para insignias |
 | Metas | Semana, mes y año, por días o por minutos. Una a cinco estrellas según exigencia. Opción de repetirla en cada período |
-| Progreso | 7 niveles de 5 pasos con su camino, racha con descanso semanal, 15 insignias |
-| Atleta propio | Dos contexturas, seis peinados, deporte, color y ropa que se gana al subir de nivel |
+| Progreso | 7 niveles de 5 pasos con su camino, racha con descanso semanal, 16 insignias que muestran cuánto falta |
+| Tu plan de 4 semanas | Minutos y fuerza por semana, a partir de lo que cada uno viene haciendo, hacia lo que recomienda la OMS |
+| Récords propios | Por deporte: tiempo, distancia, ritmo, potencia y calorías. Se festejan al cargar |
+| Tu mes | El mes contado de a una idea por pantalla, con imagen para compartir |
+| Atleta propio | Tres contexturas, seis peinados, 35 gestos para que cada deporte tenga el suyo, color y ropa que se gana al subir de nivel |
 | Estadísticas | Calorías, tiempo, días, deportes, minutos equivalentes de la OMS y fuerza. Las de otros, si comparten |
 | Ranking | Público, por grupo y tu liga de la semana (hasta 12 personas de ritmo parecido); semana, mes, año o total; por calorías, minutos o días. Muestra quién subió y cuánto falta para pasar al de arriba |
-| Planes | Qué vas a hacer, qué día, a qué hora y en qué zona. Calendario por día y por persona, con botón para sumarse y enlace para compartir |
+| Planes | Qué vas a hacer, qué día, a qué hora y en qué zona. Calendario por día y por persona, con filtros, botón para sumarse, enlace para compartir y para llevarlo al calendario del celular. Al terminar se carga con un toque |
 | Mensajes | Aliento uno a uno entre quienes comparten grupo o plan. Se bloquea y se apaga |
 | Desafío de la semana | Un objetivo que el grupo cumple entre todos, distinto cada semana |
-| Grupos | Públicos o privados, con enlace y QR. Tipo grupo o empresa. Novedades, aplausos y total entre todos |
+| Grupos | Públicos o privados, con enlace y QR. Tipo grupo, empresa o colegio. Novedades, aplausos, total entre todos y quiénes se destacaron en la semana |
+| Empresas y colegios | Para quien creó el grupo: panel con totales desde 5 personas, informe de dos hojas, mensaje listo y afiche con QR. Para todos: pantalla grande que se actualiza sola |
 | Competencias | Individuales o en equipos de 2, 3 o 4, con fechas, por calorías |
 | Primeros pasos | En el inicio, uno por vez: cargar algo, fijar la app, activar los avisos, ponerse una meta y sumar a alguien |
 | Motivación propia | Esta semana contra la pasada a la misma altura y contra la mejor; frases textuales de deportistas argentinos que van pasando, cada una con su fuente; resumen de la semana los lunes |
@@ -62,6 +66,6 @@ Pagos, planes de alimentación, conexión con Garmin en un toque (depende de que
 
 ## Pendiente del dueño
 
-1. Correr la actualización de la base ([parte C](PUESTA_EN_MARCHA.md)).
+1. Correr las actualizaciones de la base que falten ([parte C](PUESTA_EN_MARCHA.md)).
 2. Hacer revisar las bases por un abogado antes de vender a empresas (ver [seguridad](SECURITY.md#aspectos-legales)).
 3. Decidir el nombre definitivo y el dominio.
