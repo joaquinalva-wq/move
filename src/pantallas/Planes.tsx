@@ -1,13 +1,14 @@
 import { useMemo, useState } from 'react'
-import { ArrowLeft, ArrowRight, CalendarPlus, Check, MapPin, MessageCircle, Plus, Share2, Trash2 } from 'lucide-react'
+import { ArrowLeft, ArrowRight, CalendarPlus, Check, MapPin, ChevronDown, MessageCircle, Plus, Repeat, Share2, Smartphone, Trash2 } from 'lucide-react'
 import { hacer, useDatos } from '../datos'
 import { A, enlace, ir, useRuta } from '../ruta'
-import { avisar, Avatar, Boton, compartir, Confirmar, Elegir, Esperando, Fallo, fecha, fmt, guardado, horas, plural, sumarDias, Vacio, UN } from '../comunes'
+import { avisar, Avatar, Boton, compartir, Confirmar, Elegir, Esperando, Fallo, fecha, fmt, guardado, Hoja, horas, plural, sumarDias, Vacio, UN } from '../comunes'
 import { Cuadro, Figura, poseDe } from '../Figura'
-import { cuandoPlan, lleno, van, type Ficha, type Plan } from '../comunidad'
+import { aGoogle, bajar } from '../calendario'
+import { cargarPlan, cuandoPlan, empieza, lleno, termina, van, type Ficha, type Plan } from '../comunidad'
 import { useYo } from '../Adentro'
 import { kcalDe, opcionesDe } from '../reglas'
-import { ElegirDeporte } from './Cargar'
+import { ElegirDeporte, pelar } from './Cargar'
 import { Juntos } from './Juntos'
 import { PlanFila } from './PlanFila'
 import type { Catalogo } from './Inicio'
@@ -15,21 +16,25 @@ import type { Catalogo } from './Inicio'
 const hoyLocal = () => new Date().toLocaleDateString('sv')
 const mayus = (s: string) => s[0].toUpperCase() + s.slice(1)
 const diaLargo = (f: string, hoy: string) => f === hoy ? 'Hoy' : f === sumarDias(hoy, 1) ? 'Mañana' : mayus(fecha(f, { weekday: 'long', day: 'numeric', month: 'long' }))
+/** El mismo día de la semana, la próxima vez que caiga. */
+const proximo = (f: string, hoy: string) => { while (f <= hoy) f = sumarDias(f, 7); return f }
 const hora = (h: string) => h.replace(/^0/, '')
-/** El plan ya arrancó: se puede cargar. */
-const empezo = (p: Plan) => new Date(`${p.fecha}T${p.hora}`).getTime() < Date.now()
+const empezo = (p: Plan) => empieza(p) < Date.now()
 
 // ───────────── Calendario ─────────────
 export function Planes() {
-  const { datos: d, error, recargar } = useDatos<{ hoy: string; planes: Plan[] }>('planes'), yo = useYo(), [vista, setVista] = useState<'dias' | 'personas'>('dias'), [dia, setDia] = useState<string | null>(null)
+  const { datos: d, error, recargar } = useDatos<{ hoy: string; planes: Plan[] }>('planes'), yo = useYo(), [vista, setVista] = useState<'dias' | 'personas'>('dias'), [dia, setDia] = useState<string | null>(null), [filtro, setFiltro] = useState(LIBRE), filtra = filtro !== LIBRE
   if (!d) return error ? <Fallo error={error} recargar={recargar} /> : <Esperando />
-  const porVenir = d.planes.filter(p => p.fecha >= d.hoy), lista = dia ? d.planes.filter(p => p.fecha === dia) : porVenir, fechas = [...new Set(lista.map(p => p.fecha))]
+  const vistos = d.planes.filter(p => pasa(p, filtro)), hayPlanes = d.planes.some(p => p.fecha >= d.hoy), sinCargar = d.planes.filter(p => p.voy && p.cargue === false && termina(p) < Date.now())
+  const porVenir = vistos.filter(p => p.fecha >= d.hoy), lista = dia ? vistos.filter(p => p.fecha === dia) : porVenir, fechas = [...new Set(lista.map(p => p.fecha))]
   return <div className="ancho-app calendario-planes">
     <Juntos en="planes" />
     <div className="titulo"><h1>Planes</h1><A href="/plan/nuevo" className="b b-xp"><Plus />Armar un plan</A></div>
-    {!porVenir.length ? <section className="falta-gente"><Figura pose="patada" /><div><h2>El calendario está libre</h2><p>Contá qué vas a hacer, cuándo y en qué zona. Tus grupos lo ven y quien quiera se suma.</p></div></section> : <section>
+    {sinCargar.length > 0 && <section><h2>¿Lo hiciste?</h2><ul className="planes-l">{sinCargar.map(p => <PlanFila key={p.id} p={p} hoy={d.hoy} />)}</ul></section>}
+    {!hayPlanes ? <section className="falta-gente"><Figura pose="patada" /><div><h2>El calendario está libre</h2><p>Contá qué vas a hacer, cuándo y en qué zona. Tus grupos lo ven y quien quiera se suma.</p></div></section> : <section>
       <Elegir etiqueta="Ver" clase="mitades" valor={vista} cambiar={v => { setVista(v); setDia(null) }} opciones={[{ id: 'dias', nombre: 'Por día' }, { id: 'personas', nombre: 'Por persona' }]} />
-      {vista === 'dias' ? <Mes planes={d.planes} hoy={d.hoy} yo={yo.id} dia={dia} elegir={setDia} /> : <Personas planes={porVenir} hoy={d.hoy} yo={yo.id} />}
+      <Filtros planes={d.planes.filter(p => p.fecha >= d.hoy)} valor={filtro} cambiar={f => { setFiltro(f); setDia(null) }} />
+      {!porVenir.length && filtra ? <p>No hay planes así por ahora. <button type="button" className="enlace" onClick={() => setFiltro(LIBRE)}>Ver todos</button> o <A href="/plan/nuevo">armá el primero</A>.</p> : vista === 'dias' ? <Mes planes={vistos} hoy={d.hoy} yo={yo.id} dia={dia} elegir={setDia} /> : <Personas planes={porVenir} hoy={d.hoy} yo={yo.id} />}
     </section>}
     {vista === 'dias' && (porVenir.length > 0 || dia) && <section aria-live="polite">
       {dia && <div className="titulo"><h2>{diaLargo(dia, d.hoy)}</h2><Boton tipo="texto" onClick={() => setDia(null)}>Ver todos</Boton></div>}
@@ -37,6 +42,24 @@ export function Planes() {
       {fechas.map(f => <div key={f} className="planes-dia">{!dia && <h2>{diaLargo(f, d.hoy)}</h2>}<ul className="planes-l">{lista.filter(p => p.fecha === f).map(p => <PlanFila key={p.id} p={p} hoy={d.hoy} conFecha={false} />)}</ul></div>)}
     </section>}
   </div>
+}
+const LIBRE = { deporte: '', zona: '', cuando: '' }
+const CUANDO: Record<string, [string, (p: Plan) => boolean]> = {
+  semana: ['Lunes a viernes', p => !finde(p)], finde: ['Fin de semana', p => finde(p)],
+  manana: ['A la mañana', p => p.hora < '12:00'], tarde: ['A la tarde', p => p.hora >= '12:00' && p.hora < '19:00'], noche: ['A la noche', p => p.hora >= '19:00'] }
+const finde = (p: Plan) => [0, 6].includes(new Date(p.fecha + 'T12:00:00Z').getUTCDay())
+/** "Parque Centenario, Palermo" se encuentra por el parque y por el barrio. */
+const lugares = (z: string) => z.split(/[,;/]| - /).map(x => x.trim()).filter(x => x.length > 1)
+const pasa = (p: Plan, f: typeof LIBRE) => (!f.deporte || p.deporte === f.deporte) && (!f.zona || pelar(p.zona).includes(pelar(f.zona))) && (!f.cuando || CUANDO[f.cuando][1](p))
+/** Aparecen cuando hay qué filtrar: con tres planes se ve todo de un vistazo. */
+function Filtros({ planes, valor, cambiar }: { planes: Plan[]; valor: typeof LIBRE; cambiar: (f: typeof LIBRE) => void }) {
+  const deportes = [...new Map(planes.map(p => [p.deporte, p.nombre]))].sort((a, b) => a[1].localeCompare(b[1])), veces = new Map<string, [string, number]>()
+  for (const p of planes) for (const l of lugares(p.zona)) veces.set(pelar(l), [veces.get(pelar(l))?.[0] ?? l, (veces.get(pelar(l))?.[1] ?? 0) + 1])
+  const zonas = [...veces.values()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 20)
+  if (planes.length < 4 && valor === LIBRE) return null
+  const uno = (k: keyof typeof LIBRE, nombre: string, l: [string, string][]) => l.length > 1 && <label className={valor[k] ? 'puesto' : ''}><span className="solo-lector">{nombre}</span>
+    <select value={valor[k]} onChange={e => { const f = { ...valor, [k]: e.target.value }; cambiar(Object.values(f).some(Boolean) ? f : LIBRE) }}><option value="">{nombre}</option>{l.map(([id, n]) => <option key={id} value={id}>{n}</option>)}</select><ChevronDown /></label>
+  return <div className="filtrar">{uno('deporte', 'Deporte', deportes)}{uno('zona', 'Zona', zonas.map(z => [z[0], z[0]]))}{uno('cuando', 'Cuándo', Object.entries(CUANDO).map(([k, v]) => [k, v[0]]))}</div>
 }
 /** De tres a diez semanas desde este lunes, según hasta cuándo haya planes. Cada plan lleva el color de quien lo armó. */
 function Mes({ planes, hoy, yo, dia, elegir }: { planes: Plan[]; hoy: string; yo: string; dia: string | null; elegir: (d: string | null) => void }) {
@@ -74,11 +97,11 @@ export function PlanNuevo() {
   const { datos: cat, error, recargar } = useDatos<Catalogo>('catalogo'), { consulta } = useRuta(), id = consulta.get('d'), f = consulta.get('f')
   if (!cat) return error ? <Fallo error={error} recargar={recargar} /> : <Esperando />
   const d = cat.deportes.find(x => x.id === id)
-  return <div className="ancho-app plan-nuevo">{d ? <Formulario key={d.id} d={d} cat={cat} dia={f} /> : <><header className="titulo"><h1>¿Qué vas a hacer?</h1></header><ElegirDeporte cat={cat} alElegir={x => ir(`/plan/nuevo?d=${x}${f ? '&f=' + f : ''}`, true)} /></>}</div>
+  return <div className="ancho-app plan-nuevo">{d ? <Formulario key={d.id} d={d} cat={cat} dia={f} antes={{ h: consulta.get('h'), m: Number(consulta.get('m')), z: consulta.get('z') }} /> : <><header className="titulo"><h1>¿Qué vas a hacer?</h1></header><ElegirDeporte cat={cat} alElegir={x => ir(`/plan/nuevo?d=${x}${f ? '&f=' + f : ''}`, true)} /></>}</div>
 }
-function Formulario({ d, cat, dia: pedido }: { d: Catalogo['deportes'][number]; cat: Catalogo; dia: string | null }) {
+function Formulario({ d, dia: pedido, antes }: { d: Catalogo['deportes'][number]; cat: Catalogo; dia: string | null; antes: { h: string | null; m: number; z: string | null } }) {
   const [hoy] = useState(hoyLocal), { datos: otros } = useDatos<{ planes: Plan[] }>('planes'), [dia, setDia] = useState(pedido && pedido >= hoy ? pedido : sumarDias(hoy, 1)), [mas, setMas] = useState(!!pedido && pedido > sumarDias(hoy, 13))
-  const [h, setH] = useState('19:00'), [min, setMin] = useState(60), [zona, setZona] = useState(guardado.leer('zona') ?? ''), [nota, setNota] = useState(''), [cupo, setCupo] = useState(CUPO[d.id] ?? 0), [alcance, setAlcance] = useState<'grupos' | 'todos'>('grupos')
+  const [h, setH] = useState(antes.h ?? '19:00'), [min, setMin] = useState(antes.m || 60), [zona, setZona] = useState(antes.z ?? guardado.leer('zona') ?? ''), [nota, setNota] = useState(''), [cupo, setCupo] = useState(CUPO[d.id] ?? 0), [alcance, setAlcance] = useState<'grupos' | 'todos'>('grupos')
   const dias = Array.from({ length: 14 }, (_, i) => sumarDias(hoy, i)), zonas = [...new Set((otros?.planes ?? []).map(p => p.zona))].filter(z => z !== zona).slice(0, 5)
   const tarde = new Date(`${dia}T${h || '00:00'}`).getTime() < Date.now()
   return <form className="apilar" onSubmit={e => e.preventDefault()}>
@@ -112,13 +135,9 @@ function Formulario({ d, cat, dia: pedido }: { d: Catalogo['deportes'][number]; 
 
 // ───────────── Uno solo ─────────────
 const invitar = (p: Plan, hoy: string) => compartir(`${p.es_mio ? 'Armé' : 'Voy a'} un plan en MOVE: ${p.nombre.toLowerCase()} ${cuandoPlan(p, hoy)}, en ${p.zona}. ¿Te sumás?`, enlace('plan=' + p.id))
-/** Abre el calendario de Google con el plan ya escrito. */
-function aGoogle(p: Plan) {
-  const de = new Date(`${p.fecha}T${p.hora}`), a = new Date(de.getTime() + p.minutos * 6e4), z = (x: Date) => x.toISOString().replace(/[-:]|\.\d+/g, '')
-  return 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: `${p.nombre} con ${p.es_mio ? 'MOVE' : p.creador.alias}`, dates: `${z(de)}/${z(a)}`, location: p.zona, details: [p.nota, enlace('plan=' + p.id)].filter(Boolean).join('\n') })
-}
+const cita = (p: Plan) => [p, `${p.nombre} con ${p.es_mio ? 'MOVE' : p.creador.alias}`, enlace('plan=' + p.id)] as const
 export function PlanUno({ id }: { id: string }) {
-  const { datos: p, error, recargar } = useDatos<Plan>('ver_plan', { p_id: id }), yo = useYo(), [borrar, setBorrar] = useState(false), hoy = hoyLocal()
+  const { datos: p, error, recargar } = useDatos<Plan>('ver_plan', { p_id: id }), yo = useYo(), [borrar, setBorrar] = useState(false), [agendar, setAgendar] = useState(false), hoy = hoyLocal()
   if (!p) return !error ? <Esperando /> : /ya no está|uuid/.test(error) ? <Vacio pose="caminar" titulo="Ese plan ya no está"><p>Puede que quien lo armó lo haya borrado.</p><A className="b" href="/planes">Ver el calendario</A></Vacio> : <Fallo error={error} recargar={recargar} />
   const paso = empezo(p), todos: Ficha[] = van(p), libres = p.cupo ? p.cupo - todos.length : null, sumar = (voy: boolean) => hacer('sumarse_plan', { p_id: p.id, p_voy: voy })
   return <div className="ancho-app plan-uno">
@@ -127,19 +146,27 @@ export function PlanUno({ id }: { id: string }) {
       <Figura pose={poseDe(p.deporte, p.pose)} de={p.creador} sobre={p.creador.color} rastro={innerWidth < 600 ? 1 : 2} /></header>
     {p.nota && <p className="plan-nota">{p.nota}{!p.es_mio && <small>{p.creador.alias}</small>}</p>}
     <div className="plan-acciones">
-      {paso && p.voy ? <A href={'/cargar?d=' + p.deporte} className="b b-xp b-grande">Ya lo hice, cargarlo<ArrowRight /></A>
-        : paso ? <p>Este plan ya empezó.</p>
+      {paso && p.voy && p.cargue ? <p className="plan-voy"><Check />Ya lo cargaste</p>
+        : paso && p.voy && p.fecha >= sumarDias(hoy, -7) ? <A href={cargarPlan(p)} className="b b-xp b-grande">Ya lo hice, cargarlo<ArrowRight /></A>
+        : paso ? <p>Este plan ya {termina(p) < Date.now() ? 'terminó' : 'empezó'}.</p>
         : !p.voy ? lleno(p) ? <p><b>El cupo está completo.</b> Podés armar otro parecido.</p> : <Boton tipo="xp" className="b-grande" hacer={async () => { await sumar(true); avisar(`Te sumaste. ${p.creador.alias} ya lo ve.`) }}>Me sumo</Boton>
         : <Boton className="b-grande" hacer={() => invitar(p, hoy)}><Share2 />Invitar</Boton>}
       {!paso && !p.voy && lleno(p) && <A className="b" href={'/plan/nuevo?d=' + p.deporte}>Armar otro</A>}
-      {!paso && <a className="b b-suave" href={aGoogle(p)} target="_blank" rel="noreferrer"><CalendarPlus />A mi Google Calendar</a>}
+      {!paso && <Boton tipo="suave" onClick={() => setAgendar(true)}><CalendarPlus />A mi calendario</Boton>}
+      {paso && p.voy && <A className="b b-suave" href={'/plan/nuevo?' + new URLSearchParams({ d: p.deporte, f: proximo(p.fecha, hoy), h: p.hora, m: String(p.minutos), z: p.zona })}><Repeat />Repetirlo</A>}
     </div>
-    <section><div className="titulo"><h2>{todos.length === 1 ? 'Por ahora va' : `Van ${todos.length}`}</h2>{libres !== null && !paso && <p>{libres ? `Queda${libres > 1 ? 'n' : ''} ${plural(libres, 'lugar', 'lugares')}` : 'Completo'}</p>}</div>
+    <section><div className="titulo"><h2>{todos.length === 1 && !paso ? 'Por ahora va' : paso ? `Iban ${todos.length}` : `Van ${todos.length}`}</h2>{paso && !!p.hicieron && <p>{p.hicieron === 1 ? 'Una persona ya lo cargó' : `${p.hicieron} ya lo cargaron`}</p>}{libres !== null && !paso && <p>{libres ? `Queda${libres > 1 ? 'n' : ''} ${plural(libres, 'lugar', 'lugares')}` : 'Completo'}</p>}</div>
       <ul className="lista">{todos.map(g => <li key={g.id}><A href={g.id === yo.id ? '/yo' : '/persona/' + g.id} className="lista-persona"><Avatar de={g} /><span><b>{g.id === yo.id ? 'Vos' : g.alias}</b>{g.id === p.creador.id && <small>Lo armó</small>}</span></A>{g.id !== yo.id && p.voy && <A href={'/mensajes/' + g.id} className="b b-texto"><MessageCircle />Escribirle</A>}</li>)}</ul>
       {p.es_mio && todos.length === 1 && !paso && <p>Mandale el enlace a quien quieras: quien lo abra ve el plan y se suma, aunque todavía no use MOVE.</p>}
     </section>
     {p.voy && !p.es_mio && !paso && <p className="plan-pie"><span className="plan-voy"><Check />Vas</span><Boton tipo="texto" hacer={async () => { await sumar(false); avisar('Listo, ya no figurás en el plan') }}>Al final no puedo</Boton></p>}
     {p.es_mio && <p className="plan-pie"><Boton tipo="texto" onClick={() => setBorrar(true)}><Trash2 />Borrar el plan</Boton></p>}
+    {agendar && <Hoja titulo="A mi calendario" clase="agendar" alCerrar={() => setAgendar(false)}>
+      <p>{mayus(cuandoPlan(p, hoy))}, en {p.zona}. Te avisa una hora antes.</p>
+      <Boton onClick={() => { bajar(...cita(p)); setAgendar(false); avisar('Abrí el archivo que se descargó y guardá la cita') }}><Smartphone />El del teléfono o la compu</Boton>
+      <a className="b b-suave" href={aGoogle(...cita(p))} target="_blank" rel="noreferrer" onClick={() => setAgendar(false)}><CalendarPlus />Google Calendar</a>
+      <p className="nota">El primero sirve para el calendario del iPhone, Samsung, Outlook y Mac.</p>
+    </Hoja>}
     {borrar && <Confirmar titulo="¿Borrar el plan?" texto={p.gente.length ? `Sale del calendario de todos. ${p.gente.length === 1 ? `Avisale a ${p.gente[0].alias}, que se había sumado` : `Avisales a las ${p.gente.length} personas que se habían sumado`}.` : 'Sale del calendario.'} si="Borrar" hacer={async () => { ir('/planes', true); await hacer('borrar_plan', { p_id: p.id }); avisar('Plan borrado') }} alCerrar={() => setBorrar(false)} />}
   </div>
 }

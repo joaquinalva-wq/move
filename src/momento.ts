@@ -1,5 +1,5 @@
 import { fmt, horas, plural, UN } from './comunes'
-import { cuandoPlan, van, type Comunidad, type Resumen } from './comunidad'
+import { cargarPlan, cuandoPlan, empieza, termina, van, type Comunidad, type Plan, type Resumen } from './comunidad'
 import type { DatosInicio } from './pantallas/Inicio'
 import type { Reglas } from './reglas'
 
@@ -11,12 +11,11 @@ export function momento(d: DatosInicio, r: Reglas, com?: Comunidad, resumen?: Re
   if (!d.xp) return { texto: 'Diez minutos y arrancás', detalle: `Una caminata corta ya cuenta como un día en movimiento.` }
   if (resumen?.actividades) return { texto: 'Tu semana está lista', detalle: `${plural(resumen.dias, 'día', 'días')} en movimiento y ${fmt(resumen.xp)} ${UN}. Miralo en medio minuto.`, href: '/semana' }
 
-  const plan = com?.planes.find(p => p.voy && p.fecha === d.hoy)
-  if (plan) {
-    const paso = plan.hora < hora, otros = van(plan).filter(x => x.id !== d.id), con = otros.length ? ` con ${otros[0].alias}${otros.length > 1 ? ` y ${otros.length - 1} más` : ''}` : ''
-    if (!paso) return { texto: `${plan.nombre} ${cuandoPlan(plan, d.hoy)}`, detalle: `En ${plan.zona}${con}.`, href: '/plan/' + plan.id }
-    if (!d.recientes.some(a => a.fecha === d.hoy && a.deporte === plan.deporte)) return { texto: `¿Cómo estuvo ${plan.nombre.toLowerCase()}?`, detalle: `Era ${cuandoPlan(plan, d.hoy)}${con}. Cargalo y suma.`, href: '/cargar?d=' + plan.deporte }
-  }
+  const con = (p: Plan) => { const otros = van(p).filter(x => x.id !== d.id); return otros.length ? ` con ${otros[0].alias}${otros.length > 1 ? ` y ${otros.length - 1} más` : ''}` : '' }
+  const hecho = (com?.por_cargar ?? com?.planes.filter(p => p.voy && p.fecha === d.hoy && !d.recientes.some(a => a.fecha === d.hoy && a.deporte === p.deporte)))?.find(p => termina(p) < +ahora)
+  if (hecho) return { texto: '¿Cómo te fue?', detalle: `${hecho.nombre}, ${cuandoPlan(hecho, d.hoy)}${con(hecho)}. Ya está completo: revisalo y sumá.`, href: cargarPlan(hecho) }
+  const plan = com?.planes.find(p => p.voy && p.fecha === d.hoy && empieza(p) > +ahora)
+  if (plan) return { texto: `${plan.nombre} ${cuandoPlan(plan, d.hoy)}`, detalle: `En ${plan.zona}${con(plan)}.`, href: '/plan/' + plan.id }
 
   const meta = d.metas.find(m => !m.cumplida && (m.tipo === 'dias' ? m.objetivo - m.progreso === 1 && quieto : m.objetivo - m.progreso <= 40))
   if (meta) return { texto: meta.tipo === 'dias' ? 'Te falta un día para tu meta' : `Te faltan ${horas(meta.objetivo - meta.progreso)} para tu meta`, detalle: `${meta.tipo === 'dias' ? 'Si te movés hoy, la cumplís' : 'Es una salida corta'}.` }

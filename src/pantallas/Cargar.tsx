@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
-import { ArrowLeft, Minus, Plus, Search, Watch } from 'lucide-react'
+import { ArrowLeft, CalendarCheck, Minus, Plus, Search, Watch } from 'lucide-react'
 import { useDatos } from '../datos'
 import { cargar } from '../pendientes'
 import { A, ir, useRuta } from '../ruta'
@@ -12,13 +12,14 @@ import { celebrar } from './Celebracion'
 import { Intensidad, useIntensidad } from './Intensidad'
 import type { Catalogo, DatosInicio } from './Inicio'
 
-const pelar = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+export const pelar = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 const hoyLocal = () => new Date().toLocaleDateString('sv')
 
 export default function Cargar() {
-  const { datos: cat, error, recargar } = useDatos<Catalogo>('catalogo'), primera = useYo().xp === 0, { consulta } = useRuta(), id = consulta.get('d'), [reloj, setReloj] = useState<DelReloj | null>(null)
+  const { datos: cat, error, recargar } = useDatos<Catalogo>('catalogo'), yo = useYo(), primera = yo.xp === 0, { consulta } = useRuta(), id = consulta.get('d'), [reloj, setReloj] = useState<DelReloj | null>(null)
   if (!cat) return error ? <Fallo error={error} recargar={recargar} /> : <Esperando />
-  const elegido = cat.deportes.find(d => d.id === id)
+  const elegido = cat.deportes.find(d => d.id === id), f = consulta.get('f') ?? '', hoy = hoyLocal()
+  const plan = consulta.get('del') && f <= hoy && f >= sumarDias(hoy, -cat.reglas.dias_atras) ? { id: consulta.get('del')!, minutos: Math.max(1, Math.min(600, Math.trunc(Number(consulta.get('m'))) || 45)), fecha: f } : null
   return <div className={'cargar' + (elegido ? ' con' : '')}>
     <section className="elegir-deporte">
       <h1>¿Qué hiciste?</h1>
@@ -26,7 +27,7 @@ export default function Cargar() {
       <TraerDelReloj cat={cat} traida={reloj} alTraer={r => { setReloj(r); ir('/cargar' + (r.deporte ? '?d=' + r.deporte : ''), !!id) }} />
       <ElegirDeporte cat={cat} id={id} alElegir={x => ir('/cargar?d=' + x, !!id)} />
     </section>
-    {elegido ? <Detalle key={elegido.id + (reloj?.clave ?? '')} d={elegido} cat={cat} reloj={reloj} /> : <aside className="detalle detalle-vacio"><Figura pose="patinar" rastro={4} /><p>Elegí una actividad y te mostramos cuánto suma.</p></aside>}
+    {elegido ? <Detalle key={elegido.id + (reloj?.clave ?? '')} d={elegido} cat={cat} reloj={reloj} plan={plan} /> : <aside className="detalle detalle-vacio"><Figura pose="patinar" rastro={4} /><p>Elegí una actividad y te mostramos cuánto suma.</p></aside>}
   </div>
 }
 type DelReloj = Traida & { clave: string }
@@ -65,9 +66,9 @@ export function ElegirDeporte({ cat, id, alElegir }: { cat: Catalogo; id?: strin
   </>
 }
 
-function Detalle({ d, cat, reloj }: { d: Catalogo['deportes'][number]; cat: Catalogo; reloj: DelReloj | null }) {
+function Detalle({ d, cat, reloj, plan }: { d: Catalogo['deportes'][number]; cat: Catalogo; reloj: DelReloj | null; plan: { id: string; minutos: number; fecha: string } | null }) {
   const antes = JSON.parse(guardado.leer('ultima.' + d.id) ?? 'null') as { m: number; e?: string; d?: number | null } | null
-  const [min, setMin] = useState(reloj?.minutos ?? antes?.m ?? 45), [hoy] = useState(hoyLocal), [dia, setDia] = useState(reloj?.fecha ?? hoy), [otros, setOtros] = useState(!!reloj && reloj.fecha < sumarDias(hoy, -1))
+  const [min, setMin] = useState(reloj?.minutos ?? plan?.minutos ?? antes?.m ?? 45), [hoy] = useState(hoyLocal), [dia, setDia] = useState(reloj?.fecha ?? plan?.fecha ?? hoy), [otros, setOtros] = useState(dia < sumarDias(hoy, -1)), nueve = (useYo().base ?? 0) >= 9
   const clave = useRef(reloj?.clave ?? crypto.randomUUID()), i = useIntensidad(d, min, reloj ? { dato: datoDe(d, reloj.kmh, reloj.minutos) } : { dato: antes?.d, esfuerzo: antes?.e }), kcal = i.met ? kcalDe(i.met, min || 0) : 0, poner = (m: number) => setMin(Math.max(1, Math.min(600, m)))
   const dias = Array.from({ length: cat.reglas.dias_atras + 1 }, (_, i) => sumarDias(hoy, -i))
   const { datos: mio } = useDatos<DatosInicio>('inicio'), efecto = mio ? queLogra(d, i.met, min, dia, kcal, mio, cat) : []
@@ -75,6 +76,7 @@ function Detalle({ d, cat, reloj }: { d: Catalogo['deportes'][number]; cat: Cata
     <div className="detalle-escena"><button className="redondo volver" aria-label="Elegir otra actividad" onClick={() => ir('/cargar', true)}><ArrowLeft /></button><Figura pose={poseDe(d.id, d.pose)} ritmo={animo(i.met ?? 5)} /><h2>{d.nombre}</h2></div>
     <div className="detalle-datos">
       {reloj && <p className="vino-del-reloj"><Watch />Esto dice tu reloj. Revisalo y sumá.</p>}
+      {plan && !reloj && <p className="vino-del-reloj"><CalendarCheck />Es lo que decía el plan. Si duró otra cosa, corregilo.</p>}
       <div className="minutos"><button className="redondo" aria-label="5 minutos menos" onClick={() => poner(min - 5)}><Minus /></button>
         <label><input type="number" inputMode="numeric" min={1} max={600} value={min || ''} onChange={e => setMin(Math.min(600, Math.abs(Math.trunc(+e.target.value))))} aria-label="Minutos" /><span>minutos</span></label>
         <button className="redondo" aria-label="5 minutos más" onClick={() => poner(min + 5)}><Plus /></button></div>
@@ -87,7 +89,7 @@ function Detalle({ d, cat, reloj }: { d: Catalogo['deportes'][number]; cat: Cata
       {efecto.length > 0 && <ul className="logra" aria-live="polite">{efecto.map(x => <li key={x[0]}><b>{x[0]}</b>{x[1]}</li>)}</ul>}
     </div>
     <div className="detalle-pie"><Boton tipo="xp" className="b-grande" disabled={!min || !i.listo} hacer={async () => {
-      const r = await cargar({ p_deporte: d.id, ...i.pedido, p_minutos: min, p_fecha: dia, p_clave: clave.current }, { nombre: d.nombre, minutos: min, kcal })
+      const r = await cargar({ p_deporte: d.id, ...i.pedido, p_minutos: min, p_fecha: dia, p_clave: clave.current, ...(nueve && plan && { p_plan: plan.id }) }, { nombre: d.nombre, minutos: min, kcal })
       if (reloj && r && !r.ganado) { avisar('Esa actividad ya estaba cargada.'); return ir('/inicio', true) }
       guardado.poner('ultima.' + d.id, JSON.stringify({ m: min, ...i.recuerdo }))
       guardado.poner('usados', JSON.stringify([d.id, ...JSON.parse(guardado.leer('usados') ?? '[]').filter((x: string) => x !== d.id)].slice(0, 6)))

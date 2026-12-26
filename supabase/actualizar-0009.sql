@@ -135,6 +135,12 @@ alter table app.planes add column partido uuid references app.partidos on delete
 select app.parche('app.plan_json', '''voy'', p.creador', '''cargue'', exists (select 1 from app.partido_jugadores where partido = p.partido and usuario = u), ''hicieron'', (select count(*) from app.partido_jugadores where partido = p.partido),
     ''voy'', p.creador');
 
+-- Los planes de ayer y de hoy a los que fue y todavía no cargó, para ofrecérselos al entrar.
+select app.parche('public.comunidad', '''reloj_ultima'',', '''por_cargar'', (select coalesce(jsonb_agg(app.plan_json(u, t.p) order by (t.p).fecha desc, (t.p).hora desc), ''[]'')
+      from (select p from app.planes p where p.fecha between h - 1 and h and (p.creador = u or exists (select 1 from app.plan_gente where plan = p.id and usuario = u))
+        and not exists (select 1 from app.actividades where usuario = u and fecha = p.fecha and deporte = p.deporte) limit 4) t),
+    ''reloj_ultima'',');
+
 drop function public.cargar_actividad(text, text, integer, date, uuid, numeric);
 create function public.cargar_actividad(p_deporte text, p_esfuerzo text, p_minutos int, p_fecha date, p_clave uuid, p_dato numeric default null, p_plan uuid default null)
 returns jsonb language plpgsql security definer set search_path = '' as $$

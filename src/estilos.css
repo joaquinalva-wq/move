@@ -454,6 +454,7 @@ a:has(>.marca){text-decoration:none}
 .plan time small{font-size:.86rem;line-height:1;text-transform:uppercase}
 .plan time b{font:900 2.2rem/.85 var(--d)}
 .plan time em{font:800 1.12rem/1 var(--d);font-variant-numeric:tabular-nums}
+.plan>.b{justify-content:center}
 .plan-que{display:grid;gap:4px;min-width:0}
 .plan-que>b{font:900 1.55rem/1 var(--d);text-transform:uppercase}
 .plan-zona{display:flex;align-items:center;gap:5px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
@@ -959,6 +960,12 @@ i[data-n="1"]{background:#FFD3BA!important}i[data-n="2"]{background:#FFA06B!impo
 .cuenta{display:grid;place-items:center;min-width:22px;height:22px;padding-inline:6px;border-radius:11px;background:var(--mal);color:var(--blanco);font:800 1rem/1 var(--d);font-style:normal}
 .nav span{position:relative}.nav span>.cuenta{position:absolute;top:-7px;left:15px}
 .calendario-planes>.titulo{flex-wrap:wrap}
+.filtrar{display:flex;gap:6px;margin-bottom:14px}
+.filtrar label{position:relative;flex:1;min-width:0;max-width:240px}
+.filtrar select{appearance:none;width:100%;min-height:46px;padding:8px 32px 8px 14px;border:0;border-radius:var(--r2);background:var(--plano);color:var(--negro);font:700 1.02rem/1.2 var(--t);text-overflow:ellipsis;cursor:pointer}
+.filtrar svg{position:absolute;right:10px;top:50%;width:18px;height:18px;transform:translateY(-50%);pointer-events:none}
+.filtrar .puesto select{background:var(--negro)}.filtrar .puesto select,.filtrar .puesto svg{color:var(--blanco)}.filtrar option{background:var(--blanco);color:var(--negro)}
+.agendar .b{width:100%}
 .planes-dia{display:grid;gap:10px}.planes-dia+.planes-dia{margin-top:26px}
 .planes-dia>h2{font-size:1.7rem}
 

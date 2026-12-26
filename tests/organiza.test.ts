@@ -96,7 +96,10 @@ test('plan cargado juntos: quedan unidos sin volver a confirmar', async () => {
   await como(b, 'sumarse_plan', { p_id: p.id, p_voy: true })
   const carga = (u: string, extra: any = {}) => como(u, 'cargar_actividad', { p_deporte: 'padel', p_esfuerzo: 'medio', p_minutos: 90, p_fecha: hoy, p_clave: randomUUID(), p_plan: p.id, ...extra })
   const clave = randomUUID()
+  const espera = async (u: string) => (await como(u, 'comunidad')).por_cargar.map((x: any) => x.id)
+  assert.deepEqual(await espera(b), [p.id], 'se le ofrece cargarlo'); assert.deepEqual(await espera(c), [], 'a quien no va, no')
   const uno = await carga(b, { p_clave: clave })
+  assert.deepEqual(await espera(b), [])
   assert.equal(uno.actividad.juntos, false)
   await carga(b, { p_clave: clave }) // el mismo pedido dos veces, como en la cola sin conexión
   assert.equal((await como(b, 'ver_plan', { p_id: p.id })).hicieron, 1)
