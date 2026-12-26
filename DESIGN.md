@@ -47,7 +47,7 @@ Referencia de tono: las marcas deportivas grandes. Tipografía condensada enorme
 
 ## Reglas
 
-1. **El naranja es la energía:** calorías, acción principal y ropa del atleta. La única excepción es la ropa que cada persona ganó (`src/ropas.ts`). Nunca errores ni adornos. Encima va texto negro, nunca blanco.
+1. **El naranja es la energía:** calorías, acción principal y ropa del atleta. La única excepción es lo que cada persona ganó para su atleta (`src/ropas.ts`). Nunca errores ni adornos. Encima va texto negro, nunca blanco.
 2. **Las calorías son el número más grande de cada pantalla**, en itálica. La itálica se reserva para ellas y para la marca.
 3. **Puntas redondeadas.** Cuanto más grande el bloque, más curva: 8, 14, 20 y 30 px (`--r1` a `--r4`). Botones y campos, 14 px; solo las barras de avance terminan en semicírculo (`--fila`). Una esquina nunca queda recta al lado de una curva. Sin sombras, vidrio ni degradados.
 4. Negro para elegir y seleccionar. Verde para lo confirmado. Rojo `mal` solo para errores.
@@ -68,16 +68,17 @@ El identificador guardado en la base no cambia; cambia el color que se ve.
 
 ## El atleta
 
-- Modelo 3D propio, sin rostro identificable: anteojos envolventes y vincha. Tres contexturas (fina, ancha y grande) y seis peinados.
+- Modelo 3D propio, sin rostro identificable. Tres contexturas (fina, ancha y grande), seis tonos de piel, ocho peinados, once tintes y cuatro accesorios.
+- **Etapas** (`ETAPAS`): el dibujo empieza simple y con cada nivel suma volumen, sombra, luz, músculos y estela. Los colores elegidos se ven desde el primer día.
 - Son 35 gestos. `scripts/atleta/poses.ts` define cada uno y `npm run atleta` genera las tiras en `public/atleta/` y las medidas en `src/atletas.json`. `npm run atleta -- correr` rehace uno solo y `-- correr grande`, solo su contextura grande.
-- La tira viene en gris y una máscara aparte marca la ropa: el color se aplica en el navegador, así una sola imagen sirve para toda la ropa. Cada tira tiene una versión liviana (`-m`) para los tamaños chicos.
+- La tira viene en gris y otras aparte marcan ropa, piel, pelo y accesorios: `Figura` pinta por capas en el navegador, así las mismas imágenes sirven para todas las combinaciones. Cada tira tiene una versión liviana (`-m`) para los tamaños chicos.
 - Si la ropa elegida no se despega del fondo, `ropaSobre` pone una lisa.
 - `Figura` anima, `Retrato` es el avatar, `Icono` la versión chica. `rastro` muestra las exposiciones anteriores.
 - `poseDe` elige el gesto de cada deporte (`MEJOR`, en `src/ropas.ts`).
 
 ## Medidas
 
-Portada de 1240 px como máximo. El quiebre es a 900 px: debajo, navegación inferior con **Cargar** al centro; encima, barra lateral negra. Objetivos táctiles de 44 px como mínimo; botones de 48.
+Portada de 1240 px como máximo. El quiebre es a 900 px: debajo, navegación inferior con **Cargar** al centro; encima, barra lateral negra, que suma **Entrenar**. Objetivos táctiles de 44 px como mínimo; botones de 48.
 
 ## Movimiento
 
@@ -99,6 +100,14 @@ Curva `cubic-bezier(.16,1,.3,1)`. Con **reducir movimiento** activado, el atleta
 Día grande en condensada, hora y zona arriba de todo. El bloque lleva el color y el atleta de quien propone, así se reconoce a la persona antes de leer. Dos vistas: por día y por persona.
 
 Los filtros van en una sola fila que se desliza y solo aparecen si hay algo que filtrar. Lo que ya pasó y falta cargar va primero, con el botón naranja.
+
+## Desbloqueos
+
+Cada cosa se muestra puesta en el atleta propio, no como ícono suelto. Lo que falta lleva candado, qué hacer y una barra de avance. Siempre se ve lo más cercano.
+
+## Entrenar
+
+Una sección aparte: tapa negra, el movimiento animado con botón de pausa y el músculo que trabaja marcado. Pasos numerados cortos. El naranja sigue siendo solo la acción principal.
 
 ## Plan, récords y mes
 

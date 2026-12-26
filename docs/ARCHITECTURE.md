@@ -44,12 +44,15 @@ Si cambia una migración, la base de prueba se rearma sola y se pierden sus dato
 | `supabase/plantillas/` | Mail con el código |
 | `supabase/local/` | Solo para pruebas. Nunca en Supabase |
 | `supabase/instalar.sql` | Las migraciones en un solo archivo. Se genera con `npm run sql` |
-| `supabase/actualizar-0005.sql` a `actualizar-0010.sql` | Lo mismo, para una base que ya está andando. Uno por cada migración posterior a la instalación |
+| `supabase/actualizar-0005.sql` a `actualizar-0011.sql` | Lo mismo, para una base que ya está andando. Uno por cada migración posterior a la instalación |
 | `src/frases.json` | 24 frases textuales de deportistas argentinos, con medio y enlace. Las usan el inicio y el aviso |
 | `src/comunidad.ts` | Mensajes sin leer, planes próximos, desafío y lo que llegó del reloj, en una sola consulta |
 | `src/reloj.ts` | Lee archivos FIT, TCX, GPX y ZIP en el dispositivo |
 | `src/conector.ts` | Completa `apps-script/garmin.gs` con la dirección y el código de cada persona |
-| `src/ropas.ts` | Ropa por nivel y qué se ve bien sobre cada fondo |
+| `src/ropas.ts` | Ropas, pieles, tintes, accesorios, fondos, etapas del dibujo y qué se ve bien sobre cada fondo |
+| `src/premios.tsx` | Lo que se desbloquea: cómo se gana, cuánto falta y qué está más cerca |
+| `src/entrenar.ts`, `src/carrera.ts`, `src/semanas.ts` | Ejercicios, rutinas y planes para correr, con sus fuentes. Lo que la persona anota queda en el dispositivo |
+| `src/Gesto.tsx`, `src/gestos.json`, `public/gestos/` | Los movimientos animados de Entrenar. Se generan con `npm run gimnasio` |
 | `src/tarjeta.ts` | Imagen para compartir |
 | `src/avisos.ts`, `src/instalacion.ts` | Avisos al celular y fijar en el inicio |
 | `.github/workflows/publicar.yml` | Pruebas y publicación automática |
@@ -58,8 +61,8 @@ Si cambia una migración, la base de prueba se rearma sola y se pierden sus dato
 
 ## Rutas
 
-Públicas: `/`, `/bases`, `/privacidad`, `/metodo`, `/salud`, `/i/código` (invitación a grupo o competencia), `/p/código` (actividad compartida), `/plan/id` (plan compartido: muestra el ingreso y vuelve al plan).
-Con cuenta: `/inicio`, `/cargar`, `/ranking`, `/metas`, `/grupos`, `/grupo/id`, `/competencia/id`, `/planes`, `/plan/nuevo`, `/mensajes`, `/mensajes/id`, `/semana`, `/yo`, `/atleta`, `/niveles`, `/persona/id`, `/ajustes`, `/garmin` (tutorial y estado de la conexión), `/admin`.
+Públicas: `/`, `/bases`, `/privacidad`, `/metodo`, `/salud`, `/ideas`, `/i/código` (invitación a grupo o competencia), `/p/código` (actividad compartida), `/plan/id` (plan compartido: muestra el ingreso y vuelve al plan).
+Con cuenta: `/inicio`, `/cargar`, `/ranking`, `/metas`, `/grupos`, `/grupo/id`, `/competencia/id`, `/planes`, `/plan/nuevo`, `/mensajes`, `/mensajes/id`, `/semana`, `/yo`, `/atleta`, `/gente`, `/entrenar`, `/entrenar/id`, `/niveles`, `/persona/id`, `/ajustes`, `/garmin` (tutorial y estado de la conexión), `/admin`.
 
 Los enlaces que se comparten van siempre por la raíz (`/?i=`, `/?p=`, `/?plan=`, `/?ir=`) y `src/ruta.tsx` los traduce. La carpeta de publicación se define con `BASE` y la dirección pública con `SITIO`.
 
@@ -67,7 +70,7 @@ Los enlaces que se comparten van siempre por la raíz (`/?i=`, `/?p=`, `/?plan=`
 
 1. La pantalla llama a `cargar_actividad` con una clave única: un doble toque no carga dos veces.
 2. Postgres valida, busca el MET (por la velocidad o los vatios; si no hay, por la opción elegida), calcula energía y guarda.
-3. `app.recalcular(persona, fecha)` toma un candado por persona y rehace el día: calorías de cada actividad, metas e insignias.
+3. `app.recalcular(persona, fecha)` toma un candado por persona y rehace el día: calorías de cada actividad, metas, insignias y desbloqueos.
 4. `app.ajustar_xp` compara lo que hay en el libro con lo que debería haber y agrega solo la diferencia.
 5. Vuelve el resultado y arranca el festejo.
 

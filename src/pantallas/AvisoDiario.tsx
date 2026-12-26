@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import { rpc, refrescar } from '../datos'
-import { avisar, Boton, Elegir } from '../comunes'
-import { activarAvisos, apagarAvisos, HORARIOS, ProblemaAviso, usePermiso } from '../avisos'
+import { avisar, Boton, fallo } from '../comunes'
+import { activarAvisos, apagarAvisos, cambiarHora, horarios, ProblemaAviso, usePermiso } from '../avisos'
 import { esApp, esCelular, esIphone, useInstalacion } from '../instalacion'
 import { useYo } from '../Adentro'
 import { Instalar } from './Instalar'
 
 /** Prender los avisos en este dispositivo, cambiar el horario de la frase del día o apagarlos. */
 export function AvisoDiario({ alListo }: { alListo?: () => void }) {
-  const { avisos, avisa } = useYo(), { permiso, revisar } = usePermiso(avisos), [hora, setHora] = useState(avisos.hora ?? 9), [guia, setGuia] = useState(false), [problema, setProblema] = useState<Error | null>(null)
+  const { avisos, avisa, base } = useYo(), { permiso, revisar } = usePermiso(avisos), [hora, setHora] = useState(avisos.hora ?? avisos.quiero ?? 9), [guia, setGuia] = useState(false), [problema, setProblema] = useState<Error | null>(null)
   const fijada = useInstalacion() === 'fijada'
   if (!avisos.clave || permiso === 'mirando') return null
   if (permiso === 'fijar') return <>
@@ -29,11 +29,13 @@ export function AvisoDiario({ alListo }: { alListo?: () => void }) {
     setProblema(null)
     try { const si = await activarAvisos(rpc, avisos.clave!, h); if (si) refrescar(); await revisar(); return si } catch (e) { setProblema(e as Error); return false }
   }
+  const elegir = async (h: number) => {
+    const antes = hora; setHora(h)
+    if (permiso !== 'activo' && (base ?? 0) < 11) return // se guarda al activar
+    try { await cambiarHora(rpc, h, base); refrescar(); avisar(permiso === 'activo' ? `Listo. La frase del día te llega desde las ${h}. Si la de hoy ya te llegó, rige desde mañana.` : `Guardado: a las ${h}. Falta activar los avisos en este dispositivo.`) } catch (e) { setHora(antes); fallo(e) }
+  }
   return <>
-    {avisa?.includes('dia') !== false && <Elegir etiqueta="¿Cuándo te viene bien la frase del día?" valor={hora} opciones={HORARIOS} cambiar={async h => {
-      setHora(h)
-      if (permiso === 'activo' && await prender(h)) avisar('Horario cambiado')
-    }} />}
+    {avisa?.includes('dia') !== false && <label className="campo hora-aviso"><span>¿A qué hora querés la frase del día?</span><select value={hora} onChange={e => elegir(Number(e.target.value))}>{horarios(base).map(h => <option key={h} value={h}>{h}:00</option>)}</select><small>Te llega entre esa hora y las dos siguientes.</small></label>}
     {problema && <div className="problema" role="alert"><p>{problema.message}</p>{problema instanceof ProblemaAviso && problema.detalle && <small>Detalle técnico: {problema.detalle}</small>}</div>}
     {permiso === 'activo' ? <Boton tipo="texto" hacer={async () => { await apagarAvisos(rpc); refrescar(); await revisar(); avisar('Ya no te vamos a avisar en este dispositivo') }}>Apagar en este dispositivo</Boton>
       : <Boton hacer={async () => { if (await prender(hora)) { avisar('Listo. Te mandamos la frase de hoy como prueba'); alListo?.() } }}>{problema ? 'Probar de nuevo' : avisa ? 'Activar avisos' : 'Activar aviso diario'}</Boton>}

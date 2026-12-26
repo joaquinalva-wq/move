@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowRight, Flame, HeartPulse, LogOut, MessageCircle, Settings, ShieldCheck, Smartphone, Target } from 'lucide-react'
+import { Dumbbell, ArrowRight, Flame, HeartPulse, LogOut, MessageCircle, Lightbulb, Settings, ShieldCheck, Shirt, Smartphone, Target } from 'lucide-react'
 import { motorDatos, useDatos } from '../datos'
 import { useYo, type Nivel } from '../Adentro'
 import { A } from '../ruta'
@@ -9,25 +9,28 @@ import { Boton, Esperando, fecha, fmt, Gigante, horas, plural, sumarDias, Vacio,
 import { useNueva } from '../comunidad'
 import { Figura, Icono, poseDe, type Look } from '../Figura'
 import { Insignia } from '../Insignia'
+import { Fondo } from '../premios'
 import { Records } from '../Marcas'
 import { Lista, type Actividad, type Catalogo } from './Inicio'
 
-interface Est { privado: boolean; persona: Look & { id: string; alias: string; color: string; pose: string }; hoy: string; xp: number; nivel: Nivel; racha: number; desde: string | null; total: { minutos: number; actividades: number; dias: number; kcal?: number; metmin?: number }; promedio_dia: number; deportes: { id: string; nombre: string; pose: string; minutos: number; veces: number }[]; dia_semana: number[]; semanas: { inicio: string; xp: number; minutos: number }[]; calendario: Record<string, number>; estrellas: number; insignias: string[] }
+interface Est { privado: boolean; /** Sin número ni nivel cuando esa persona no está en el ranking. */ persona: Look & { id: string; alias: string; color: string; pose: string }; hoy: string; xp: number; nivel: Nivel; racha: number; desde: string | null; total: { minutos: number; actividades: number; dias: number; kcal?: number; metmin?: number }; promedio_dia: number; deportes: { id: string; nombre: string; pose: string; minutos: number; veces: number }[]; dia_semana: number[]; semanas: { inicio: string; xp: number; minutos: number }[]; calendario: Record<string, number>; estrellas: number; insignias: string[] }
 
 export function Yo() {
   const yo = useYo(), { datos: h } = useDatos<Actividad[]>('historial', { p_antes: null, p_limite: 60 }), [todo, setTodo] = useState(false), instalada = useInstalacion() === 'fijada', [guia, setGuia] = useState(false)
   return <Perfil id={yo.id} propio pie={d => <>
     <section><h2>Historial</h2>{h?.length ? <><Lista l={todo ? h : h.slice(0, 8)} hoy={d.hoy} />{h.length > 8 && !todo && <Boton tipo="suave" onClick={() => setTodo(true)}>Ver más</Boton>}</> : <p>Todavía no cargaste nada.</p>}</section>
-    <nav className="opciones" aria-label="Opciones"><A href="/metas"><Target />Metas</A><A href="/salud"><HeartPulse />Moverse y comer bien</A><A href="/ajustes"><Settings />Ajustes y privacidad</A>{!instalada && <button onClick={() => setGuia(true)}><Smartphone />Fijar en el inicio</button>}{yo.es_admin && <A href="/admin"><ShieldCheck />Administración</A>}<button onClick={async () => (await motorDatos()).salir()}><LogOut />Salir</button></nav>{guia && <Instalar alCerrar={() => setGuia(false)} />}</>} />
+    <nav className="opciones" aria-label="Opciones"><A href="/metas"><Target />Metas</A><A href="/entrenar"><Dumbbell />Ejercicios, rutinas y carreras</A><A href="/salud"><HeartPulse />Moverse y comer bien</A><A href="/ideas"><Lightbulb />Mandar una idea</A><A href="/ajustes"><Settings />Ajustes y privacidad</A>{!instalada && <button onClick={() => setGuia(true)}><Smartphone />Fijar en el inicio</button>}{yo.es_admin && <A href="/admin"><ShieldCheck />Administración</A>}<button onClick={async () => (await motorDatos()).salir()}><LogOut />Salir</button></nav>{guia && <Instalar alCerrar={() => setGuia(false)} />}</>} />
 }
 export const Persona = ({ id }: { id: string }) => <Perfil id={id} />
 
 function Perfil({ id, propio, pie }: { id: string; propio?: boolean; pie?: (d: Est) => React.ReactNode }) {
   const { datos: d, error, recargar } = useDatos<Est>('estadisticas', { p_usuario: id }), { datos: cat } = useDatos<Catalogo>('catalogo'), yo = useYo(), nueva = useNueva(), { datos: escribir } = useDatos<boolean>(nueva && !propio ? 'puedo_escribir' : null, { p_persona: id })
   if (!d || !cat) return error ? <Vacio pose="yoga" titulo="No pudimos abrir este perfil"><p>{error}</p><Boton onClick={recargar}>Probar de nuevo</Boton></Vacio> : <Esperando />
-  const n = d.nivel, prog = n.hasta ? (d.xp - n.desde) / (n.hasta - n.desde) : 1
-  const tapa = <header className="tapa-yo" data-c={d.persona.color}><div><h1>{d.persona.alias}</h1><p>{n.nombre}, paso {n.paso} de 5{!d.privado && d.racha > 0 && <span className="racha"><Flame />{plural(d.racha, 'día', 'días')}</span>}</p><div className="placa-grande"><Gigante valor={d.xp} max={120} /></div><div className="nivel-linea"><div className="nivel-barra"><i style={{ '--v': prog } as any} /></div></div>{escribir && <A href={'/mensajes/' + id} className="b b-papel"><MessageCircle />Mandar aliento</A>}</div><Figura pose={d.persona.pose} de={d.persona} sobre={d.persona.color} /></header>
-  if (d.privado) return <>{tapa}<div className="ancho-app"><p>{d.persona.alias} comparte solo su alias y su total.</p></div></>
+  const n: Nivel | undefined = d.nivel, prog = n?.hasta ? (d.xp - n.desde) / (n.hasta - n.desde) : 1
+  // Al propio se lo cambia desde acá: se toca el atleta o el botón.
+  const figura = <Figura pose={d.persona.pose} de={d.persona} sobre={d.persona.color} />
+  const tapa = <header className="tapa-yo" data-c={d.persona.color}><Fondo cual={d.persona.fondo ?? undefined} /><div><h1>{d.persona.alias}</h1>{n && <p>{n.nombre}, paso {n.paso} de 5{!d.privado && d.racha > 0 && <span className="racha"><Flame />{plural(d.racha, 'día', 'días')}</span>}</p>}{n && <><div className="placa-grande"><Gigante valor={d.xp} max={120} /></div><div className="nivel-linea"><div className="nivel-barra"><i style={{ '--v': prog } as any} /></div></div></>}{propio && <A href="/atleta" className="b b-papel"><Shirt />Cambiar mi atleta</A>}{escribir && <A href={'/mensajes/' + id} className="b b-papel"><MessageCircle />Mandar aliento</A>}</div>{propio ? <A href="/atleta" className="tapa-atleta" aria-label="Cambiar mi atleta">{figura}</A> : figura}</header>
+  if (d.privado) return <>{tapa}<div className="ancho-app"><p>{d.persona.alias} comparte solo su alias{n ? ', su atleta y su total' : ' y su atleta'}.</p></div></>
   const fav = d.deportes[0], totalDep = d.deportes.reduce((s, x) => s + x.minutos, 0), mejor = d.dia_semana.indexOf(Math.max(...d.dia_semana)), DIAS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo']
   return <>{tapa}<div className="ancho-app yo">
     {!d.total.actividades ? <Vacio pose="caminar" titulo={propio ? 'Tus números empiezan con la primera' : 'Todavía sin actividad'}>{propio && <A className="b" href="/cargar">Cargar actividad</A>}</Vacio> : <>

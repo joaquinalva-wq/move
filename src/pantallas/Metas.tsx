@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ArrowRight, Check, Minus, Plus } from 'lucide-react'
 import { hacer, rpc, useDatos } from '../datos'
-import { avisar, Boton, Elegir, Esperando, Estrellas, Fallo, fecha, horas, Llave, PERIODOS, plural, sumarDias, type Periodo } from '../comunes'
+import { avisar, Boton, Elegir, Esperando, Estrellas, Fallo, fecha, horas, hoyLocal, Llave, PERIODOS, plural, sumarDias, type Periodo } from '../comunes'
 import { Figura } from '../Figura'
 import { useYo } from '../Adentro'
 import { A } from '../ruta'
@@ -17,7 +17,7 @@ export const Meta = ({ m }: { m: TMeta }) => {
     <header><h3>{PERIODOS[m.periodo]}: {frase(m)}</h3><Estrellas n={m.cumplida ? m.estrellas : 0} de={m.estrellas} /></header>
     {puntos ? <div className="marcas" role="img" aria-label={`${m.progreso} de ${m.objetivo}`}>{Array.from({ length: m.objetivo }, (_, i) => <i key={i} className={i < m.progreso ? 'si' : ''} />)}</div>
       : <div className="tira" role="img" aria-label={`${Math.round(k * 100)} por ciento`}><i style={{ '--v': k } as any} /></div>}
-    <p>{m.cumplida ? <><Check />Cumplida: {plural(m.estrellas, 'estrella', 'estrellas')}</> : <>{m.tipo === 'dias' ? `Vas ${m.progreso}` : `Vas ${horas(m.progreso)}`}, hasta el {fecha(m.fin, { day: 'numeric', month: 'long' })}. Vale {plural(m.estrellas, 'estrella', 'estrellas')}.</>}</p>
+    <p>{m.cumplida ? <><Check />Cumplida: {plural(m.estrellas, 'estrella', 'estrellas')}</> : <>{m.inicio > hoyLocal() ? `Arranca el ${fecha(m.inicio, { day: 'numeric', month: 'long' })}` : `${m.tipo === 'dias' ? `Vas ${m.progreso}` : `Vas ${horas(m.progreso)}`}, hasta el ${fecha(m.fin, { day: 'numeric', month: 'long' })}`}. Vale {plural(m.estrellas, 'estrella', 'estrellas')}.</>}</p>
   </article>
 }
 

@@ -2,7 +2,7 @@
 <script type="module">
 const FRAG = `#version 300 es
 precision highp float; precision highp int;
-uniform vec3 J[20]; uniform vec3 B[14]; uniform vec4 V; uniform vec2 T; uniform float yaw, pit; uniform int modo, extra, peinado; uniform vec4 X[6]; uniform float fase,ella;
+uniform vec3 J[20]; uniform vec3 B[14]; uniform vec4 V; uniform vec2 T; uniform float yaw, pit; uniform int modo, extra, peinado, acc; uniform vec4 X[6]; uniform float fase,ella;
 out vec4 col;
 // J: 0 cadera 1 hombros 2 cabeza 3 hipF 4 hipB 5 rodF 6 rodB 7 pieF 8 pieB 9 homF 10 homB 11 codF 12 codB 13 manF 14 manB 15 puntaF 16 puntaB 17 dedosF 18 dedosB
 // B: 0 arriba 1 frente pecho 2 lado pecho 3 frente cadera 4 lado cadera 5 arriba cabeza 6 frente cabeza
@@ -85,14 +85,26 @@ vec2 cabeza(vec3 p){
  d=smin(d,rc(q,vec3(7.6,1.2,0.),vec3(8.6,-1.9,0.),.6,1.),1.5);                    // nariz
  d=smin(d,rc(q,vec3(7.3,2.5,.4),vec3(6.2,2.6,4.2),.9,.9),1.6);                    // ceja
  d=smax(d,-(length((q-vec3(8.9,.6,2.9))*vec3(1.,1.,.9))-1.35),1.4);                // cuenca
- d=smin(d,rc(q,vec3(7.7,-5.2,.3),vec3(7.,-5.4,1.5),.65,.4),.8);                    // labios
+ d=smin(d,rc(q,vec3(7.7,-5.3,.3),vec3(6.9,-4.85,1.9),.65,.4),.8);                    // labios
  d=smin(d,el(q,vec3(-1.4,-.6,7.2),vec3(1,0,0),vec3(0,1,0),vec3(0,0,1),vec3(1.7,2.7,.9)),.7); // oreja
  vec2 r=vec2(d,1.);
  float vin=max(el(q,vec3(-.9,1.9,0.),vec3(1,0,0),vec3(0,1,0),vec3(0,0,1),vec3(9.95,9.6,8.1)),abs(dot(q,normalize(vec3(-.16,1.,0.)))-5.)-1.35);r=mn(r,vec2(vin,7.));
- // anteojos deportivos: una lente envolvente, con el marco de arriba del color de la ropa
- {float a=smoothstep(-1.,7.5,q.x),sup=3.1+.5*a,inf=mix(1.9,-1.5,a)+1.5*exp(-q.z*q.z*.55),y=q.y+(q.x-6.)*-.05;
+ // ojos y cejas
+ {vec3 o=q-vec3(6.55,.75,2.85);float l=length(o);r=mn(r,vec2(l-1.72,14.));r=mn(r,vec2(smax(l-2.02,.66-abs(o.y+.1-.06*o.z),.25),1.));
+  float ce=rc(q,vec3(8.05,3.75,1.7),vec3(6.55,3.6,4.7),.42,.26);r=mn(r,vec2(ce,15.));}
+ // accesorio 1: anteojos deportivos, una lente envolvente
+ if(acc==1){float a=smoothstep(-1.,7.5,q.x),sup=3.1+.5*a,inf=mix(1.9,-1.5,a)+1.5*exp(-q.z*q.z*.55),y=q.y+(q.x-6.)*-.05;
   float e=abs(el(q,vec3(-.7,1.6,0.),vec3(1,0,0),vec3(0,1,0),vec3(0,0,1),vec3(10.4,14.,8.35)))-.42;
-  float g=smax(e,max(max(y-sup,inf-y),-2.2-q.x),.35);r=mn(r,vec2(g*.8,y>sup-.95?7.:13.));}
+  float g=smax(e,max(max(y-sup,inf-y),-2.2-q.x),.35);r=mn(r,vec2(g*.8,y>sup-.95?20.:21.));
+  float pa=max(abs(el(q,vec3(-.7,1.6,0.),vec3(1,0,0),vec3(0,1,0),vec3(0,0,1),vec3(10.4,14.,8.35)))-.42,max(abs(q.y-2.5)-.55,max(q.x-1.,-3.-q.x)));r=mn(r,vec2(pa,20.));}
+ // accesorio 2: gorra
+ if(acc==2){vec3 e1=normalize(vec3(1.,.13,0.)),e2=normalize(vec3(-.13,1.,0.));vec3 k=q-vec3(-1.3,4.6,0.);float x=dot(k,e1),y=dot(k,e2);
+  float cu=smax(el(q,vec3(-1.3,4.2,0.),e1,e2,vec3(0,0,1),vec3(11.3,10.2,9.6)),-y+.2,.4);float z=q.z;
+  float vi=max(abs(y-1.+.02*z*z)-.42,length(vec2((x-6.5)/11.8,z/8.6))*9.-9.);vi=max(vi,5.-x);r=mn(r,vec2(cu,abs(z)<.28||abs(z-5.2)<.16?21.:20.));r=mn(r,vec2(vi*.8,21.));r=mn(r,vec2(length(k-e2*9.5)-1.,21.));}
+ // accesorio 3: auriculares
+ if(acc==3){float ar=length(vec2(length(vec2(q.y-1.,q.z))-11.2,q.x+1.2))-.95;ar=max(ar,-q.y+.2);r=mn(r,vec2(ar,21.));
+  vec3 k=q-vec3(-1.3,-.6,8.9);float al=max(length(k.xy*vec2(1.,.82))-4.1,abs(k.z)-1.5)-.5;r=mn(r,vec2(al,k.z>1.2&&length(k.xy)<2.6?22.:21.));}
+ if(peinado<0)return r;
  float pelo=el(q,vec3(-1.7,2.8,0.),vec3(1,0,0),vec3(0,1,0),vec3(0,0,1),vec3(9.5,9.3,7.8));
  float borde=dot(q-vec3(5.6,5.4,0.),normalize(vec3(.75,-.66,0.)));borde=max(borde,min(dot(q-vec3(-1.6,.4,0.),normalize(vec3(.95,-.3,0.))),6.));borde=max(borde,-q.y-3.4-.0*q.x);
  pelo=smax(pelo,borde,.5);
@@ -103,6 +115,8 @@ vec2 cabeza(vec3 p){
   float e=el(q,vec3(-2.6,4.6,0.),vec3(1,0,0),vec3(0,1,0),vec3(0,0,1),vec3(12.2,11.4,11.4))-.8*b;e=smax(e,dot(q-vec3(6.2,5.8,0.),normalize(vec3(.9,-.42,0.))),1.4);e=smax(e,dot(q-vec3(.2,1.4,0.),normalize(vec3(.62,-.78,0.))),1.4);pelo=min(pelo,e*.72);}
  if(peinado==3){vec3 b=c-f*8.2+u*9.4,z=(p-b);pelo=smin(pelo,length(z*vec3(1.,1.12,1.))-4.5+.22*sin(atan(z.y,z.x)*3.+length(z)*2.4),1.);}
  if(peinado==5){float e=el(q,vec3(-2.6,-1.2,0.),vec3(1,0,0),vec3(0,1,0),vec3(0,0,1),vec3(10.2,13.2,9.6))+.16*sin(atan(q.z,q.x)*16.);e=smax(e,dot(q-vec3(2.2,1.4,0.),normalize(vec3(.96,-.28,0.))),1.2);e=smax(e,-(q.y+10.6-.18*q.x),1.);e=max(e,q.y-5.);pelo=smin(pelo,e*.85,.6);}
+ if(peinado==6){vec3 b=c-f*8.4+u*1.5;vec3 t=J[19],me=mix(b,t,.45)-f*2.+u*.6;pelo=smax(pelo,-(abs(q.z)-.18),.35);for(int i=0;i<9;i++){float s=float(i)/8.;vec3 z=mix(mix(b,me,s),mix(me,t,s),s);pelo=smin(pelo,length((p-z))-(2.5-1.1*s),.45);}}
+ if(peinado==7){float e=el(q,vec3(-2.4,4.6,0.),vec3(1,0,0),vec3(0,1,0),vec3(0,0,1),vec3(11.4,12.4,2.5))+.35*sin(atan(q.y,q.x)*22.);e=smax(e,dot(q-vec3(5.6,5.6,0.),normalize(vec3(.9,-.42,0.))),.8);e=smax(e,-q.y-2.+q.x*.2,.8);pelo=min(smax(el(q,vec3(-1.2,2.2,0.),vec3(1,0,0),vec3(0,1,0),vec3(0,0,1),vec3(9.1,8.75,7.35)),borde,.5),e*.8);}
  if(peinado==4){vec3 b=c-f*8.6+u*5.2,t=J[19],me=mix(b,t,.45)-f*2.6+u*1.6;pelo=smin(pelo,length(p-b)-2.6,1.2);pelo=smin(pelo,rc(p,b-f*1.,me,2.3,3.1),1.);pelo=smin(pelo,rc(p,me,t,3.1,.7),1.6);r=mn(r,vec2(length((p-b-f*.3)*vec3(1.))-2.75+.0,2.));}
  return mn(r,vec2(pelo,2.));}
 vec2 cosas(vec3 p){vec2 r=vec2(1e3,0.);
@@ -152,6 +166,12 @@ vec2 cosas(vec3 p){vec2 r=vec2(1e3,0.);
  if(extra==23){vec3 a=X[1].xyz,b=X[2].xyz,d=normalize(b-a);float k=rc(p,a-d*4.,b-d*7.,1.7,1.5);r=vec2(k,dot(p-a,d)<26.?9.:8.);vec3 e=b-d*7.;float g=rc(p,e,b+vec3(1.,.8,0.),1.9,2.2);g=smin(g,rc(p,b+vec3(1.,.8,0.),b+vec3(8.,1.,0.),2.2,2.),1.5);g=smin(g,rc(p,b+vec3(8.,1.,0.),b+vec3(11.,5.5,0.),2.,1.6),1.5);r=mn(r,vec2(g,8.));r=mn(r,vec2(length(p-X[0].xyz)-X[0].w,8.));}
  if(extra==24){vec3 q=p-X[0].xyz;float x=q.x/74.;float an=15.*sqrt(max(.01,1.-pow(abs(x),2.6)));float u=max(0.,x-.5);q.y-=22.*u*u;float h=length(max(abs(vec3(0.,q.y,q.z))-vec3(0.,.9,an-1.6),0.))-1.6;h=max(h,abs(q.x)-74.);r=vec2(h*.6,abs(abs(x+.1)-.34)<.012||(abs(q.z)<an*.72&&abs(x+.1)<.34&&q.y>0.)?9.:8.);
   vec3 a=X[1].xyz,b=X[2].xyz,d=normalize(b-a),f=normalize(cross(d,vec3(0.,0.,1.))),l=cross(f,d);r=mn(r,vec2(rc(p,a,b-d*12.,1.1,1.1),10.));r=mn(r,vec2(rc(p,a-l*3.6,a+l*3.6,1.4,1.4),9.));r=mn(r,vec2(el(p,b-d*5.,f,d,l,vec3(1.5,11.5,6.2))*.8,8.));}
+ // gimnasio: barra con discos, banco, mancuernas y barra fija
+ if(extra==25){
+  if(X[0].w>0.){vec3 q=p-X[0].xyz;q.z=abs(q.z);float l=length(q.xy);r=mn(r,vec2(max(l-.95,q.z-52.),10.));r=mn(r,vec2(max(l-1.7,abs(q.z-47.)-6.),10.));float di=max(l-X[0].w,abs(q.z-43.)-1.6)-.4;r=mn(r,vec2(di,l<X[0].w*.42||abs(l-X[0].w*.78)<.5?9.:8.));r=mn(r,vec2(max(l-X[0].w*.62,abs(q.z-46.8)-1.1)-.3,9.));}
+  if(X[1].w!=0.){vec3 q=p-X[1].xyz;if(X[1].w<0.)q=vec3(q.z,q.y,q.x);float la=abs(X[1].w);r=mn(r,vec2(caja(q,vec3(la,3.2,11.5),1.6),9.));q.x=abs(q.x)-la+9.;float y=(X[1].y-3.+68.)*.5;r=mn(r,vec2(caja(q-vec3(0.,-3.-y,0.),vec3(1.4,y,1.4),.5),10.));r=mn(r,vec2(caja(q-vec3(0.,-1.-2.*y,0.),vec3(1.6,1.3,13.),.6),10.));}
+  if(X[2].w>0.){vec3 d=X[2].xyz;for(int i=0;i<2;i++){vec3 c=J[13+i]+normalize(J[17+i]-J[13+i])*3.6;if(X[2].w>1.5){if(i==1)break;c=(J[13]+J[14])*.5+d*5.;}vec3 q=p-c;float h=abs(dot(q,d)),l=length(q-d*dot(q,d));r=mn(r,vec2(max(l-1.2,h-9.),10.));r=mn(r,vec2(max(l-6.4,abs(h-9.8)-3.2)-.5,abs(h-9.8)<.5?9.:8.));}}
+  if(X[3].w>0.){vec3 q=p-X[3].xyz;q.z=abs(q.z);r=mn(r,vec2(max(length(q.xy)-1.1,q.z-X[3].w),10.));float y=(X[3].y+68.)*.5;r=mn(r,vec2(caja(q-vec3(0.,-y,X[3].w),vec3(1.7,y+1.5,1.7),.6),9.));r=mn(r,vec2(caja(q-vec3(0.,-2.*y+1.2,X[3].w),vec3(17.,1.3,2.2),.6),9.));}}
  return r;}
 float seg(vec3 p,vec3 a,vec3 b){vec3 q=p-a,d=b-a;return length(q-d*clamp(dot(q,d)/dot(d,d),0.,1.));}
 #define PARTE(v,lim,full) float v=lim;if(v<9.)v=full;
@@ -170,8 +190,8 @@ vec2 mapa(vec3 p){
  vec2 r=vec2(piel,1.);
  // musculosa y short, solo cerca del tronco
  if(min(lT,min(lPF,lPB))<4.){
- vec3 c=J[0],h=J[1];float m=smin(t,min(bF,bB)+1.2,2.)-.75;float alt=dot(p-c,U);
- m=smax(m,-(length((p-J[9]-Z*5.6-U*0.)-U*dot(p-J[9],U)*.45)-9.2),1.);m=smax(m,-(length((p-J[10]+Z*5.6)-U*dot(p-J[10],U)*.45)-9.2),1.);
+ vec3 c=J[0],h=J[1];float m=smin(smin(t,cu,4.),min(bF,bB)+.25+max(t-.5,0.)*.9,2.)-.75;m=smax(m,dot(p-h,U)-7.6,.8);float si=8.7-1.4*max(ella,0.);float alt=dot(p-c,U);
+ m=smax(m,-(length((p-J[9]-Z*5.6-U*0.)-U*dot(p-J[9],U)*.45)-si),1.);m=smax(m,-(length((p-J[10]+Z*5.6)-U*dot(p-J[10],U)*.45)-si),1.);
  m=smax(m,-(length(p-h-U*9.-B[1]*5.)-10.4),1.);m=smax(m,5.-alt,.6);
  float mt=3.;float ld=dot(p-c,Z);
  r=mn(r,vec2(m,mt));
@@ -181,6 +201,8 @@ vec2 mapa(vec3 p){
   e=max(e,dot(p-q,d));e=max(e,-max((i==0?pF:pB)-.35-0.,-dot(p-q,d)-6.));s=smin(s,e,2.4);}
  float cin=smax(smin(t-1.25,s,2.),alt-9.6,.6);cin=min(cin,s);cin=smax(cin,alt-9.6,.6);
  r=mn(r,vec2(cin,(abs(dot(p-c,Zp))>9.5&&abs(dot(p-c,B[3])+1.)<2.4+max(0.,-alt)*.0)?7.:4.));}
+ if(acc==4){vec3 F=B[1],h=J[1],k=mix(J[0],h,.62)+F*11.6;vec3 q=p-k;float me=max(length(vec2(dot(q,Z),dot(q,U)))-3.9,abs(dot(q,F))-.6)-.3;r=mn(r,vec2(me,length(vec2(dot(q,Z),dot(q,U)))<2.6?23.:24.));
+  vec3 t=k+U*3.6;vec2 w=vec2(abs(dot(p-t,Z)),dot(p-t,U)),fin=vec2(5.6,dot(h-t,U)+5.);float ci=length(w-fin*clamp(dot(w,fin)/dot(fin,fin),0.,1.))-1.05;ci=max(ci,max(r.x-.55,-dot(p-h,F)));r=mn(r,vec2(ci*.8,22.));}
  // medias y zapatillas
  if(lZ<6.)for(int i=0;i<2;i++){vec3 a=J[7+i],d=normalize(a-J[5+i]);float me=max(rc(p,a-d*8.,a,3.7,3.6)-.1,-dot(p-(a-d*7.6),d));r=mn(r,vec2(me,6.));r=mn(r,zapato(p,a,J[15+i],d));}
  if(lC<6.)r=mn(r,cabeza(p));
@@ -198,11 +220,26 @@ void main(){
  for(int i=0;i<130;i++){h=mapa(ro+rd*t);if(h.x<.035){ok=true;break;}t+=h.x*.82;if(t>790.)break;}
  if(!ok){col=vec4(0.);return;}
  vec3 p=ro+rd*t,n=nor(p);int m=int(h.y+.5);
+ // nadar: lo que queda debajo del agua no se dibuja (si no, manos y pies aparecen sueltos más allá del borde)
+ if(extra==5&&m!=11&&p.y<-11.+sin((p.x+6.)*.11+fase*6.28)*1.6+sin(p.z*.2+(p.x+6.)*.07-fase*6.28)*1.1){col=vec4(0.);return;}
  if(modo==2&&m!=2){col=vec4(0.);return;}
- if(modo==1){float k=(m==3||m==5||m==7||m==8)?1.:0.;col=vec4(k,k,k,1.);return;}
+ if(modo==4&&m<20){col=vec4(0.);return;}
+ if(modo==1||modo==3){float k=modo==3?(m==1?1.:0.):(m==3||m==5||m==7||m==8)?1.:0.;col=vec4(k,k,k,1.);return;}
+ vec3 hq;{vec3 l=cross(B[6],B[5]),z=p-J[2];hq=vec3(dot(z,B[6]),dot(z,B[5]),dot(z,l));}
+ // pliegues de la tela y mechones del pelo: solo cambian cómo pega la luz
+ if(m==3||m==4){vec3 z=p-J[0];float a=dot(z,B[0]),l=dot(z,B[2]),k=dot(z,B[1]);n=normalize(n+.13*B[0]*sin(a*.62+l*.34+2.*sin(l*.21+k*.2))*smoothstep(26.,4.,a)+.09*B[2]*sin(l*.8+a*.33+1.5*sin(a*.17)));}
+ if(m==2){n=normalize(n+.20*vec3(sin(hq.z*4.+hq.y*1.3+sin(hq.x)),sin(hq.x*3.1+hq.z*2.),sin(hq.y*3.7+hq.x*2.2)));}
  vec3 a=vec3(.18);float es=.5,br=28.;
- if(m==1){a=vec3(.125,.12,.12);es=.85;br=22.;}
- if(m==2){a=vec3(.035,.035,.04);es=.35;br=12.;}
+ if(m==1){a=vec3(.60,.585,.575);es=.34;br=20.;
+  if(length(hq)<16.){float z=abs(hq.z);a*=mix(vec3(1.),vec3(.84,.50,.47),smoothstep(.5,-.3,abs(hq.y+5.35-.12*z*z)-.5)*smoothstep(2.9,2.,z)*smoothstep(5.,6.4,hq.x));a*=mix(vec3(1.),vec3(1.,.90,.87),smoothstep(3.4,.5,length(vec2(hq.y+2.2,z-4.4)))*step(3.,hq.x));a*=mix(1.,.8,smoothstep(2.6,1.6,length(vec2(hq.y-.75,z-2.9)))*step(5.,hq.x));}}
+ if(m==2){a=vec3(.62);es=.42;br=14.;}
+ if(m==14){vec2 e=vec2(hq.y-.72,abs(hq.z)-2.75);float d=length(e);a=mix(vec3(.02),mix(vec3(.16,.09,.05),vec3(.74),smoothstep(.86,.98,d)),smoothstep(.36,.48,d));a*=1.-.75*smoothstep(.2,.75,hq.y-.72);es=.9;br=80.;}
+ if(m==15){a=vec3(.045,.038,.035);es=.1;}
+ if(m==20){a=vec3(.93);es=.3;br=20.;}
+ if(m==21){a=vec3(.03);es=.95;br=46.;}
+ if(m==22){a=vec3(1.,.13,.0);es=.35;br=24.;}
+ if(m==23){a=vec3(1.,.62,.08);es=1.5;br=26.;}
+ if(m==24){a=vec3(.86,.45,.03);es=1.6;br=40.;}
  if(m==3||m==8){a=vec3(.93);es=.16;br=14.;}
  if(m==4){a=vec3(.045,.046,.05);es=.3;br=10.;}
  if(m==5){a=vec3(.9);es=.25;br=20.;}
@@ -216,7 +253,7 @@ void main(){
  vec3 L1=normalize(u*.55+v*.75+w*.62),L2=normalize(-u*.95+v*.25-w*.35),L3=normalize(u*.9+v*.1-w*.55);
  float s=sombra(p+n*.3,L1),o=oclu(p,n),f=pow(1.-max(dot(n,-rd),0.),3.);
  vec3 c=a*(.16+.12*n.y)*o;
- c+=a*1.75*max(dot(n,L1),0.)*s;
+ {float k=max(dot(n,L1),0.)*s;c+=a*1.75*k*(m==1?mix(vec3(1.,.80,.72),vec3(1.),smoothstep(0.,.5,k)):vec3(1.));}
  c+=a*.38*max(dot(n,w),0.)*o;
  c+=es*.55*pow(max(dot(n,normalize(L1-rd)),0.),br)*s;
  float r2=max(dot(n,L2),0.),r3=max(dot(n,L3),0.);
@@ -236,21 +273,49 @@ window.armar = () => {
   const e = g.getExtension('WEBGL_debug_renderer_info'); return e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : '?'
 }
 const U = n => g.getUniformLocation(pr, n)
-/** Un cuadro ya suavizado: se calcula a ss veces el tamaño, por mosaicos, y se achica. */
+/** Un cuadro ya suavizado: se calcula a ss veces el tamaño, por mosaicos, y se achica.
+ *  Primero un boceto ocho veces más chico dice qué celdas de 32 px tienen algo; se dibujan esas y sus vecinas. El fondo vacío es lo que más tarda. */
 window.cuadro = async (f, w, h, ss, modo) => {
   const W = w * ss, H = h * ss, K = 256, grande = new OffscreenCanvas(W, H), x = grande.getContext('2d')
-  cv.width = K; cv.height = K; g.viewport(0, 0, K, K)
-  g.uniform3fv(U('J'), f.J.flat()); g.uniform3fv(U('B'), f.B.flat()); g.uniform4fv(U('X'), f.X.flat()); g.uniform1f(U('yaw'), f.yaw); g.uniform1f(U('pit'), f.pit); g.uniform1f(U('fase'), f.fase); g.uniform1f(U('ella'),f.ella);g.uniform1i(U('extra'), f.extra); g.uniform1i(U('modo'), modo); g.uniform1i(U('peinado'), f.peinado ?? 0)
-  g.uniform4f(U('V'), f.caja[0], f.caja[1], 18, W / f.caja[2])
-  for (let ty = 0; ty < H; ty += K) for (let tx = 0; tx < W; tx += K) { g.uniform2f(U('T'), tx, ty); g.drawArrays(g.TRIANGLES, 0, 3); x.drawImage(cv, tx, H - ty - K) }
+  g.uniform3fv(U('J'), f.J.flat()); g.uniform3fv(U('B'), f.B.flat()); g.uniform4fv(U('X'), f.X.flat()); g.uniform1f(U('yaw'), f.yaw); g.uniform1f(U('pit'), f.pit); g.uniform1f(U('fase'), f.fase); g.uniform1f(U('ella'),f.ella);g.uniform1i(U('extra'), f.extra); g.uniform1i(U('modo'), modo); g.uniform1i(U('peinado'), f.peinado ?? -1); g.uniform1i(U('acc'), f.acc ?? 0)
+  const C = 32, nx = Math.ceil(W / C), ny = Math.ceil(H / C), hay = new Uint8Array(nx * ny)
+  if (cv.width !== K) { cv.width = K; cv.height = K } g.viewport(0, 0, K, K); g.disable(g.SCISSOR_TEST); g.clearColor(0, 0, 0, 0)
+  if (W * H < 2e5 || f.entero) hay.fill(1); else {
+    const e = modo === 4 ? 4 : 8, px = new Uint8Array(K * K * 4), bw = Math.ceil(W / e), bh = Math.ceil(H / e)
+    g.uniform4f(U('V'), f.caja[0], f.caja[1], 18, W / e / f.caja[2])
+    for (let ty = 0; ty < bh; ty += K) for (let tx = 0; tx < bw; tx += K) {
+      g.uniform2f(U('T'), tx, ty); g.drawArrays(g.TRIANGLES, 0, 3); g.readPixels(0, 0, K, K, g.RGBA, g.UNSIGNED_BYTE, px)
+      for (let j = 0; j < K && ty + j < bh; j++) for (let i = 0; i < K && tx + i < bw; i++) if (px[(j * K + i) * 4 + 3]) {
+        const cx = (tx + i) * e / C | 0, cy = (ty + j) * e / C | 0
+        for (let b = Math.max(0, cy - 1); b <= Math.min(ny - 1, cy + 1); b++) for (let a = Math.max(0, cx - 1); a <= Math.min(nx - 1, cx + 1); a++) hay[b * nx + a] = 1 } }
+  }
+  g.uniform4f(U('V'), f.caja[0], f.caja[1], 18, W / f.caja[2]); g.enable(g.SCISSOR_TEST); const m = K / C
+  for (let ty = 0; ty < H; ty += K) for (let tx = 0; tx < W; tx += K) {
+    let algo = false
+    // Las celdas seguidas de una fila van juntas.
+    for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) { let n = 0; while (i + n < m && tx / C + i + n < nx && ty / C + j < ny && hay[(ty / C + j) * nx + tx / C + i + n]) n++
+      if (!n) continue
+      if (!algo) { algo = true; g.disable(g.SCISSOR_TEST); g.clear(g.COLOR_BUFFER_BIT); g.enable(g.SCISSOR_TEST); g.uniform2f(U('T'), tx, ty) }
+      g.scissor(i * C, j * C, n * C, C); g.drawArrays(g.TRIANGLES, 0, 3); i += n }
+    if (algo) x.drawImage(cv, tx, H - ty - K) }
+  g.disable(g.SCISSOR_TEST)
   const c = new OffscreenCanvas(w, h), y = c.getContext('2d'); y.imageSmoothingQuality = 'high'; y.drawImage(grande, 0, 0, w, h); return c
 }
 window.webp = async (c, q) => { const b = await c.convertToBlob({ type: 'image/webp', quality: q }); const a = new Uint8Array(await b.arrayBuffer()); let s = ''; for (let i = 0; i < a.length; i += 32768) s += String.fromCharCode(...a.subarray(i, i + 32768)); return btoa(s) }
 /** Recuadro ocupado, en unidades del cuerpo. */
 window.medir = async f => { const N = 128, k = f.caja[2] / N, c = await cuadro(f, N, N, 2, 0), d = c.getContext('2d').getImageData(0, 0, N, N).data; let a = N, b = N, x = 0, y = 0; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (d[(j * N + i) * 4 + 3] > 20) { a = Math.min(a, i); x = Math.max(x, i + 1); b = Math.min(b, j); y = Math.max(y, j + 1) } return [f.caja[0] + a * k, f.caja[1] + (N - y) * k, f.caja[0] + x * k, f.caja[1] + (N - b) * k] }
 /** La ropa que toma color, como transparencia. */
-window.ropa = async (f, w, h, ss) => { const c = await cuadro(f, w, h, ss, 1), x = c.getContext('2d'), m = x.getImageData(0, 0, w, h), d = m.data; for (let i = 0; i < d.length; i += 4) { d[i + 3] = d[i] * d[i + 3] / 255; d[i] = d[i + 1] = d[i + 2] = 255 } x.putImageData(m, 0, 0); return c }
+window.ropa = async (f, w, h, ss, modo = 1) => { const c = await cuadro(f, w, h, ss, modo), x = c.getContext('2d'), m = x.getImageData(0, 0, w, h), d = m.data; for (let i = 0; i < d.length; i += 4) { d[i + 3] = d[i] * d[i + 3] / 255; d[i] = d[i + 1] = d[i + 2] = 255 } x.putImageData(m, 0, 0); return c }
+/** El atleta entero, como lo arma la app: piel, ropa y pelo con su color, y el accesorio encima. */
+window.entero = async (f, w, h, ss, { ropa: ro = '#ff5200', piel = '#c98a62', tinte = '#1a1614', acc = 0 } = {}) => {
+  const c = new OffscreenCanvas(w, h), x = c.getContext('2d'), une = async (m, color) => { const y = m.getContext('2d'); y.globalCompositeOperation = 'source-in'; y.fillStyle = color; y.fillRect(0, 0, w, h); x.drawImage(m, 0, 0) }
+  const g = { ...f, peinado: -1 }
+  await une(await ropa(g, w, h, ss, 1), ro); await une(await ropa(g, w, h, ss, 3), piel); x.globalCompositeOperation = 'multiply'; x.drawImage(await cuadro(g, w, h, ss, 0), 0, 0)
+  const p = await cuadro(f, w, h, ss, 2), y = p.getContext('2d'), forma = new OffscreenCanvas(w, h), z = forma.getContext('2d'); z.drawImage(p, 0, 0); z.globalCompositeOperation = 'source-in'; z.fillStyle = tinte; z.fillRect(0, 0, w, h); y.globalCompositeOperation = 'multiply'; y.drawImage(forma, 0, 0)
+  x.globalCompositeOperation = 'source-over'; x.drawImage(p, 0, 0); if (acc) x.drawImage(await cuadro({ ...f, acc }, w, h, ss, 4), 0, 0); return c }
 /** Tiñe la ropa blanca con un color. */
 window.vestir = async (f, w, h, ss, color) => { const c = await cuadro(f, w, h, ss, 0); if (!color) return c; const m = await ropa(f, w, h, ss), y = m.getContext('2d'); y.globalCompositeOperation = 'source-in'; y.fillStyle = color; y.fillRect(0, 0, w, h); const x = c.getContext('2d'); x.globalCompositeOperation = 'multiply'; x.drawImage(m, 0, 0); return c }
-window.tira = async (F, w, h, cols, ss, mascara) => { const c = new OffscreenCanvas(cols * w, Math.ceil(F.length / cols) * h), x = c.getContext('2d'); for (let i = 0; i < F.length; i++) x.drawImage(mascara === 1 ? await ropa(F[i], w, h, ss) : await cuadro(F[i], w, h, ss, mascara ?? 0), i % cols * w, Math.floor(i / cols) * h); return c }
+/** Las capas de un retrato, una por celda. */
+window.retrato = async (F, L, cols, ss) => { const c = new OffscreenCanvas(cols * L, Math.ceil(F.length / cols) * L), x = c.getContext('2d'); for (let i = 0; i < F.length; i++) x.drawImage(F[i].modo === 1 || F[i].modo === 3 ? await ropa(F[i], L, L, ss, F[i].modo) : await cuadro(F[i], L, L, ss, F[i].modo), i % cols * L, Math.floor(i / cols) * L); return c }
+window.tira = async (F, w, h, cols, ss, mascara) => { const c = new OffscreenCanvas(cols * w, Math.ceil(F.length / cols) * h), x = c.getContext('2d'); for (let i = 0; i < F.length; i++) x.drawImage(mascara === 1 || mascara === 3 ? await ropa(F[i], w, h, ss, mascara) : await cuadro(F[i], w, h, ss, mascara ?? 0), i % cols * w, Math.floor(i / cols) * h); return c }
 </script>

@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { ArrowRight, Check, Flame, Hand, Trash2, Watch, X } from 'lucide-react'
 import { hacer, useDatos } from '../datos'
 import { useYo, type Perfil } from '../Adentro'
@@ -10,6 +10,7 @@ import { Cuadro, Figura, Icono, poseDe, precalentar } from '../Figura'
 import { cargar } from '../pendientes'
 import { kcalDe, type Medible, type Medida, type Reglas } from '../reglas'
 import { celebrar } from './Celebracion'
+import { enQue, planEnMarcha } from '../carrera'
 import { ConsejoHoy } from './ConsejoHoy'
 import { Frases } from './Frases'
 import { comoFue, metDe } from './Intensidad'
@@ -18,6 +19,7 @@ import type { TPrograma } from './Programa'
 import { Pendientes } from './Pendientes'
 import { ProximosPlanes } from './PlanFila'
 import { PrimerosPasos } from './PrimerosPasos'
+import { avance, proximos, Siguiente, usePremios } from '../premios'
 
 export interface Actividad { id: string; deporte: string; nombre: string; pose: string; esfuerzo: string; minutos: number; fecha: string; met: number; kcal: number; kcal_brutas: number; xp: number; juntos: boolean; partido: string | null; dato?: number | null; medida?: Medida | null; opcion?: string | null }
 export interface Catalogo { deportes: (Medible & { id: string; nombre: string; categoria: string; pose: string; aerobico: boolean; fuerza: boolean; aproximado: boolean })[]; insignias: { id: string; nombre: string; detalle: string; forma: number }[]; reglas: Reglas; niveles: { orden: number; nombre: string; lema: string; desde: number }[] }
@@ -63,6 +65,7 @@ export default function Inicio() {
     </section>
     <div className="inicio-cuerpo">
       <Pendientes />
+      <SeVen />
       {(!!com?.reloj.length || d.aplausos.cantidad > 0 || d.por_confirmar.length > 0) && <div className="inicio-novedades">
         {!!com?.reloj.length && <p className="te-aplauden"><Watch /><span><b>Llegó de tu reloj:</b> {com.reloj.map(a => `${a.nombre.toLowerCase()}, ${horas(a.minutos)} (+${fmt(a.xp)} ${UN})`).join('; ')}.</span></p>}
         {d.aplausos.cantidad > 0 && <p className="te-aplauden"><Hand /><span><b>{d.aplausos.de}</b>{d.aplausos.personas > 1 && ` y ${plural(d.aplausos.personas - 1, 'persona', 'personas')} más`} {d.aplausos.personas > 1 ? 'aplaudieron' : 'aplaudió'} lo que hiciste esta semana.</span></p>}
@@ -82,10 +85,31 @@ export default function Inicio() {
       </section>}
       <TuSemana d={d} desafio={com?.desafios.find(x => !x.cumplido) ?? com?.desafios[0]} />
       {com && <ProximosPlanes planes={com.planes} hoy={d.hoy} />}
+      <ParaEntrenar />
+      <PorGanar />
       <ConsejoHoy d={d} cat={cat} com={com} />
       <Frases />
     </div>
   </>
+}
+/** Se avisa una sola vez: ahora la gente de MOVE se encuentra por alias y atleta. Quien recién crea su cuenta ya lo leyó al entrar. */
+function SeVen() {
+  const yo = useYo(), [visto, setVisto] = useState(!!guardado.leer('se-ven')), cerrar = () => { guardado.poner('se-ven', '1'); setVisto(true) }
+  if (visto || !yo.visible) return null
+  return <div className="se-ven"><Avatar de={yo} tam={56} /><p><b>Ahora la gente de MOVE se ve.</b> Tu alias y tu atleta aparecen para todos, sin tus números. Si preferís que no, lo apagás en <A href="/ajustes">Ajustes</A>.</p>
+    <div className="fila"><Boton tipo="suave" onClick={() => { cerrar(); ir('/gente') }}>Ver quiénes están</Boton><Boton tipo="texto" onClick={cerrar}>Entendido</Boton></div></div>
+}
+/** La puerta a la biblioteca. Con un plan de carrera en marcha, dice en qué semana va. */
+function ParaEntrenar() {
+  const m = planEnMarcha()
+  return <A href={m ? '/entrenar/' + m.id : '/entrenar'} className="carrera-tuya"><Figura pose={m ? 'correr' : 'fuerza'} sobre="negro" /><span><b>{m ? m.nombre : 'Aprendé a entrenar'}</b>{m ? enQue(m) : 'Ejercicios paso a paso, rutinas y planes para correr'}</span><ArrowRight /></A>
+}
+/** Lo que está más cerca de desbloquear para el atleta: dos caminos, y el resto en su pantalla. */
+function PorGanar() {
+  const yo = useYo(), { datos: p } = usePremios()
+  if ((yo.base ?? 0) < 11 || !p) return null
+  const l = proximos(p, 2)
+  return l.length > 0 && <section className="por-ganar"><div className="titulo"><h2>Para tu atleta</h2><A href="/atleta">Ver todo</A></div><ul className="siguen">{l.map(x => <li key={x.id}><Siguiente p={x} de={yo} color={yo.color} va={avance(x, p)} /></li>)}</ul></section>
 }
 /** Lo de la semana en tres renglones: la meta que sigue, el desafío del grupo y los minutos: los de su plan de cuatro semanas, o los que recomienda la OMS. */
 function TuSemana({ d, desafio }: { d: DatosInicio; desafio?: Desafio }) {

@@ -13,6 +13,8 @@ export const horas = (m: number) => m < 60 ? `${fmt(m)}\u00a0min` : `${fmt(Math.
 export const plural = (n: number, uno: string, varios: string) => `${fmt(n)} ${n === 1 ? uno : varios}`
 const dia = (iso: string) => new Date(iso.slice(0, 10) + 'T12:00:00')
 export const fecha = (iso: string, o: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric', month: 'short' }) => dia(iso).toLocaleDateString('es-AR', o)
+/** Hoy en este dispositivo, AAAA-MM-DD. */
+export const hoyLocal = () => new Date().toLocaleDateString('sv')
 export const sumarDias = (iso: string, n: number) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10) }
 export const cuando = (iso: string, hoy: string) => iso === hoy ? 'Hoy' : iso === sumarDias(hoy, -1) ? 'Ayer' : fecha(iso, { weekday: 'long', day: 'numeric' })
 export const PERIODOS = { semana: 'Semana', mes: 'Mes', anio: 'Año' } as const

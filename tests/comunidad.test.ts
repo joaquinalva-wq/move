@@ -14,9 +14,10 @@ test('atleta propio: la ropa se gana con el nivel', async () => {
   assert.equal((await como(a, 'yo')).cuerpo, null, 'hasta que elige, la web lo invita a armarlo')
   const y = await como(a, 'actualizar_perfil', { p_cambios: { cuerpo: 'b', pelo: 2, ropa: 'blanca' } })
   assert.deepEqual([y.cuerpo, y.pelo, y.ropa], ['b', 2, 'blanca'])
-  await assert.rejects(como(a, 'actualizar_perfil', { p_cambios: { ropa: 'azul' } }), /se gana en el nivel "Explorador"/)
+  await assert.rejects(como(a, 'actualizar_perfil', { p_cambios: { ropa: 'azul' } }), /"Azul" todavía no está desbloqueado/)
   await assert.rejects(como(a, 'actualizar_perfil', { p_cambios: { cuerpo: 'x' } }), /no válida/)
   await db.query(`insert into app.xp (usuario, fecha, puntos, motivo, clave) values ($1, now()::date, 2000, 'meta', 'prueba')`, [a])
+  await db.query('select app.recalcular($1, now()::date)', [a])
   assert.equal((await como(a, 'actualizar_perfil', { p_cambios: { ropa: 'azul' } })).ropa, 'azul')
 })
 

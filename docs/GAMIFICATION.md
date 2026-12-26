@@ -87,9 +87,22 @@ No se muestra quién hizo menos.
 
 Cada uno se divide en cinco pasos, para que siempre haya algo cerca.
 
-## La ropa del atleta
+## Lo que se desbloquea
 
-Se gana al subir de nivel: naranja y blanca desde el principio, negra en el 2, azul en el 3, verde en el 4, celeste y blanca en el 5, naranja y negra en el 6 y dorada en el 7. Es solo estética: no cambia las calorías.
+El atleta se arma con 79 cosas. 26 vienen desde el principio: dos ropas, seis peinados, seis tintes, un fondo, diez gestos y el atleta sin accesorios. El resto se gana. Es solo estética: no cambia las calorías ni se compra.
+
+| Camino | Qué se gana |
+|---|---|
+| Subir de nivel | Ropa negra (2), azul (3), verde (4), celeste y blanca (5), naranja y negra (6), dorada (7) · fondos pista (2) y estadio (6) · tinte platino (5) |
+| Cumplir metas | Ropa roja (1) y negra y blanca (10) · gorra (2) · cresta (3) · tinte violeta (6) · medalla (8) |
+| Días en movimiento | Lentes (3) · trenza (5) · ciudad (7) · tinte azul (8) · ropa violeta (12) · auriculares (15) · playa (20) |
+| Moverse con alguien | Cancha (1 día) · ropa rosa (2) · tinte rosa (4) |
+| Probar deportes | Cerro (3) · ropa lima (5) · tinte verde (7) |
+| Hacer un deporte por primera vez | Su gesto: 25 en total |
+
+**Cuándo se avisa:** al terminar de cargar, al entrar a la app y, si no entra, con un aviso en el celular. Si la carga se deshace antes de verlo, no se ganó. Lo ya anunciado no se quita nunca.
+
+**El dibujo también avanza.** Con la primera actividad gana volumen y relieve, y en cada nivel suma algo: sombra en el piso, luz, músculos marcados, estela. Cambia el dibujo, no el cuerpo: la contextura, la piel y el pelo son los que cada uno eligió.
 
 ## Racha
 

@@ -64,6 +64,7 @@ Se crea con la casilla nueva, así no toca ninguno de tus proyectos actuales.
 | [actualizar-0008.sql](../supabase/actualizar-0008.sql) | Avisos de mensajes y de planes, y copia de respaldo. Después hay que [volver a pegar el script](#si-el-script-ya-estaba-andando-actualizarlo) | En **Yo > Ajustes** aparece **Avisos en el celular**, con cuatro llaves |
 | [actualizar-0009.sql](../supabase/actualizar-0009.sql) | Tu plan de 4 semanas, récords, tu mes, planes que se cargan juntos, tercera contextura, y panel y pantalla grande para empresas y colegios | En **Yo** aparece **Tu plan de 4 semanas** |
 | [actualizar-0010.sql](../supabase/actualizar-0010.sql) | Modos de grupo (competencia, equipo y equipos que compiten) y la comunidad | En **Ranking** aparece **Comunidad** |
+| [actualizar-0011.sql](../supabase/actualizar-0011.sql) | Desbloqueos y etapas del atleta, el aviso del día a la hora que quieras, y la gente de MOVE | En **Juntos** aparece **Gente** |
 
 1. Abrí el archivo en GitHub y tocá **Copy raw file**.
 2. En Supabase, **SQL Editor**, consulta nueva: pegalo entero y tocá **Run**. Si avisa que hay operaciones destructivas, confirmá: cambia funciones, no borra ninguna actividad.

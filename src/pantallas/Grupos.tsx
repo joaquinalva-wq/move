@@ -4,7 +4,7 @@ import { hacer, rpc, useDatos } from '../datos'
 import { useYo } from '../Adentro'
 import { A, enlace, ir, useRuta } from '../ruta'
 import { Novedades } from './Novedades'
-import { avisar, Avatar, Boton, compartir, Confirmar, copiar, Elegir, Esperando, Fallo, fallo, fecha, fmt, Hoja, Llave, plural, sumarDias, Vacio, UN } from '../comunes'
+import { avisar, Avatar, Boton, compartir, Confirmar, copiar, Elegir, Esperando, Fallo, fallo, fecha, fmt, Hoja, Llave, plural, sumarDias, Vacio, UN, hoyLocal } from '../comunes'
 import { Cuadro, Figura, Icono } from '../Figura'
 import { COLORES } from './Ingresar'
 import { Qr } from './Celebracion'
@@ -18,7 +18,6 @@ interface C { id: string; nombre: string; codigo: string; tamanio: number; inici
 interface Datos { mios: G[]; publicos: G[]; competencias: C[] }
 const tam = (n: number) => n === 1 ? 'Individual' : `Equipos de ${n}`
 const clase = (g: G) => g.tipo === 'empresa' ? 'de empresa' : g.tipo === 'colegio' ? 'de colegio' : g.publico ? 'público' : 'privado'
-const hoyLocal = () => new Date().toLocaleDateString('sv')
 
 export function Grupos() {
   const { datos: d, error, recargar } = useDatos<Datos>('mis_grupos'), [abre, setAbre] = useState<'grupo' | 'competencia' | null>(null), [cod, setCod] = useState('')

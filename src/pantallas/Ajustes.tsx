@@ -12,6 +12,8 @@ const AVISOS: { id: Aviso; nombre: string; ayuda: string }[] = [
   { id: 'mensaje', nombre: 'Te escribieron', ayuda: 'Dice quién, nunca qué. No suena de 22 a 8.' },
   { id: 'plan', nombre: 'Alguien se suma a tu plan', ayuda: 'Junto con los mensajes, tres por día como máximo.' },
   { id: 'hora', nombre: 'Tu plan empieza en una hora', ayuda: 'De los que armaste y de los que te sumaste.' },
+  { id: 'nuevo', nombre: 'Hay un plan nuevo', ayuda: 'De alguien de tus grupos, o abierto a todos y de algo que ya hiciste. Uno por día como máximo.' },
+  { id: 'premio', nombre: 'Desbloqueaste algo', ayuda: 'Ropa, peinados, accesorios y movimientos para tu atleta.' },
   { id: 'dia', nombre: 'La frase del día', ayuda: 'Una frase real de un deportista argentino.' },
 ]
 
@@ -21,9 +23,10 @@ export default function Ajustes() {
   const cambia = (c: Record<string, unknown>) => { guardar(c).catch(fallo) }
   const kg = peso.trim() ? Number(peso.replace(',', '.')) : null
   return <div className="ancho-app ajustes"><h1>Ajustes</h1>
-    <section><h2>Vos</h2><A href="/atleta" className="ir-atleta"><Avatar de={yo} tam={72} /><span><b>Tu atleta</b><small>{yo.cuerpo === undefined ? 'Deporte y color' : 'Contextura, peinado, ropa y color'}</small></span><ArrowRight /></A>
+    <section><h2>Vos</h2><A href="/atleta" className="ir-atleta"><Avatar de={yo} tam={72} /><span><b>Tu atleta</b><small>{yo.cuerpo === undefined ? 'Deporte y color' : (yo.base ?? 0) >= 11 ? 'Cuerpo, pelo, ropa, lugar y lo que vas ganando' : 'Contextura, peinado, ropa y color'}</small></span><ArrowRight /></A>
       <form className="unirse" onSubmit={e => e.preventDefault()}><label className="campo"><span>Alias</span><input maxLength={20} value={alias} onChange={e => setAlias(e.target.value.replace(/\s/g, ''))} /></label><Boton type="submit" tipo="suave" disabled={alias === yo.alias || alias.length < 3} hacer={() => guardar({ alias })}>Cambiar</Boton></form></section>
     <section><h2>Quién ve qué</h2>
+      {yo.visible !== undefined && <Llave valor={yo.visible} cambiar={v => cambia({ visible: v })} ayuda="Cualquiera que use MOVE ve tu alias y tu atleta, sin números, para poder encontrarse.">Aparecer en Gente</Llave>}
       <Llave valor={yo.en_ranking} cambiar={v => cambia({ en_ranking: v })} ayuda="Muestra tu alias, tus días, tus minutos y tus calorías, calculadas como si todos pesaran 70 kg. También sumás en los totales de la comunidad.">Aparecer en el ranking público</Llave>
       {yo.acepta_mensajes !== undefined && <Llave valor={yo.acepta_mensajes} cambiar={v => cambia({ acepta_mensajes: v })} ayuda="Solo de quienes comparten un grupo o un plan con vos.">Recibir mensajes de aliento</Llave>}
       <p><b>Tus estadísticas las ve</b></p>
@@ -32,7 +35,7 @@ export default function Ajustes() {
     <section><h2>Recordatorio por mail</h2><Llave valor={yo.recordatorio} cambiar={v => cambia({ recordatorio: v })} ayuda="Un mail cerca de las 18, solo si ese día no cargaste nada.">Avisarme si me olvido</Llave></section>
     {yo.avisos.clave && (yo.avisa ? <section><h2>Avisos en el celular</h2>
       {yo.avisos.hora === null ? <p>Cuando te escriben, cuando alguien se suma a tu plan, una hora antes de empezar y una frase por día. Después elegís cuáles.</p>
-        : AVISOS.map(a => <Llave key={a.id} valor={yo.avisa!.includes(a.id)} cambiar={v => cambia({ avisa: v ? [...yo.avisa!, a.id] : yo.avisa!.filter(x => x !== a.id) })} ayuda={a.ayuda}>{a.nombre}</Llave>)}
+        : AVISOS.filter(a => (yo.base ?? 0) >= 11 || (a.id !== 'premio' && a.id !== 'nuevo')).map(a => <Llave key={a.id} valor={yo.avisa!.includes(a.id)} cambiar={v => cambia({ avisa: v ? [...yo.avisa!, a.id] : yo.avisa!.filter(x => x !== a.id) })} ayuda={a.ayuda}>{a.nombre}</Llave>)}
       <AvisoDiario /></section>
       : <section><h2>Aviso diario</h2><p>Cada día, una frase real de un deportista argentino.</p><AvisoDiario /></section>)}
     <section><h2>Tu reloj</h2><p>{yo.reloj ? 'Tu Garmin está conectado: lo que grabás se suma solo.' : '¿Usás Garmin? Conectalo una vez y lo que grabes se suma solo. Es opcional.'}</p>

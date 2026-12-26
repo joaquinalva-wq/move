@@ -1,7 +1,8 @@
 import { createContext, lazy, Suspense, useContext, useEffect, useState } from 'react'
-import { House, Plus, Trophy, User, Users } from 'lucide-react'
+import { Dumbbell, House, Plus, Trophy, User, Users } from 'lucide-react'
 import { MODO_PRUEBA, motorDatos, recordar, refrescar, useDatos } from './datos'
 import { useComunidad, useNueva } from './comunidad'
+import type { Premio } from './premios'
 import { useEnvioPendientes } from './pendientes'
 import { MiAtleta } from './Figura'
 import { A, ir, useRuta } from './ruta'
@@ -13,6 +14,7 @@ import Cargar from './pantallas/Cargar'
 
 const Ranking = lazy(() => import('./pantallas/Ranking'))
 const Grupos = lazy(() => import('./pantallas/Grupos').then(m => ({ default: m.Grupos })))
+const Gente = lazy(() => import('./pantallas/Gente'))
 const Grupo = lazy(() => import('./pantallas/Grupos').then(m => ({ default: m.Grupo })))
 const Competencia = lazy(() => import('./pantallas/Grupos').then(m => ({ default: m.Competencia })))
 const Invitacion = lazy(() => import('./pantallas/Grupos').then(m => ({ default: m.Invitacion })))
@@ -35,8 +37,9 @@ const Mes = lazy(() => import('./pantallas/Mes'))
 const Panel = lazy(() => import('./pantallas/Panel').then(m => ({ default: m.Panel })))
 const PantallaGrande = lazy(() => import('./pantallas/Tv').then(m => ({ default: m.PantallaGrande })))
 const Programa = lazy(() => import('./pantallas/Programa'))
+const Entrenar = lazy(() => import('./pantallas/Entrenar'))
 
-export interface Perfil { id: string; alias: string; color: string; pose: string; xp: number; racha: number; nivel: Nivel; peso_kg: number | null; en_ranking: boolean; comparte: 'todos' | 'grupos' | 'nadie'; recordatorio: boolean; es_admin: boolean; estado: string; avisos: { clave: string | null; hora: number | null }
+export interface Perfil { id: string; alias: string; color: string; pose: string; xp: number; racha: number; nivel: Nivel; peso_kg: number | null; en_ranking: boolean; comparte: 'todos' | 'grupos' | 'nadie'; recordatorio: boolean; es_admin: boolean; estado: string; avisos: { clave: string | null; hora: number | null; quiero?: number | null }
   /** Desde la actualización 0005. Sin `cuerpo`, la base todavía no la tiene y lo que depende de ella no se muestra; en null, la persona no eligió. */
   cuerpo?: string | null; pelo?: number; ropa?: string; acepta_mensajes?: boolean
   /** Desde la 0006: todo se cuenta en calorías. */
@@ -46,8 +49,10 @@ export interface Perfil { id: string; alias: string; color: string; pose: string
   /** Desde la 0008: qué quiere que le avisen en el celular. */
   avisa?: Aviso[]
   /** Desde la 0009: la versión de la base. Sirve para mostrar solo lo que esa base ya sabe hacer. */
-  base?: number; creado: string }
-export type Aviso = 'dia' | 'mensaje' | 'plan' | 'hora'
+  base?: number; creado: string
+  /** Desde la 0011: cómo es el atleta en detalle, lo que se desbloqueó y todavía no vio, y si los demás lo encuentran en la gente de MOVE. */
+  piel?: number | null; tinte?: string; accesorio?: string; fondo?: string; etapa?: number; visible?: boolean; nuevos?: Pick<Premio, 'id' | 'tipo' | 'valor' | 'nombre'>[] }
+export type Aviso = 'dia' | 'mensaje' | 'plan' | 'hora' | 'premio' | 'nuevo'
 export interface Nivel { orden: number; nombre: string; lema: string; desde: number; hasta: number | null; siguiente: string | null; paso: number }
 const Ctx = createContext<Perfil>(null!)
 export const useYo = () => useContext(Ctx)
@@ -90,18 +95,18 @@ function ConSesion() {
 }
 function Marco({ camino }: { camino: string }) {
   const [, s, x] = camino.split('/'), nueva = useNueva(), sinLeer = useComunidad()?.sin_leer ?? 0, juntos = nueva ? 'planes' : 'grupos'
-  const NAV = [['/inicio', 'Inicio', House], ['/ranking', 'Ranking', Trophy], ['/cargar', 'Cargar', Plus], ['/' + juntos, nueva ? 'Juntos' : 'Grupos', Users], ['/yo', 'Yo', User]] as const
+  const NAV = [['/inicio', 'Inicio', House], ['/ranking', 'Ranking', Trophy], ['/cargar', 'Cargar', Plus], ['/' + juntos, nueva ? 'Juntos' : 'Grupos', Users], ['/entrenar', 'Entrenar', Dumbbell], ['/yo', 'Yo', User]] as const
   useEnvioPendientes()
   // Al volver a la app se actualiza todo: pudo pasar algo mientras estaba en segundo plano.
   useEffect(() => { const v = () => { if (document.visibilityState === 'visible') refrescar() }; document.addEventListener('visibilitychange', v); addEventListener('online', v); return () => { document.removeEventListener('visibilitychange', v); removeEventListener('online', v) } }, [])
-  const activa = { grupos: juntos, grupo: juntos, competencia: juntos, i: juntos, plan: juntos, mensajes: juntos, p: 'cargar', persona: 'ranking', metas: 'yo', ajustes: 'yo', admin: 'yo', atleta: 'yo', niveles: 'yo', garmin: 'yo', semana: 'inicio', mes: 'yo', programa: 'inicio', panel: juntos }[s] ?? s
-  const pantalla = s === 'cargar' ? <Cargar /> : s === 'ranking' ? <Ranking /> : s === 'grupos' ? <Grupos /> : s === 'grupo' ? <Grupo id={x} key={x} /> : s === 'competencia' ? <Competencia id={x} key={x} />
-    : s === 'i' ? <Invitacion codigo={x} /> : s === 'p' ? <Partido codigo={x} /> : s === 'metas' ? <Metas /> : s === 'mes' ? <Mes mes={x} key={x} /> : s === 'yo' ? <Yo /> : s === 'persona' ? <Persona id={x} key={x} /> : s === 'ajustes' ? <Ajustes /> : s === 'atleta' ? <Atleta /> : s === 'niveles' ? <Niveles /> : s === 'garmin' ? <Garmin /> : s === 'semana' ? <Semana /> : s === 'panel' ? <Panel id={x} key={x} /> : s === 'programa' ? <Programa /> : s === 'planes' ? <Planes /> : s === 'plan' ? x === 'nuevo' ? <PlanNuevo /> : <PlanUno id={x} key={x} /> : s === 'mensajes' ? x ? <ConPersona id={x} key={x} /> : <Mensajes /> : s === 'admin' ? <Admin /> : <Inicio />
+  const activa = { gente: juntos, grupos: juntos, grupo: juntos, competencia: juntos, i: juntos, plan: juntos, mensajes: juntos, p: 'cargar', persona: 'ranking', metas: 'yo', ajustes: 'yo', admin: 'yo', atleta: 'yo', niveles: 'yo', garmin: 'yo', semana: 'inicio', mes: 'yo', programa: 'inicio', panel: juntos }[s] ?? s
+  const pantalla = s === 'cargar' ? <Cargar /> : s === 'ranking' ? <Ranking /> : s === 'gente' ? <Gente /> : s === 'grupos' ? <Grupos /> : s === 'grupo' ? <Grupo id={x} key={x} /> : s === 'competencia' ? <Competencia id={x} key={x} />
+    : s === 'i' ? <Invitacion codigo={x} /> : s === 'p' ? <Partido codigo={x} /> : s === 'metas' ? <Metas /> : s === 'mes' ? <Mes mes={x} key={x} /> : s === 'yo' ? <Yo /> : s === 'persona' ? <Persona id={x} key={x} /> : s === 'ajustes' ? <Ajustes /> : s === 'atleta' ? <Atleta /> : s === 'niveles' ? <Niveles /> : s === 'garmin' ? <Garmin /> : s === 'semana' ? <Semana /> : s === 'panel' ? <Panel id={x} key={x} /> : s === 'programa' ? <Programa /> : s === 'entrenar' ? <Entrenar id={x} key={x} /> : s === 'planes' ? <Planes /> : s === 'plan' ? x === 'nuevo' ? <PlanNuevo /> : <PlanUno id={x} key={x} /> : s === 'mensajes' ? x ? <ConPersona id={x} key={x} /> : <Mensajes /> : s === 'admin' ? <Admin /> : <Inicio />
   if (s === 'tv') return <Suspense fallback={<Esperando />}><PantallaGrande id={x} key={x} /></Suspense>
   return <div className="marco">
     <nav className="nav" aria-label="Principal">
       <A href="/inicio" className="nav-marca"><Marca /></A>
-      {NAV.map(([h, n, I]) => <A key={h} href={h} className={h === '/cargar' ? 'nav-cargar' : ''} aria-current={'/' + activa === h ? 'page' : undefined}><span><I />{h === '/planes' && sinLeer > 0 && <i className="cuenta">{sinLeer}<span className="solo-lector"> mensajes sin leer</span></i>}</span><b>{n}</b></A>)}
+      {NAV.map(([h, n, I]) => <A key={h} href={h} className={h === '/cargar' ? 'nav-cargar' : h === '/entrenar' ? 'nav-ancho' : ''} aria-current={'/' + activa === h ? 'page' : undefined}><span><I />{h === '/planes' && sinLeer > 0 && <i className="cuenta">{sinLeer}<span className="solo-lector"> mensajes sin leer</span></i>}</span><b>{n}</b></A>)}
       {MODO_PRUEBA && <p className="nav-prueba">Modo prueba. Se guarda solo en este dispositivo y las otras personas son de ejemplo.</p>}
     </nav>
     <main className="pagina" key={s}>

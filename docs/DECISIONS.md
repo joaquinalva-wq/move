@@ -75,3 +75,16 @@
 | 71 | El ranking público tiene al lado la comunidad: total y promedio de todos | Pedido del dueño: que se perciba "por un lado como una competencia que te impulsa, y por otro lado como una comunidad" |
 | 72 | Salir primero no da nada | Pedido del dueño. Estrellas e insignias son por cumplir objetivos, y una prueba lo controla |
 | 73 | Se cita también que competir dio más pasos que colaborar (STEP UP) | Es lo que encontró el estudio. Se muestran los tres números y no solo el que conviene |
+| 74 | El atleta se arma con lo que cada uno desbloquea: ropa, peinados, tintes, accesorios, fondos y gestos | Pedido del dueño: "debe haber mucho eso de gamificación". Son 79 cosas y 26 vienen desde el principio, para que nadie arranque con las manos vacías |
+| 75 | Se desbloquea por seis caminos y no solo por calorías | Nivel, metas cumplidas, días, deportes distintos, días con alguien y probar un deporte. Así el que camina todos los días también avanza |
+| 76 | Piel, contextura y peinados comunes no se ganan | Verse representado no es un premio |
+| 77 | El dibujo mejora con el nivel: volumen, sombra, luz, músculos, estela | Pedido del dueño: "que el avatar vaya mejorando y sea cada vez más real". Mejora el dibujo, no el cuerpo: la contextura elegida no cambia nunca |
+| 78 | Lo desbloqueado se avisa al terminar de cargar, al entrar y en el celular | Pedido del dueño. Si se deshace la carga antes de verlo, no se ganó; lo ya anunciado no se quita |
+| 79 | Alias y atleta de todos quedan a la vista, en Gente | Pedido del dueño: "que todos podamos ver el nombre y el avatar de todos". Solo con cuenta, sin números, y cada uno puede apagarlo |
+| 80 | El aviso del día, a cualquier hora en punto de 6 a 22 | Pedido del dueño. Reemplaza los tres horarios fijos |
+| 81 | Un aviso cuando alguien cercano propone un plan | Un plan que nadie ve no junta a nadie. Uno por día como máximo y solo si es de un grupo propio o de un deporte que ya hizo |
+| 82 | Entrenar va aparte: no carga actividades ni suma | Pedido del dueño: "que no se mezcle con todo lo demás". En el celular se llega desde el Inicio y desde Yo; en la computadora está en la barra lateral |
+| 83 | Los pesos anotados quedan en el dispositivo | Es una libreta. Mandarlos a la base pediría más datos personales sin que hagan falta |
+| 84 | Para subir de peso, una sola regla: hacer dos repeticiones más que las 12 buscadas | Está dentro del 2 a 10 % que recomienda el ACSM y se entiende sin planilla |
+| 85 | El plan de maratón pide poder correr antes 16 km cómodo | Prometer una maratón desde el sillón lastima. Para eso está el de 0 a 5 km |
+| 86 | Gratis para todos, dicho en la portada y en el pie, y un buzón de ideas | Pedido del dueño. Las ideas van por mail a la casilla de MOVE desde el correo de cada uno |

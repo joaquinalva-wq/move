@@ -3,8 +3,8 @@
 ## 1. Para salir a la luz
 - [x] Supabase real, ingreso con código y con Google, y recordatorio por mail.
 - [x] Actualizaciones de la base 0005 a 0009.
-- [ ] Correr la [actualización de la base](PUESTA_EN_MARCHA.md) 0010 (parte C): modos de grupo y comunidad.
-- [ ] Volver a pegar el script de Google y aceptar el permiso de Drive (parte H).
+- [x] Actualizaciones de la base 0010 (modos de grupo y comunidad) y 0011 (desbloqueos, horario del aviso y gente): instaladas por el dueño el 26 de diciembre de 2026.
+- [x] Script de Google vuelto a pegar, con el permiso de Drive (parte H): el dueño lo confirmó el 26 de diciembre de 2026.
 - [ ] Confirmar los avisos en un Android y en un iPhone reales.
 - [ ] Que alguien con Garmin lo conecte (parte K): se probó con respuestas simuladas, falta con una clave real.
 - [x] Completar el mail de contacto.
@@ -19,6 +19,9 @@
 - [ ] **Garmin en un toque**, sin computadora ni clave: pedir a Garmin el acceso Starter (gratis, hasta 1.000 personas). Si lo aprueban, hace falta una función que reciba sus avisos.
 - [x] Avisos al celular de mensajes, de quien se suma a un plan y una hora antes de empezar.
 - [x] **Tu plan de 4 semanas**, **récords propios**, destacados del grupo y **resumen del mes**.
+- [x] **Desbloqueos** para el atleta, con aviso, y un dibujo que mejora con cada nivel.
+- [x] **Gente:** alias y atleta de todos.
+- [x] **Entrenar:** ejercicios animados, rutinas y planes para correr.
 - [x] Planes con filtros, al calendario del celular y para cargar con un toque lo que ya hiciste.
 
 ## 3. Después del piloto

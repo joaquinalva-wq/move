@@ -6,8 +6,8 @@ const ARCHIVOS = []
 const MENSAJES = []
 const SERVIDOR = null
 const CAJA = 'move-' + VERSION
-// Los atletas pesan: se guardan a medida que se ven. Si se regeneran las imágenes, subir el número.
-const ATLETAS = 'move-atletas-2'
+// Los atletas pesan: se guardan a medida que se ven. Si se regeneran las imágenes, subir el número acá y en src/Figura.tsx.
+const ATLETAS = 'move-atletas-3'
 
 self.addEventListener('install', e => {
   self.skipWaiting()
@@ -22,7 +22,7 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || u.origin !== location.origin) return
   if (e.request.mode === 'navigate') return e.respondWith(fetch(e.request).catch(() => caches.match('./')))
   if (u.pathname.includes('/assets/')) e.respondWith(caches.match(e.request).then(g => g || fetch(e.request)))
-  if (u.pathname.includes('/atleta/')) e.respondWith(caches.open(ATLETAS).then(c => c.match(e.request).then(g => g || fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()); return r }))))
+  if (u.pathname.includes('/atleta/') || u.pathname.includes('/gestos/')) e.respondWith(caches.open(ATLETAS).then(c => c.match(e.request).then(g => g || fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()); return r }))))
 })
 
 // La señal llega vacía: no viaja ningún dato por los servicios que la entregan. El celular le pregunta a MOVE qué mostrar.
@@ -49,6 +49,8 @@ function armar(a) {
   if (a?.tipo === 'mensaje') return { titulo: quienes + (a.mas ? ' te escribieron' : ' te escribió'), texto: 'Tocá para leer y contestar.', ir: a.ir, tag: 'mensaje' }
   if (a?.tipo === 'plan') return { titulo: quienes + (a.mas ? ' se suman a tu plan' : ' se suma a tu plan'), texto: a.deporte + ', ' + cuando(a.fecha, a.hora), ir: a.ir, tag: a.ir }
   if (a?.tipo === 'hora') return { titulo: 'Tu plan es a las ' + a.hora, texto: a.deporte + (a.zona ? ' en ' + a.zona : '') + (a.van > 1 ? '. Van ' + a.van : ''), ir: a.ir, tag: a.ir }
+  if (a?.tipo === 'premio') return { titulo: (a.clase === 'pose' ? 'Tu atleta aprendió: ' : 'Desbloqueaste: ') + a.que.toLowerCase(), texto: (a.mas ? 'Y ' + a.mas + ' más. ' : '') + 'Tocá para usarlo en tu atleta.', ir: a.ir, tag: 'premio' }
+  if (a?.tipo === 'nuevo') return { titulo: a.quien + ' busca con quién: ' + a.deporte.toLowerCase(), texto: cuando(a.fecha, a.hora).replace(/^./, x => x.toUpperCase()) + (a.zona ? ', en ' + a.zona : '') + '. ¿Te sumás?', ir: a.ir, tag: a.ir }
   const m = MENSAJES[Math.floor((Date.now() - 3 * 36e5) / 864e5) % MENSAJES.length] ?? { q: 'MOVE', t: 'Hoy también suma. ¿Qué vas a hacer?' }
   return { titulo: m.q, texto: m.t, ir: 'inicio', tag: 'dia' }
 }

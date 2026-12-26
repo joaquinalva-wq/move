@@ -5,7 +5,7 @@ import { deflateRawSync } from 'node:zlib'
 import vm from 'node:vm'
 import { claveDe, datoDe, deporteDe, leerReloj } from '../src/reloj'
 import { armarConector } from '../src/conector'
-import { FIGURAS, MEJOR, ROPAS } from '../src/ropas'
+import { ACCESORIOS, ETAPAS, FIGURAS, FONDOS, MEJOR, PEINADOS, ROPAS, TINTES } from '../src/ropas'
 import { base } from './ayuda'
 
 const texto = (t: string) => new TextEncoder().encode(t), INICIO = Date.parse('2026-12-20T13:00:00Z')
@@ -72,10 +72,15 @@ test('la web y la base coinciden en deportes, distancia del reloj y ropa', async
   for (const d of (await db.query('select id, medida, tope::float from app.deportes')).rows as any[]) for (const v of [0, 2, 3, 4.5, 5.6, 8, 9.7, 16, 22.5, 30]) for (const min of [7, 40]) {
     const { rows } = await db.query('select app.dato_reloj($1, $2::numeric, $3::numeric)::float e', [d.id, v / 3.6, min * 60]); assert.equal(datoDe(d, v, min), (rows[0] as any).e, `${d.id} a ${v}`)
   }
-  const ropas = (await db.query('select * from app.ropas')).rows as any[]
-  assert.deepEqual(ropas.map(x => [x.id, x.nivel]).sort(), ROPAS.map(x => [x.id, x.nivel]).sort())
+  // Todo lo que se puede ganar tiene su color, su dibujo o su movimiento, y no sobra nada.
+  const premios = (await db.query('select tipo, valor from app.premios')).rows as any[], de = (t: string) => premios.filter(x => x.tipo === t).map(x => x.valor).sort()
+  assert.deepEqual(de('ropa'), ROPAS.map(x => x.id).sort()); assert.deepEqual(((await db.query('select id from app.ropas')).rows as any[]).map(x => x.id).sort(), de('ropa'))
+  assert.deepEqual(de('pelo'), PEINADOS.map(x => String(x[0])).sort()); assert.deepEqual(de('tinte'), Object.keys(TINTES).sort())
+  assert.deepEqual(de('accesorio'), ['nada', ...ACCESORIOS].sort()); assert.deepEqual(de('fondo'), [...FONDOS].sort())
+  assert.equal(ETAPAS.length, 8)
   const poses = Object.keys(JSON.parse(readFileSync(new URL('../src/atletas.json', import.meta.url), 'utf8')))
   for (const { id, pose } of (await db.query('select id, pose from app.deportes')).rows as any[]) { assert.equal(MEJOR[id] ?? pose, pose, id); assert.ok(poses.includes(pose), pose) }
+  assert.deepEqual(de('pose'), poses.filter(p => de('pose').includes(p)).sort())
   for (const [p] of FIGURAS) assert.ok(poses.includes(p), p)
 })
 

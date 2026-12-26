@@ -6,14 +6,15 @@ import { hacer, MODO_PRUEBA, motorDatos, refrescar, rpc, useDatos } from '../dat
 import { useYo, type Nivel } from '../Adentro'
 import { avisar, Avatar, Boton, compartir, copiar, Estrellas, fmt, Gigante, guardado, Hoja, horas, plural, reducido, UN } from '../comunes'
 import { consejo } from '../despues'
+import { usePremios } from '../premios'
 import { festejo, rastroDe } from '../festejo'
 import { Cuadro, Figura, poseDe, type Look } from '../Figura'
 import { Insignia } from '../Insignia'
 import { esCelular, useInstalacion } from '../instalacion'
 import { decirMarca, nombreMarca, type MarcaNueva } from '../Marcas'
-import { ROPAS } from '../ropas'
 import { FUENTES } from '../salud'
 import { compartirTarjeta } from '../tarjeta'
+import { Desbloqueos } from './Desbloqueos'
 import { Instalar } from './Instalar'
 import { comoFue } from './Intensidad'
 import type { Actividad, Catalogo, DatosInicio } from './Inicio'
@@ -41,7 +42,7 @@ export function Celebracion() {
   // Fijar la app se propone recién después del primer festejo: primero que la persona vea para qué sirve.
   const cerrar = () => { mostrar(null); if (esCelular && estado !== 'fijada' && !guardado.leer('instalar')) setFijar(true) }
   if (r) return <Fiesta r={r} cerrar={cerrar} key={r.actividad.id} />
-  return fijar ? <Instalar primera alCerrar={() => { guardado.poner('instalar', 'visto'); setFijar(false) }} /> : null
+  return fijar ? <Instalar primera alCerrar={() => { guardado.poner('instalar', 'visto'); setFijar(false) }} /> : <Desbloqueos />
 }
 
 /** El atleta del deporte cargado, que entra a su manera: el que corre llega corriendo, el que salta cae, el que hace yoga aparece despacio. */
@@ -51,11 +52,11 @@ function Entra({ pose, n, ...x }: { pose: string; n: number; sobre: string; ropa
 }
 /** Tres festejos según lo que pasó: sumar es una hoja breve; un logro ocupa la pantalla; subir de nivel la da vuelta. */
 function Fiesta({ r, cerrar }: { r: Resultado; cerrar: () => void }) {
-  const d = useRef<HTMLDialogElement>(null), yo = useYo(), { datos: cat } = useDatos<Catalogo>('catalogo'), [partido, setPartido] = useState(false), [puesta, setPuesta] = useState(false)
+  const d = useRef<HTMLDialogElement>(null), yo = useYo(), { datos: cat } = useDatos<Catalogo>('catalogo'), [partido, setPartido] = useState(false), [puesta, setPuesta] = useState(false), { datos: premios } = usePremios()
   const n = r.nivel, subio = n.orden > r.nivel_antes.orden, racha = r.rachaAntes !== undefined && r.racha > r.rachaAntes && HITOS.includes(r.racha)
   const marcas = r.ganado > 0 ? r.marcas ?? [] : [], marca = marcas[0], dice = (m: MarcaNueva, v: number) => decirMarca(m.clase, v, r.actividad.deporte).join(' ').trim()
   const logro = racha ? 'racha' : r.record ? 'record' : r.metas.length ? 'meta' : r.insignias.length ? 'insignia' : marcas.length ? 'marca' : null, clase = subio ? 'nivel' : logro ? 'logro' : 'suma'
-  const ropa = subio && yo.cuerpo !== undefined ? ROPAS.find(x => x.nivel === n.orden) : undefined
+  const ropa = subio && yo.cuerpo !== undefined ? premios?.lista.find(x => x.tipo === 'ropa' && x.regla === 'nivel' && x.cuanto === n.orden) : undefined
   useEffect(() => { const x = d.current!; if (!x.open) x.showModal(); x.querySelector<HTMLElement>('.b-grande')?.focus({ preventScroll: true }); vibrar(clase === 'suma' ? [18] : clase === 'logro' ? [30, 60, 30] : [40, 60, 40, 60, 140]); return () => x.close() }, [])
   const nombre: Record<string, string> = { actividad: `${r.actividad.nombre}, ${horas(r.actividad.minutos)}`, dia: 'Día en movimiento', juntos: 'Hecho con alguien', meta: 'Meta cumplida', desafio: 'Desafío del grupo' }
   const desde = subio ? 0 : n.hasta ? (r.antes - n.desde) / (n.hasta - n.desde) : 1, hasta = n.hasta ? (r.ahora - n.desde) / (n.hasta - n.desde) : 1

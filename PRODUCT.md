@@ -24,6 +24,8 @@ Uso diario de segundos, una mano, muchas veces al sol. Recordatorio a las 18 h s
 - Alias público; nunca nombre, mail ni peso en rankings.
 - Los valores MET oficiales no se modifican.
 - No cumplir una meta nunca quita calorías.
+- Gratis: no se vende nada, tampoco lo que se desbloquea.
+- El alias y el atleta de cada uno los ven quienes tienen cuenta, para poder encontrarse; se puede apagar.
 - Competir impulsa y sumar juntos sostiene: las dos cosas conviven. Sin premio por ganar; se premia cumplir objetivos.
 - En rankings todos cuentan con 70 kg: compara lo que se hizo, no el cuerpo. Sin bonos ni topes.
 

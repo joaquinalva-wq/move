@@ -3,7 +3,7 @@ import { ArrowLeft, CalendarCheck, Minus, Plus, Search, Watch } from 'lucide-rea
 import { useDatos } from '../datos'
 import { cargar } from '../pendientes'
 import { A, ir, useRuta } from '../ruta'
-import { avisar, Boton, cuando, Elegir, Esperando, Fallo, fecha, fmt, guardado, sumarDias, UN } from '../comunes'
+import { avisar, Boton, cuando, Elegir, Esperando, Fallo, fecha, fmt, guardado, sumarDias, UN, hoyLocal } from '../comunes'
 import { Figura, Icono, poseDe } from '../Figura'
 import { useYo } from '../Adentro'
 import { animo, kcalDe } from '../reglas'
@@ -13,7 +13,6 @@ import { Intensidad, useIntensidad } from './Intensidad'
 import type { Catalogo, DatosInicio } from './Inicio'
 
 export const pelar = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
-const hoyLocal = () => new Date().toLocaleDateString('sv')
 
 export default function Cargar() {
   const { datos: cat, error, recargar } = useDatos<Catalogo>('catalogo'), yo = useYo(), primera = yo.xp === 0, { consulta } = useRuta(), id = consulta.get('d'), [reloj, setReloj] = useState<DelReloj | null>(null)

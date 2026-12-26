@@ -1,5 +1,6 @@
 // De los ángulos de poses.ts (plano) al cuerpo en tres dimensiones que dibuja lienzo.html.
 import { POSES, juntas, escoba, L } from './poses'
+import { GIMNASIO, type Toma } from './gimnasio'
 type V = [number, number, number]
 const R = Math.PI / 180
 const sum = (a: V, b: V, k = 1): V => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k]
@@ -58,9 +59,8 @@ function doblar(a: V, b: V, l1: number, l2: number, g: V): [V, V] {
   return [sum(sum(a, u, al), w, Math.sqrt(Math.max(0, l1 * l1 - al * al))), sum(a, u, d)]
 }
 const suave = (k: number) => k * k * (3 - 2 * k), TAU = Math.PI * 2
-interface Tomado { mF?: V; mB?: V; gF?: V; gB?: V; pF?: V; pB?: V; punta?: V; X?: [number, V, number?][] }
 /** Gestos en los que las manos (o los pies) van a un punto del espacio: un palo, un remo, una toma. */
-const TOMA: Record<string, (p: number, c: { cad: V; hom: V; o: [number, number, number] }) => Tomado> = {
+const TOMA: Record<string, (p: number, c: { cad: V; hom: V; o: [number, number, number] }) => Toma> = {
   hockey: (p, { cad, o }) => { const abajo: V = [o[0] - 5, -60, 9 + 3 * Math.sin(p * TAU)], arriba: V = [cad[0] + 28, cad[1] + 17, 2], d = uni(sum(abajo, arriba, -1))
     return { mB: sum(arriba, d, 3), mF: sum(arriba, d, 24), gF: [-0.6, 0, 1], gB: [-1, 0.2, -0.6], X: [[0, [o[0], -o[1], 9 + 3 * Math.sin(p * TAU)], o[2]], [1, arriba], [2, abajo]] } },
   kayak: (p, { hom }) => { const a = p * TAU, s = Math.sin(a), C: V = [hom[0] + 25 + 2 * Math.cos(a * 2), hom[1] - 15, 2 * s], D = uni([0.42 * Math.cos(a), 0.5 * s, 1])
@@ -79,12 +79,12 @@ const TOMA: Record<string, (p: number, c: { cad: V; hom: V; o: [number, number, 
 }
 /** `ella`: contextura fina (1), ancha (0) o grande (-1). Sin indicarla, la que mejor le queda a la pose. */
 export function cuadro3d(pose: string, p: number, cuerpo?: number) {
-  const q = POSES[pose].cuadro(p), j = juntas(q), a = AJUSTE[pose], v = (z: { x: number; y: number }, d = 0): V => [z.x, -z.y, d]
+  const gim = GIMNASIO[pose], q = (gim ?? POSES[pose]).cuadro(p), j = juntas(q), a: Ajuste = gim?.ajuste ?? AJUSTE[pose], v = (z: { x: number; y: number }, d = 0): V => [z.x, -z.y, d]
   const cad = v(j.cad), hom = v(j.hom), U = uni(sum(hom, cad, -1)), F0: V = [U[1], -U[0], 0], K: V = [0, 0, 1]
   const gp = tope((q.fp[0] - q.bp[0]) * 0.1, 12) * R, gs = tope((q.fb[0] - q.bb[0]) * 0.16, a.manoZ ? 6 : 22) * R
   const eje = (g: number, f: V): [V, V] => [sum(por(f, Math.cos(g)), K, -Math.sin(g)), sum(por(f, Math.sin(g)), K, Math.cos(g))]
   const [Fp, Zp] = eje(gp, F0), [Fs, Zs] = eje(gs, F0)
-  const ella = cuerpo ?? (ELLA.includes(pose) ? 1 : 0), an = ella > 0 ? 12.9 : ella < 0 ? 16.4 : 15.4
+  const ella = cuerpo ?? (gim ? gim.ella : ELLA.includes(pose) ? 1 : 0), an = ella > 0 ? 12.9 : ella < 0 ? 16.4 : 15.4
   const hipF = sum(cad, Zp, 8.4), hipB = sum(cad, Zp, -8.4), homF = sum(hom, Zs, an), homB = sum(hom, Zs, -an)
   const pata = (h: V, par: [number, number], s: number): [V, V, V] => {
     const rod = sum(h, dir(par[0], (a.pierna ?? 0) * s), L.muslo); let pie = sum(rod, dir(par[1], (a.pierna ?? 0) * s * 0.4), L.pierna)
@@ -98,11 +98,12 @@ export function cuadro3d(pose: string, p: number, cuerpo?: number) {
     return [cod, man, sum(man, uni(sum(man, cod, -1)), 8)]
   }
   let [rodF, pieF, deF] = pata(hipF, q.fp, 1), [rodB, pieB, deB] = pata(hipB, q.bp, -1), [codF, manF, puF] = ala(homF, q.fb, 1), [codB, manB, puB] = ala(homB, q.bb, -1)
-  const toma = TOMA[pose]?.(p, { cad, hom, o: q.o })
+  const toma: Toma | undefined = gim ? gim.toma?.(p, { cad, hom, cab: v(j.cab) }) : TOMA[pose]?.(p, { cad, hom, o: q.o })
   if (toma?.mF) { [codF, manF] = doblar(homF, toma.mF, L.brazo, L.ante, toma.gF!); puF = sum(manF, toma.punta ? uni(toma.punta) : uni(sum(manF, codF, -1)), 8) }
   if (toma?.mB) { [codB, manB] = doblar(homB, toma.mB, L.brazo, L.ante, toma.gB!); puB = sum(manB, toma.punta ? uni(toma.punta) : uni(sum(manB, codB, -1)), 8) }
   if (toma?.pF) { [rodF, pieF] = doblar(hipF, toma.pF, L.muslo, L.pierna, [1, 0.2, 0.9]); deF = sum(pieF, uni([1, 0.1, 0.35]), 12) }
   if (toma?.pB) { [rodB, pieB] = doblar(hipB, toma.pB, L.muslo, L.pierna, [1, 0.2, -0.9]); deB = sum(pieB, uni([1, 0.1, -0.35]), 12) }
+  if (toma?.dedo !== undefined) { const t = dir(90 - toma.dedo, 6); deF = sum(pieF, t, 12); deB = sum(pieB, [t[0], t[1], -t[2]], 12) }
   if (a.palma) { puF = sum(manF, a.palma, 8); puB = sum(manB, a.palma, 8) }
   // la cabeza mira al frente: acompaña la mitad de la inclinación
   const hu = dir(180 - q.h, 0), cab = v(j.cab), hf: V = [hu[1], -hu[0], 0], mira = pose === 'nadar' ? 0 : 4 * R

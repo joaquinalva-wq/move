@@ -58,7 +58,7 @@ const ciclo = (cs: Cuadro[]) => (p: number): Cuadro => {
 const c = (q: Partial<Cuadro> & Pick<Cuadro, 'fb' | 'bb' | 'fp' | 'bp'>): Cuadro => ({ t: 0, h: 0, x: 0, alto: 0, o: [58, -60, 13], ...q })
 const espejo = (q: Cuadro): Cuadro => ({ ...q, fb: q.bb, bb: q.fb, fp: q.bp, bp: q.fp })
 /** Ángulos de dos segmentos para llegar a un punto (pedales, manubrio, remo). */
-function llegar(a: P, b: P, l1: number, l2: number, lado: 1 | -1): Par {
+export function llegar(a: P, b: P, l1: number, l2: number, lado: 1 | -1): Par {
   const d = Math.min(Math.hypot(b.x - a.x, b.y - a.y), l1 + l2 - 0.01), base = Math.atan2(b.x - a.x, b.y - a.y) / R
   const g = Math.acos(Math.max(-1, Math.min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)))) / R, r = ir(a, base + g * lado, l1)
   return [base + g * lado, Math.atan2(b.x - r.x, b.y - r.y) / R]

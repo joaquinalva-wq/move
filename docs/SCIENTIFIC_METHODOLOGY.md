@@ -54,6 +54,20 @@ Recomendación para adultos: 150 a 300 minutos de actividad aeróbica moderada, 
 | [FoodData Central](https://fdc.nal.usda.gov/) | Proteína y azúcar de cada alimento |
 | [Compendio 2024](https://pubmed.ncbi.nlm.nih.gov/38242596/) | Valores MET |
 
+## Entrenar
+
+Los números de la biblioteca salen de estas fuentes. Son para personas adultas sanas y no reemplazan a un profesional.
+
+| Fuente | Qué se usa |
+|---|---|
+| [ACSM 2026](https://journals.lww.com/acsm-msse/fulltext/2026/04000/american_college_of_sports_medicine_position.21.aspx). 137 revisiones, más de 30.000 participantes | Cuántas series y cuántos días por semana, y que más series por músculo ayudan a ganar tamaño |
+| [ACSM 2009](https://tourniquets.org/wp-content/uploads/PDFs/ACSM-Progression-models-in-resistance-training-for-healthy-adults-2009.pdf) | 8 a 12 repeticiones para empezar, 1 a 2 minutos de descanso y subir el peso de 2 a 10 % |
+| [NHS, Couch to 5K](https://www.nhs.uk/better-health/get-active/get-running-with-couch-to-5k/couch-to-5k-running-plan/) | La progresión de 0 a 5 km en 9 semanas |
+| [Br J Sports Med 2025](https://doi.org/10.1136/bjsports-2024-109380) | Más lesiones cuando una salida supera en más de 10 % a la más larga del último mes. Leído en el resumen |
+| [Bosquet y otros, MSSE 2007](https://doi.org/10.1249/mss.0b013e31806010e0) | Bajar el volumen las dos últimas semanas antes de la carrera. Leído en el resumen |
+
+Los planes de 10 km, media y maratón son propios, armados con esas reglas; `tests/entrenar.test.ts` controla que ninguna semana las rompa.
+
 ## El consejo del inicio
 
 Es una regla fija, no un cálculo (`src/despues.ts`): si hay un plan para hoy, qué comer o tomar antes; si ya hubo actividad, qué comer o tomar después de ese tipo de esfuerzo; si no, uno de siete, distinto cada día. Siempre con su fuente a la vista. Va igual para todos: no conoce enfermedades, alergias ni peso, y por eso no da cantidades personales.

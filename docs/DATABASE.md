@@ -10,8 +10,10 @@ Todo está en el esquema privado `app`, que la API no expone. La web llama funci
 | `ajustes` | Clave y valor. Hoy, la huella de la clave del script y la clave pública de los avisos |
 | `niveles`, `insignias` | Catálogos de progreso |
 | `deportes`, `deporte_met` | 50 deportes. `medida` dice qué dato se pide (km, metros o vatios) y `tope`, el máximo creíble. En `deporte_met`, las filas con `desde` son ritmos medidos; las que tienen `texto`, opciones para elegir; las demás son suave, medio y fuerte de antes, para el historial |
-| `perfiles` | Alias, figura, color, contextura, peinado, ropa, peso opcional, zona horaria, privacidad, si acepta mensajes, qué avisos quiere (`avisa`), permiso de administración |
-| `ropas` | Ropa del atleta y desde qué nivel |
+| `perfiles` | Alias, figura, color, contextura, piel, peinado, tinte, ropa, accesorio, fondo, etapa del dibujo, si aparece en Gente (`visible`), a qué hora quiere el aviso, peso opcional, zona horaria, privacidad, si acepta mensajes, qué avisos quiere (`avisa`), permiso de administración |
+| `ropas` | Ropas que existen. Cómo se gana cada una lo dice `premios` |
+| `premios` | Todo lo que se puede desbloquear para el atleta: tipo, valor, regla y cuánto hace falta |
+| `ganados` | Qué desbloqueó cada persona y si ya lo vio (`visto`) |
 | `actividades` | Lo cargado, con el dato medido (`dato`), MET, energía y versión de reglas del momento |
 | `partidos`, `partido_jugadores` | Actividad compartida y quién está confirmado |
 | `xp` | Libro contable en kcal. Nunca se edita |
@@ -50,18 +52,19 @@ El total de una persona es la suma de sus líneas. Corregir es agregar una líne
 | Tema | Funciones |
 |---|---|
 | Persona | `yo`, `crear_perfil`, `actualizar_perfil`, `exportar_datos`, `borrar_cuenta` |
+| Atleta | `premios`, `premios_vistos` |
 | Actividad | `catalogo`, `cargar_actividad`, `borrar_actividad`, `historial`, `inicio`, `estadisticas`, `marcas`, `mis_insignias`, `resumen_semana`, `resumen_mes` |
 | Hecho juntos | `crear_partido`, `ver_partido`, `sumarse_partido`, `responder_partido` |
 | Metas | `mis_metas`, `simular_meta`, `fijar_meta` |
 | Plan de 4 semanas | `programa`, `empezar_programa`, `dejar_programa` |
-| Social | `comunidad`, `ranking`, `mi_liga`, `mis_grupos`, `crear_grupo`, `invitacion`, `unirse_grupo`, `quitar_de_grupo`, `novedades`, `aplaudir` |
+| Social | `comunidad`, `gente`, `ranking`, `mi_liga`, `mis_grupos`, `crear_grupo`, `invitacion`, `unirse_grupo`, `quitar_de_grupo`, `novedades`, `aplaudir` |
 | Planes | `planes`, `ver_plan`, `crear_plan`, `sumarse_plan`, `borrar_plan` |
 | Modos y comunidad | `cambiar_modo` (solo quien creó el grupo), `elegir_equipo` (uno mismo o quien creó el grupo), `entre_todos` (integrantes; sin grupo, la comunidad) |
 | Empresas y colegios | `panel_grupo` (solo quien creó el grupo, solo totales), `tv` (integrantes) |
 | Mensajes | `mensajes`, `charla`, `enviar_mensaje`, `puedo_escribir`, `bloquear` |
 | Competencias | `crear_competencia`, `ver_competencia`, `unirse_competencia`, `salir_competencia` |
 | Administración | `admin_panel`, `admin_persona`, `admin_deporte` |
-| Avisos | `avisar_alta`, `avisar_baja` |
+| Avisos | `avisar_alta`, `avisar_baja`, `avisar_hora` |
 | Reloj | `conectar_reloj`, `desconectar_reloj`, `mi_reloj` |
 | Automático | `recordatorios`, `avisos`, `aviso_para`, `respaldo`, `reloj` |
 
@@ -69,17 +72,17 @@ Sin cuenta solo se pueden llamar `catalogo`, `invitacion`, `recordatorios`, `avi
 
 ## Copia de respaldo
 
-`respaldo` devuelve en un solo texto lo que no se puede rehacer: cuentas con su mail, perfiles, actividades, el libro, metas, el plan de 4 semanas, insignias, grupos, competencias, aplausos, ligas, planes, bloqueos y lo del reloj. **Quedan afuera** los mensajes, las direcciones de los avisos, las claves (`ajustes`) y la auditoría. Los catálogos vuelven con `instalar.sql`. Una tabla nueva se suma en `app.del_respaldo()`, después de las que necesita.
+`respaldo` devuelve en un solo texto lo que no se puede rehacer: cuentas con su mail, perfiles, actividades, el libro, metas, el plan de 4 semanas, insignias, desbloqueos, grupos, competencias, aplausos, ligas, planes, bloqueos y lo del reloj. **Quedan afuera** los mensajes, las direcciones de los avisos, las claves (`ajustes`) y la auditoría. Los catálogos vuelven con `instalar.sql`. Una tabla nueva se suma en `app.del_respaldo()`, después de las que necesita.
 
 `app.restaurar(copia)` vuelve a poner lo que falte. Solo se puede correr desde el SQL Editor. No pisa ni borra lo que ya está y devuelve cuántas filas agregó en cada tabla. **Cuidado:** quien eliminó su cuenta después de esa copia volvería a aparecer; hay que eliminarla de nuevo. El paso a paso está en [PUESTA_EN_MARCHA](PUESTA_EN_MARCHA.md#recuperar-una-copia).
 
 ## Cambiar la base
 
-Las migraciones `0001` a `0004` están instaladas en el Supabase real desde el 25 de diciembre de 2026 y no se editan. De la `0005` a la `0010` tampoco, porque ya se publicaron. Cada cambio es un archivo nuevo:
+Las migraciones `0001` a `0004` están instaladas en el Supabase real desde el 25 de diciembre de 2026 y no se editan. De la `0005` a la `0011` tampoco, porque ya se publicaron. Cada cambio es un archivo nuevo:
 
-1. Crear `supabase/migrations/0011_que_hace.sql`.
+1. Crear `supabase/migrations/0012_que_hace.sql`.
 2. Correr `npm test`; el modo prueba lo toma solo.
-3. Correr `npm run sql`: rehace `instalar.sql` (base vacía) y crea `actualizar-0011.sql` (base andando).
+3. Correr `npm run sql`: rehace `instalar.sql` (base vacía) y crea `actualizar-0012.sql` (base andando).
 4. Pegar ese último, una vez, en el SQL Editor.
 5. Anotar el motivo en [DECISIONS](DECISIONS.md) si cambia el producto.
 

@@ -10,7 +10,7 @@ import { useYo } from '../Adentro'
 import { kcalDe, opcionesDe } from '../reglas'
 import { ElegirDeporte, pelar } from './Cargar'
 import { Juntos } from './Juntos'
-import { PlanFila } from './PlanFila'
+import { Afiches, PlanFila, puedoSumarme } from './PlanFila'
 import type { Catalogo } from './Inicio'
 
 const hoyLocal = () => new Date().toLocaleDateString('sv')
@@ -27,11 +27,13 @@ export function Planes() {
   if (!d) return error ? <Fallo error={error} recargar={recargar} /> : <Esperando />
   const vistos = d.planes.filter(p => pasa(p, filtro)), hayPlanes = d.planes.some(p => p.fecha >= d.hoy), sinCargar = d.planes.filter(p => p.voy && p.cargue === false && termina(p) < Date.now())
   const porVenir = vistos.filter(p => p.fecha >= d.hoy), lista = dia ? vistos.filter(p => p.fecha === dia) : porVenir, fechas = [...new Set(lista.map(p => p.fecha))]
+  const abiertos = d.planes.filter(puedoSumarme).slice(0, 8)
   return <div className="ancho-app calendario-planes">
     <Juntos en="planes" />
     <div className="titulo"><h1>Planes</h1><A href="/plan/nuevo" className="b b-xp"><Plus />Armar un plan</A></div>
     {sinCargar.length > 0 && <section><h2>¿Lo hiciste?</h2><ul className="planes-l">{sinCargar.map(p => <PlanFila key={p.id} p={p} hoy={d.hoy} />)}</ul></section>}
-    {!hayPlanes ? <section className="falta-gente"><Figura pose="patada" /><div><h2>El calendario está libre</h2><p>Contá qué vas a hacer, cuándo y en qué zona. Tus grupos lo ven y quien quiera se suma.</p></div></section> : <section>
+    {abiertos.length > 0 && <section><h2>¿Te sumás?</h2><Afiches planes={abiertos} hoy={d.hoy} /></section>}
+    {!hayPlanes ? <section className="falta-gente"><Figura pose="patada" /><div><h2>El calendario está libre</h2><p>Contá qué vas a hacer, cuándo y en qué zona. Lo ven tus grupos o toda la gente de MOVE, como prefieras, y quien quiera se suma.</p></div></section> : <section>
       <Elegir etiqueta="Ver" clase="mitades" valor={vista} cambiar={v => { setVista(v); setDia(null) }} opciones={[{ id: 'dias', nombre: 'Por día' }, { id: 'personas', nombre: 'Por persona' }]} />
       <Filtros planes={d.planes.filter(p => p.fecha >= d.hoy)} valor={filtro} cambiar={f => { setFiltro(f); setDia(null) }} />
       {!porVenir.length && filtra ? <p>No hay planes así por ahora. <button type="button" className="enlace" onClick={() => setFiltro(LIBRE)}>Ver todos</button> o <A href="/plan/nuevo">armá el primero</A>.</p> : vista === 'dias' ? <Mes planes={vistos} hoy={d.hoy} yo={yo.id} dia={dia} elegir={setDia} /> : <Personas planes={porVenir} hoy={d.hoy} yo={yo.id} />}
@@ -101,7 +103,9 @@ export function PlanNuevo() {
 }
 function Formulario({ d, dia: pedido, antes }: { d: Catalogo['deportes'][number]; cat: Catalogo; dia: string | null; antes: { h: string | null; m: number; z: string | null } }) {
   const [hoy] = useState(hoyLocal), { datos: otros } = useDatos<{ planes: Plan[] }>('planes'), [dia, setDia] = useState(pedido && pedido >= hoy ? pedido : sumarDias(hoy, 1)), [mas, setMas] = useState(!!pedido && pedido > sumarDias(hoy, 13))
-  const [h, setH] = useState(antes.h ?? '19:00'), [min, setMin] = useState(antes.m || 60), [zona, setZona] = useState(antes.z ?? guardado.leer('zona') ?? ''), [nota, setNota] = useState(''), [cupo, setCupo] = useState(CUPO[d.id] ?? 0), [alcance, setAlcance] = useState<'grupos' | 'todos'>('grupos')
+  const [h, setH] = useState(antes.h ?? '19:00'), [min, setMin] = useState(antes.m || 60), [zona, setZona] = useState(antes.z ?? guardado.leer('zona') ?? ''), [nota, setNota] = useState(''), [cupo, setCupo] = useState(CUPO[d.id] ?? 0), [elegido, setAlcance] = useState(guardado.leer('alcance') as 'grupos' | 'todos' | null), { datos: mios } = useDatos<{ mios: unknown[] }>('mis_grupos')
+  // Sin grupos, "mis grupos" es nadie: ahí el plan se abre a todos, y se ve en la opción marcada.
+  const solo = mios?.mios.length === 0, alcance = solo ? 'todos' : elegido ?? 'grupos'
   const dias = Array.from({ length: 14 }, (_, i) => sumarDias(hoy, i)), zonas = [...new Set((otros?.planes ?? []).map(p => p.zona))].filter(z => z !== zona).slice(0, 5)
   const tarde = new Date(`${dia}T${h || '00:00'}`).getTime() < Date.now()
   return <form className="apilar" onSubmit={e => e.preventDefault()}>
@@ -118,7 +122,7 @@ function Formulario({ d, dia: pedido, antes }: { d: Catalogo['deportes'][number]
       <p className="nota">Un barrio, una plaza o un club. La dirección de tu casa no hace falta: coordinen por mensaje.</p>
     </section>
     <section><h2>¿Con quién?</h2>
-      <Elegir etiqueta="Quién lo ve" clase="esfuerzo de-a-dos" valor={alcance} cambiar={setAlcance} opciones={[{ id: 'grupos', nombre: 'Mis grupos', ayuda: 'Lo ven quienes comparten un grupo con vos.' }, { id: 'todos', nombre: 'Cualquiera', ayuda: 'Lo ve toda la gente que usa MOVE.' }]} />
+      <Elegir etiqueta="Quién lo ve" clase="esfuerzo de-a-dos" valor={alcance} cambiar={v => { setAlcance(v); guardado.poner('alcance', v) }} opciones={[...(solo ? [] : [{ id: 'grupos' as const, nombre: 'Mis grupos', ayuda: 'Lo ven quienes comparten un grupo con vos.' }]), { id: 'todos' as const, nombre: 'Toda la gente de MOVE', ayuda: solo ? 'Todavía no estás en un grupo: lo ve cualquiera que use MOVE.' : 'Cualquiera lo ve y se puede sumar.' }]} />
       <h3>¿Cuántas personas, con vos?</h3>
       <Elegir etiqueta="Cupo" clase="chicos" valor={cupo} cambiar={setCupo} opciones={[0, ...new Set([2, 4, 6, 10, ...(CUPO[d.id] ? [CUPO[d.id]] : [])])].sort((a, b) => a - b).map(n => ({ id: n, nombre: n || 'Sin límite' }))} />
       <label className="campo"><span>Algo que sumar (opcional)</span><input value={nota} maxLength={140} onChange={e => setNota(e.target.value)} placeholder="Ritmo tranquilo, unos 5 km" /></label>

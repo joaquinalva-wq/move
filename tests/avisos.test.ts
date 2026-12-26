@@ -87,10 +87,35 @@ test('Planes: avisa cuando alguien se suma y una hora antes, a todos los que van
   assert.equal(await ver(), null, 'si el celular se despierta tarde, no anuncia un plan que ya empezó')
 })
 
+test('Desbloqueos: avisa una vez, juntos, y nunca lo que ya se vio', async () => {
+  const { db, ana, pedir, ver, como } = await lista()
+  const gana = (min: number, ...que: string[]) => db.query(`insert into app.ganados (usuario, premio, creado) select $1, id, now() - make_interval(mins => $3) from app.premios where id = any($2)`, [ana, que, min])
+  const ids = (await db.query<any>(`select id, nombre from app.premios where regla <> 'inicio' and tipo = 'ropa' order by orden limit 3`)).rows
+  await gana(2, ids[0].id); assert.deepEqual(await pedir(), [], 'los primeros minutos se festeja adentro')
+  await db.exec(`update app.ganados set creado = now() - interval '20 minutes' where visto is null`); await gana(20, ids[1].id)
+  assert.deepEqual(await pedir(), [D('ana')])
+  const v = await ver(); assert.deepEqual([v.tipo, v.clase, v.que, v.mas, v.ir], ['premio', 'ropa', ids[0].nombre, 1, 'atleta'])
+  assert.deepEqual(await pedir(), [], 'no se repite')
+  await gana(20, ids[2].id); await como(ana, 'premios_vistos'); assert.deepEqual(await pedir(), [], 'si ya lo vio al entrar, no suena')
+})
+
+test('Un plan nuevo le llega a quien puede sumarse, y como mucho uno por día', async () => {
+  const { db, ana, caro, leo, pedir, ver, plan, como } = await lista()
+  const viejo = () => db.exec(`update app.planes set creado = now() - interval '20 minutes'`)
+  const lleno = await plan(caro, 60 * 30, [leo]); await db.query('update app.planes set cupo = 2 where id = $1', [lleno]); await viejo()
+  assert.deepEqual(await pedir(), [], 'sin lugar no se invita')
+  const id = await plan(caro, 60 * 30, []); await db.query('update app.planes set creado = now() where id = $1', [id]); assert.deepEqual(await pedir(), [], 'espera unos minutos por si se corrige'); await viejo()
+  assert.deepEqual(await pedir(), [D('ana')])
+  const v = await ver(); assert.deepEqual([v.tipo, v.quien, v.deporte, v.ir], ['nuevo', 'Caro', 'Correr', 'plan/' + id])
+  await plan(leo, 60 * 31, []); await viejo(); assert.deepEqual(await pedir(), [], 'uno por día')
+  await db.exec(`truncate app.avisados`); await como(ana, 'sumarse_plan', { p_id: id, p_voy: true })
+  await db.exec(`delete from app.planes where creador = '${leo}'`); assert.deepEqual(await pedir(), [], 'si ya va, no se lo ofrece')
+})
+
 test('Cada persona elige qué avisos quiere, y la frase del día no se pierde', async () => {
   const { db, ana, caro, juli, pedir, ver, escribir, como, plan } = await lista()
   const elige = (avisa: unknown) => como(ana, 'actualizar_perfil', { p_cambios: { avisa } })
-  assert.deepEqual((await como(ana, 'yo')).avisa.sort(), ['dia', 'hora', 'mensaje', 'plan'])
+  assert.deepEqual((await como(ana, 'yo')).avisa.sort(), ['dia', 'hora', 'mensaje', 'nuevo', 'plan', 'premio'])
   for (const mal of [['otro'], 'dia', { a: 1 }]) await assert.rejects(elige(mal), /no válida/)
   await db.query('update app.perfiles set zona = $1 where id = $2', [zonaA(9), ana])
   await escribir(caro)
@@ -116,7 +141,7 @@ test('Respaldo: exige la clave, incluye cada tabla o dice por qué no, y se pued
   await assert.rejects(como(ana, 'respaldo', { p_clave: CLAVE }), /permission denied/)
   const copia = await como(null, 'respaldo', { p_clave: CLAVE })
   const { rows } = await db.query<any>(`select tablename t from pg_tables where schemaname = 'app' order by 1`)
-  const afuera = ['ajustes', 'auditoria', 'avisados', 'avisos', 'deporte_met', 'deportes', 'insignias', 'mensajes', 'niveles', 'ropas', 'tipos_reloj']
+  const afuera = ['ajustes', 'auditoria', 'avisados', 'avisos', 'deporte_met', 'deportes', 'insignias', 'mensajes', 'niveles', 'premios', 'ropas', 'tipos_reloj']
   assert.deepEqual(rows.map(r => r.t), [...Object.keys(copia).filter(k => k !== 'hecho' && k !== 'personas'), ...afuera].sort(), 'tabla nueva: sumarla a app.del_respaldo() o a esta lista de lo que queda afuera')
   assert.doesNotMatch(JSON.stringify(copia), /Secreto entre|fcm\.googleapis/)
 
@@ -164,6 +189,11 @@ test('En el celular: pregunta qué mostrar, arma el texto y abre la pantalla que
   assert.equal(await plan(0), 'Correr, hoy a las 19:00'); assert.equal(await plan(1), 'Correr, mañana a las 19:00'); assert.match(await plan(5), /^Correr, [a-zéá]+ \d{1,2} a las 19:00$/)
   const h = await celular({ tipo: 'hora', deporte: 'Correr', hora: '19:00', zona: 'Costanera', van: 3, ir: 'plan/x' }).llega()
   assert.deepEqual([h.titulo, h.body], ['Tu plan es a las 19:00', 'Correr en Costanera. Van 3'])
+  const p = async (o: any) => { const m = await celular({ tipo: 'premio', ir: 'atleta', ...o }).llega(); return [m.titulo, m.body] }
+  assert.deepEqual(await p({ clase: 'pose', que: 'Bicicleta', mas: 0 }), ['Tu atleta aprendió: bicicleta', 'Tocá para usarlo en tu atleta.'])
+  assert.deepEqual(await p({ clase: 'ropa', que: 'Azul', mas: 2 }), ['Desbloqueaste: azul', 'Y 2 más. Tocá para usarlo en tu atleta.'])
+  const nv = await celular({ tipo: 'nuevo', quien: 'Caro', deporte: 'Tenis', fecha: iso(1), hora: '19:00', zona: 'Costanera', ir: 'plan/x' }).llega()
+  assert.deepEqual([nv.titulo, nv.body, nv.tag], ['Caro busca con quién: tenis', 'Mañana a las 19:00, en Costanera. ¿Te sumás?', 'plan/x'])
 })
 
 test('En el celular: sin nada para mostrar, sin conexión o con la base sin actualizar, llega la frase del día', async () => {

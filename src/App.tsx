@@ -10,12 +10,13 @@ const Bases = lazy(() => import('./pantallas/Legales').then(m => ({ default: m.B
 const Privacidad = lazy(() => import('./pantallas/Legales').then(m => ({ default: m.Privacidad })))
 const Metodo = lazy(() => import('./pantallas/Metodo'))
 const Salud = lazy(() => import('./pantallas/Salud'))
+const Ideas = lazy(() => import('./pantallas/Ideas'))
 
 // Quien ya entró en este dispositivo, o abre desde el ícono, no pasa por la presentación.
 if (actual().split('?')[0] === '/' && (guardado.leer('dentro') || esApp())) ir('/inicio', true)
 
 export function App() {
   const { camino } = useRuta()
-  const Pantalla = camino === '/' ? Landing : camino === '/bases' ? Bases : camino === '/privacidad' ? Privacidad : camino === '/metodo' ? Metodo : camino === '/salud' ? Salud : Adentro
+  const Pantalla = camino === '/' ? Landing : camino === '/bases' ? Bases : camino === '/privacidad' ? Privacidad : camino === '/metodo' ? Metodo : camino === '/salud' ? Salud : camino === '/ideas' ? Ideas : Adentro
   return <><Suspense fallback={<Esperando />}><Pantalla /></Suspense><Avisos /></>
 }

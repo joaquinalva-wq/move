@@ -5,7 +5,13 @@ import { esApp, esIphone } from './instalacion'
 /** Qué frase toca hoy: la misma que llega por aviso. Cambia a la medianoche argentina. */
 export const fraseDeHoy = () => Math.floor((Date.now() - 3 * 36e5) / 864e5) % frases.length
 
-export const HORARIOS = [{ id: 9, nombre: 'Mañana', ayuda: '9 a 11' }, { id: 13, nombre: 'Mediodía', ayuda: '13 a 15' }, { id: 19, nombre: 'Tarde', ayuda: '19 a 21' }]
+/** A qué hora se puede pedir la frase del día. Hasta la 0011, la base solo acepta tres. */
+export const horarios = (base = 0) => base >= 11 ? Array.from({ length: 17 }, (_, i) => i + 6) : [9, 13, 19]
+export const cambiarHora = async (rpc: Rpc, hora: number, base = 0) => {
+  if (base >= 11) return rpc('avisar_hora', { p_hora: hora })
+  const s = await suscripcion()
+  if (s) await rpc('avisar_alta', { p_endpoint: s.endpoint, p_hora: hora })
+}
 
 /** Lo que no responde en un rato se corta, para no dejar el botón girando para siempre. */
 const enTiempo = <T,>(p: Promise<T>, ms: number) => Promise.race([p, new Promise<never>((_, no) => setTimeout(() => no(new Error('Sin respuesta')), ms))])

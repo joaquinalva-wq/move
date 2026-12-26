@@ -18,6 +18,7 @@ export function Landing() {
       <Salud />
       <Comida />
       <Juntos />
+      <Gratis />
       <Frases />
       <section className="cierre">
         <div><h2>El próximo rato que te muevas, contalo.</h2>
@@ -131,6 +132,10 @@ const Plato = () => <svg className="plato" viewBox="0 0 200 200" role="img" aria
   <g fill="#fff"><text x="59" y="98">Verduras</text><text x="59" y="110">y frutas</text><text x="137" y="140">Proteínas</text></g>
   <g fill="#0b0b0c"><text x="137" y="64">Granos</text><text x="137" y="76">enteros</text></g>
 </svg>
+
+/** Que quede claro de entrada: no se paga nada, y se construye con las ideas de quienes la usan. */
+const Gratis = () => <section className="gratis"><div className="ancho"><h2>Es gratis. Para todo el mundo.</h2>
+  <div><p>La idea no es ganar plata: es que nos movamos más, y acompañados. No hay versión paga, ni publicidad, ni nada que comprar adentro.</p><p>¿Se te ocurre algo para sumar? Mandalo.</p><A href="/ideas" className="b b-fantasma">Mandar una idea<ArrowRight /></A></div></div></section>
 
 const EJEMPLO = [['Pádel jueves', 1840, ['raqueta', 'caminar']], ['Las del fondo', 1610, ['baile', 'yoga']], ['Contaduría', 1220, ['patada', 'bici']], ['Sin aliento', 900, ['trepar', 'nadar']]] as const
 function Juntos() {

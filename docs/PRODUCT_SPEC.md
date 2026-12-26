@@ -28,10 +28,14 @@ De quien camina diez minutos a quien entrena todos los días. Primero personas s
 | Tu plan de 4 semanas | Minutos y fuerza por semana, a partir de lo que cada uno viene haciendo, hacia lo que recomienda la OMS |
 | Récords propios | Por deporte: tiempo, distancia, ritmo, potencia y calorías. Se festejan al cargar |
 | Tu mes | El mes contado de a una idea por pantalla, con imagen para compartir |
-| Atleta propio | Tres contexturas, seis peinados, 35 gestos para que cada deporte tenga el suyo, color y ropa que se gana al subir de nivel |
+| Atleta propio | Tres contexturas, seis tonos de piel y 35 gestos. Ropa, peinados, tintes, accesorios, fondos y gestos que se desbloquean: 79 cosas, por seis caminos. El dibujo mejora con cada nivel |
+| Desbloqueos | Se festejan al cargar, al entrar y con un aviso. Siempre se ve qué falta para lo próximo |
 | Estadísticas | Calorías, tiempo, días, deportes, minutos equivalentes de la OMS y fuerza. Las de otros, si comparten |
 | Ranking | Público, por grupo y tu liga de la semana (hasta 12 personas de ritmo parecido); semana, mes, año o total; por calorías, minutos o días. Muestra quién subió y cuánto falta para pasar al de arriba |
-| Planes | Qué vas a hacer, qué día, a qué hora y en qué zona. Calendario por día y por persona, con filtros, botón para sumarse, enlace para compartir y para llevarlo al calendario del celular. Al terminar se carga con un toque |
+| Planes | Qué vas a hacer, qué día, a qué hora y en qué zona. Calendario por día y por persona, con filtros, botón para sumarse, enlace para compartir y para llevarlo al calendario del celular. Al terminar se carga con un toque. En el inicio, los de la comunidad con el atleta de quien propone y quiénes van |
+| Gente | Alias y atleta de todos, con buscador, qué deporte hacen y su próximo plan. Cada uno puede no figurar |
+| Entrenar | Biblioteca aparte: 22 ejercicios animados por músculo, con pasos, series, peso para empezar y cuándo subirlo; 5 rutinas con cronómetro de descanso; planes para correr 5 km, 10 km, media maratón y maratón. No suma al ranking |
+| Gratis e ideas | La portada y el pie dicen que no se cobra nada. Las ideas llegan por mail a la casilla de MOVE |
 | Mensajes | Aliento uno a uno entre quienes comparten grupo o plan. Se bloquea y se apaga |
 | Desafío de la semana | Un objetivo que el grupo cumple entre todos, distinto cada semana |
 | Grupos | Públicos o privados, con enlace y QR. Tipo grupo, empresa o colegio. Novedades, aplausos, total entre todos y quiénes se destacaron en la semana |
@@ -42,7 +46,7 @@ De quien camina diez minutos a quien entrena todos los días. Primero personas s
 | Primeros pasos | En el inicio, uno por vez: cargar algo, fijar la app, activar los avisos, ponerse una meta y sumar a alguien |
 | Motivación propia | Esta semana contra la pasada a la misma altura y contra la mejor; frases textuales de deportistas argentinos que van pasando, cada una con su fuente; resumen de la semana los lunes |
 | Compartir | Imagen lista para historias con la actividad, el nivel o la semana |
-| Avisos en el celular | Te escribieron, alguien se suma a tu plan, tu plan empieza en una hora y la frase del día. Cada uno se prende o apaga; mensajes y planes, tres por día como máximo y nunca de 22 a 8 |
+| Avisos en el celular | Te escribieron, alguien se suma a tu plan, tu plan empieza en una hora, desbloqueaste algo, alguien cercano propone un plan y la frase del día, a la hora que elijas de 6 a 22. Cada uno se prende o apaga; mensajes y planes, tres por día como máximo y nunca de 22 a 8 |
 | Fijar en el inicio | Guía según sea iPhone, Android o computadora |
 | Recordatorio | Un mail a las 18 h, solo si no cargó nada. Se apaga en Ajustes |
 | Datos propios | Exportar todo y eliminar la cuenta |
@@ -58,6 +62,7 @@ De quien camina diez minutos a quien entrena todos los días. Primero personas s
 - En el ranking, todos con 70 kg. Sin bonos, topes ni premios en calorías.
 - Todo número explica de dónde sale.
 - Sin testimonios, cifras ni usuarios inventados. Los ejemplos se rotulan.
+- Es gratis. No hay nada a la venta, tampoco lo que se desbloquea.
 - No se pregunta la edad.
 - Bases y condiciones al pie, en chico, con enlace, sin casilla para tildar.
 - Lo puede administrar alguien que no programa.
