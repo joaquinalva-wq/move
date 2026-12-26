@@ -30,6 +30,10 @@ export default function Metodo() {
       <p>Las estrellas miden la exigencia de la meta en relación con el período, de una a cinco. Una meta por minutos se mira por semana: menos de 150 minutos semanales son una o dos estrellas, 150 son tres y desde 300 son cinco.</p>
       <p>Al cumplirla te llevás esas estrellas. Si no llegás, tampoco se descuenta nada.</p>
       <p>La meta se fija antes de la mitad del período. Así no se puede poner una que ya está cumplida.</p></> },
+    { id: 'juntos', titulo: 'Equipos y comunidad', cuerpo: <>
+      <p>En un grupo, el promedio reparte lo que sumaron entre todos los integrantes, también quienes no se movieron. En la comunidad, reparte entre quienes se movieron en el período.</p>
+      <p>Los equipos que compiten se ordenan por el promedio de calorías por persona, así tener más gente no da ventaja. La comparación con el período anterior llega hasta la misma altura: un martes se compara con un martes.</p>
+      <p>Salir primero no da estrellas, insignias ni calorías. Eso se gana cumpliendo objetivos, propios o compartidos.</p></> },
     { id: 'racha', titulo: 'Racha', cuerpo: <p>Son los días seguidos en movimiento. Un descanso por semana no la corta, porque descansar es parte de entrenar. El día de hoy tampoco la corta hasta que termina.</p> },
     { id: 'salud', titulo: 'Tu semana según la OMS', cuerpo: <>
       <p>La OMS recomienda a los adultos entre 150 y 300 minutos semanales de actividad aeróbica moderada, o entre 75 y 150 de vigorosa, más fuerza dos o más días. <F f="oms" />.</p>
@@ -38,7 +42,10 @@ export default function Metodo() {
       <p><F f="garcia" />: {FUENTES.garcia.muestra}. Frente a no hacer actividad, el equivalente a 150 minutos semanales de actividad moderada se asoció con 31 % menos de mortalidad por cualquier causa, 29 % menos de muertes por enfermedad cardiovascular y 15 % menos de muertes por cáncer. Con 75 minutos, 23 %, 19 % y 10 %.</p>
       <p><F f="pearce" />: {FUENTES.pearce.muestra}. La mitad de la dosis recomendada se asoció con 18 % menos de riesgo de depresión y la dosis completa, con 25 %.</p>
       <p><F f="momma" />: {FUENTES.momma.muestra}. Hacer actividades de fuerza se asoció con entre 10 y 17 % menos de mortalidad total, enfermedad cardiovascular, cáncer total, diabetes y cáncer de pulmón.</p>
-      <p>Son estudios que siguen a grupos grandes y comparan. Muestran una asociación, no prueban por sí solos que la actividad sea la causa, y no se pueden aplicar como un porcentaje a una persona. Por eso la app nunca te va a decir que tu riesgo bajó tanto.</p></> },
+      <p><F f="aral" />: {FUENTES.aral.muestra}. Por cada kilómetro de más que corrían sus amigos, cada persona corría en promedio 300 metros más ese mismo día.</p>
+      <p><F f="stepup" />: {FUENTES.stepup.muestra}. Es un ensayo: quienes compitieron, recibieron apoyo o colaboraron caminaron 920, 689 y 637 pasos más por día que quienes solo tenían su meta. Doce semanas después de terminar, solo se mantenía con claridad la diferencia de quienes habían competido.</p>
+      <p><F f="caminata" />: {FUENTES.caminata.muestra}. Compara antes y después de sumarse a un grupo de caminata: bajaron la presión, el pulso en reposo y los síntomas de depresión.</p>
+      <p>Los tres primeros siguen a grupos grandes y comparan. Muestran una asociación, no prueban por sí solos que la actividad sea la causa, y no se pueden aplicar como un porcentaje a una persona. Por eso la app nunca te va a decir que tu riesgo bajó tanto.</p></> },
     { id: 'actividades', titulo: 'Valores de cada actividad', cuerpo: <>
       <p>El número es el MET; entre paréntesis, el código en el Compendio. Las velocidades valen desde ese número en adelante. Donde dice «aproximada», la actividad no figura con ese nombre y tomamos la más parecida.</p>
       {cat ? <div className="tabla-ancha" tabIndex={0} role="region" aria-label="Valores MET"><table><thead><tr><th scope="col">Actividad</th><th scope="col">Cómo fue</th><th scope="col">MET</th></tr></thead>

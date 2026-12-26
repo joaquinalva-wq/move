@@ -4,17 +4,17 @@ import type { Motor } from './datos'
 /** Modo prueba: las MISMAS migraciones que van a Supabase, corriendo en un Postgres dentro del navegador. */
 const texto = (o: Record<string, unknown>) => Object.keys(o).sort().map(k => o[k] as string)
 const migraciones = texto(import.meta.glob('../supabase/migrations/*.sql', { query: '?raw', import: 'default', eager: true }))
-const [simulado, ejemplo] = texto(import.meta.glob('../supabase/local/*.sql', { query: '?raw', import: 'default', eager: true }))
+const [simulado, ...ejemplos] = texto(import.meta.glob('../supabase/local/*.sql', { query: '?raw', import: 'default', eager: true }))
 const YO = 'move.prueba'
 let aviso: (id: string | null) => void = () => {}
 let base: Promise<PGlite> | undefined
 
 function huella(s: string) { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33) ^ s.charCodeAt(i); return (h >>> 0).toString(36) }
 async function abrir() {
-  const nombre = 'move-prueba-' + huella([simulado, ...migraciones, ejemplo].join())
+  const nombre = 'move-prueba-' + huella([simulado, ...migraciones, ...ejemplos].join())
   const db = new PGlite({ dataDir: 'idb://' + nombre, relaxedDurability: true })
   const { rows } = await db.query<{ ok: boolean }>(`select to_regclass('app.auditoria') is not null ok`)
-  if (!rows[0].ok) await db.transaction(async tx => { for (const s of [simulado, ...migraciones, ejemplo]) await tx.exec(s) })
+  if (!rows[0].ok) await db.transaction(async tx => { for (const s of [simulado, ...migraciones, ...ejemplos]) await tx.exec(s) })
   // si las reglas cambiaron, la base de prueba anterior ya no sirve
   for (const d of (await indexedDB.databases?.()) ?? []) if (d.name?.includes('move-prueba-') && !d.name.includes(nombre)) indexedDB.deleteDatabase(d.name)
   return db

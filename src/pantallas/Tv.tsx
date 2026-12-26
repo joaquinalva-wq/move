@@ -4,19 +4,24 @@ import { useDatos } from '../datos'
 import { useYo } from '../Adentro'
 import { A, enlace, ir } from '../ruta'
 import { Avatar, Esperando, Fallo, fmt, horas, Marca, plural, UN, Vacio } from '../comunes'
-import { Figura } from '../Figura'
+import { Figura, Icono } from '../Figura'
 import { textoDesafio, type Desafio, type Ficha } from '../comunidad'
 import type { TDestacados } from '../Marcas'
 import { Qr } from './Celebracion'
+import type { Bando, Conjunto, Modo } from './EntreTodos'
 
-interface TTv { nombre: string; codigo: string; hoy: string; juntos: { personas: number; activas: number; minutos: number }; desafio: Desafio | null; destacados: TDestacados | null; filas: (Ficha & { valor: number; puesto: number; nivel: string })[]; dias: number[] }
+interface TTv { nombre: string; codigo: string; hoy: string; juntos: { personas: number; activas: number; minutos: number }; desafio: Desafio | null; destacados: TDestacados | null; filas: (Ficha & { valor: number; puesto: number; nivel: string })[]; dias: number[]; /** Desde la 0010. */ modo?: Modo; equipos?: Bando[] | null; conjunto?: Conjunto }
 interface Escena { id: string; fondo: 'negro' | 'blanco' | 'naranja' | 'plano'; cuerpo: ReactNode }
 const DIAS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'], DURA = 14e3, CADA = 60e3
 
 /** Las pantallas que hoy tienen algo para contar. La de sumarse está siempre. */
 function escenas(d: TTv): Escena[] {
   const { desafio: x, destacados: b, juntos: j, filas } = d, max = filas[0]?.valor || 1, maxDia = Math.max(1, ...d.dias), l: Escena[] = [], hoy = (new Date(d.hoy + 'T12:00:00').getDay() + 6) % 7
-  if (filas.length) l.push({ id: 'ranking', fondo: 'negro', cuerpo: <><h2>Esta semana</h2><ol className="tv-ranking" style={{ '--n': Math.max(5, filas.length) } as any}>{filas.map((f, i) => <li key={f.id} style={{ '--v': f.valor / max, '--i': i } as any}>
+  const c = d.conjunto, eq = d.equipos ?? [], maxEq = Math.max(1, ...eq.map(e => e.promedio))
+  if (d.modo === 'equipos' && eq.some(e => e.promedio > 0)) l.push({ id: 'equipos', fondo: 'negro', cuerpo: <><h2>Equipos, esta semana</h2><ol className="tv-ranking tv-equipos" style={{ '--n': eq.length } as any}>{eq.map((e, i) => <li key={e.id} style={{ '--v': e.promedio / maxEq, '--i': i } as any}>
+    <b>{e.puesto}</b><Icono pose={['correr', 'salto', 'raqueta', 'bici'][i]} /><span><strong>{e.nombre}</strong><i /></span><em>{fmt(e.promedio)}<small> {UN} por persona</small></em></li>)}</ol></> })
+  if (c && d.modo !== 'competencia' && c.ahora.kcal > 0) l.push({ id: 'suma', fondo: 'negro', cuerpo: <><h2>Lo que suman juntos</h2><p className="tv-numero grande energia"><b>{fmt(c.ahora.kcal)}</b> {UN} esta semana</p><p className="tv-dice">{fmt(c.ahora.kcal / Math.max(1, c.personas))} {UN} en promedio por persona. {plural(c.ahora.dias, 'día activo', 'días activos')} entre todos.</p></> })
+  if (filas.length && (d.modo ?? 'competencia') === 'competencia') l.push({ id: 'ranking', fondo: 'negro', cuerpo: <><h2>Esta semana</h2><ol className="tv-ranking" style={{ '--n': Math.max(5, filas.length) } as any}>{filas.map((f, i) => <li key={f.id} style={{ '--v': f.valor / max, '--i': i } as any}>
     <b>{f.puesto}</b><Avatar de={f} /><span><strong>{f.alias}</strong><i /></span><em>{fmt(f.valor)}<small> {UN}</small></em></li>)}</ol></> })
   if (x) { const v = Math.min(1, x.valor / x.objetivo)
     l.push({ id: 'desafio', fondo: 'plano', cuerpo: <><h2>{x.cumplido ? 'Desafío cumplido' : 'Desafío de la semana'}</h2><p className="tv-dice">{textoDesafio(x)}</p>

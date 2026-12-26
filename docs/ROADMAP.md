@@ -2,8 +2,8 @@
 
 ## 1. Para salir a la luz
 - [x] Supabase real, ingreso con código y con Google, y recordatorio por mail.
-- [x] Actualizaciones de la base 0005, 0006 y 0007.
-- [ ] Correr las [actualizaciones de la base](PUESTA_EN_MARCHA.md) 0008 y 0009, en ese orden (parte C).
+- [x] Actualizaciones de la base 0005 a 0009.
+- [ ] Correr la [actualización de la base](PUESTA_EN_MARCHA.md) 0010 (parte C): modos de grupo y comunidad.
 - [ ] Volver a pegar el script de Google y aceptar el permiso de Drive (parte H).
 - [ ] Confirmar los avisos en un Android y en un iPhone reales.
 - [ ] Que alguien con Garmin lo conecte (parte K): se probó con respuestas simuladas, falta con una clave real.

@@ -18,7 +18,8 @@ Todo está en el esquema privado `app`, que la API no expone. La web llama funci
 | `metas`, `metas_fijas` | Metas por período y las que se repiten |
 | `programas` | El plan de 4 semanas de cada persona: cuándo empezó, días, minutos y fuerza por semana. Uno por persona |
 | `insignias_ganadas` | Insignias por persona |
-| `grupos`, `grupo_miembros` | Grupos, empresas y colegios |
+| `grupos`, `grupo_miembros` | Grupos, empresas y colegios. `grupos.modo`: competencia, equipo o equipos |
+| `bandos` | Los equipos de un grupo en modo equipos. No confundir con `equipos`, que son los de una competencia |
 | `competencias`, `equipos`, `equipo_miembros` | Competencias de 1 a 4 por equipo |
 | `aplausos` | Quién aplaudió qué actividad. No suma calorías |
 | `avisos` | Dispositivos con avisos, su horario para la frase del día y lo que cada uno tiene para mostrar (`muestra`), con vencimiento |
@@ -55,6 +56,7 @@ El total de una persona es la suma de sus líneas. Corregir es agregar una líne
 | Plan de 4 semanas | `programa`, `empezar_programa`, `dejar_programa` |
 | Social | `comunidad`, `ranking`, `mi_liga`, `mis_grupos`, `crear_grupo`, `invitacion`, `unirse_grupo`, `quitar_de_grupo`, `novedades`, `aplaudir` |
 | Planes | `planes`, `ver_plan`, `crear_plan`, `sumarse_plan`, `borrar_plan` |
+| Modos y comunidad | `cambiar_modo` (solo quien creó el grupo), `elegir_equipo` (uno mismo o quien creó el grupo), `entre_todos` (integrantes; sin grupo, la comunidad) |
 | Empresas y colegios | `panel_grupo` (solo quien creó el grupo, solo totales), `tv` (integrantes) |
 | Mensajes | `mensajes`, `charla`, `enviar_mensaje`, `puedo_escribir`, `bloquear` |
 | Competencias | `crear_competencia`, `ver_competencia`, `unirse_competencia`, `salir_competencia` |
@@ -73,11 +75,11 @@ Sin cuenta solo se pueden llamar `catalogo`, `invitacion`, `recordatorios`, `avi
 
 ## Cambiar la base
 
-Las migraciones `0001` a `0004` están instaladas en el Supabase real desde el 25 de diciembre de 2026 y no se editan. De la `0005` a la `0009` tampoco, porque ya se publicaron. Cada cambio es un archivo nuevo:
+Las migraciones `0001` a `0004` están instaladas en el Supabase real desde el 25 de diciembre de 2026 y no se editan. De la `0005` a la `0010` tampoco, porque ya se publicaron. Cada cambio es un archivo nuevo:
 
-1. Crear `supabase/migrations/0010_que_hace.sql`.
+1. Crear `supabase/migrations/0011_que_hace.sql`.
 2. Correr `npm test`; el modo prueba lo toma solo.
-3. Correr `npm run sql`: rehace `instalar.sql` (base vacía) y crea `actualizar-0010.sql` (base andando).
+3. Correr `npm run sql`: rehace `instalar.sql` (base vacía) y crea `actualizar-0011.sql` (base andando).
 4. Pegar ese último, una vez, en el SQL Editor.
 5. Anotar el motivo en [DECISIONS](DECISIONS.md) si cambia el producto.
 

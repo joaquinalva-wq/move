@@ -36,7 +36,9 @@ De quien camina diez minutos a quien entrena todos los días. Primero personas s
 | Desafío de la semana | Un objetivo que el grupo cumple entre todos, distinto cada semana |
 | Grupos | Públicos o privados, con enlace y QR. Tipo grupo, empresa o colegio. Novedades, aplausos, total entre todos y quiénes se destacaron en la semana |
 | Empresas y colegios | Para quien creó el grupo: panel con totales desde 5 personas, informe de dos hojas, mensaje listo y afiche con QR. Para todos: pantalla grande que se actualiza sola |
-| Competencias | Individuales o en equipos de 2, 3 o 4, con fechas, por calorías |
+| Modos de un grupo | Competencia, equipo (todo se suma, sin puestos) o equipos que compiten (2 a 4, por promedio por persona). Total, promedio, objetivos cumplidos y qué dicen los estudios de moverse con otros |
+| Comunidad | Al lado del ranking público: lo que suman todos y el promedio por persona |
+| Competencias | Individuales o en equipos de 2, 3 o 4, con fechas, por calorías. Sin premio por ganar |
 | Primeros pasos | En el inicio, uno por vez: cargar algo, fijar la app, activar los avisos, ponerse una meta y sumar a alguien |
 | Motivación propia | Esta semana contra la pasada a la misma altura y contra la mejor; frases textuales de deportistas argentinos que van pasando, cada una con su fuente; resumen de la semana los lunes |
 | Compartir | Imagen lista para historias con la actividad, el nivel o la semana |

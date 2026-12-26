@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight, ChartColumn, Copy, LogOut, Plus, Share2, Tv, UserMinus, Users } from 'lucide-react'
+import { ArrowRight, ChartColumn, Copy, LogOut, Plus, Share2, Shuffle, Tv, UserMinus, Users } from 'lucide-react'
 import { hacer, rpc, useDatos } from '../datos'
 import { useYo } from '../Adentro'
 import { A, enlace, ir, useRuta } from '../ruta'
@@ -10,9 +10,10 @@ import { COLORES } from './Ingresar'
 import { Qr } from './Celebracion'
 import { Tabla } from './Ranking'
 import { Juntos } from './Juntos'
+import { EntreTodos, MODOS, nombreModo, useConjunto, useModos, type Bando, type Modo } from './EntreTodos'
 import { useComunidad } from '../comunidad'
 
-interface G { id: string; nombre: string; codigo: string; color: string; miembros: number; publico?: boolean; tipo?: string; soy_duenio?: boolean }
+interface G { id: string; nombre: string; codigo: string; color: string; miembros: number; publico?: boolean; tipo?: string; soy_duenio?: boolean; modo?: Modo }
 interface C { id: string; nombre: string; codigo: string; tamanio: number; inicio: string; fin: string; equipos: number; participo: boolean }
 interface Datos { mios: G[]; publicos: G[]; competencias: C[] }
 const tam = (n: number) => n === 1 ? 'Individual' : `Equipos de ${n}`
@@ -27,8 +28,8 @@ export function Grupos() {
     <Juntos en="grupos" />
     <h1>Grupos</h1>
     <section><div className="titulo"><h2>Tus grupos</h2><Boton tipo="suave" onClick={() => setAbre('grupo')}><Plus />Crear</Boton></div>
-      {d.mios.length ? <div className="grupos-l">{d.mios.map((g, i) => <A key={g.id} href={'/grupo/' + g.id} data-c={g.color}><b>{g.nombre}</b><small>{plural(g.miembros, 'persona', 'personas')}, {clase(g).replace('de ', '')}</small><Cuadro pose={['correr', 'patada', 'baile', 'raqueta', 'salto'][i % 5]} sobre={g.color} /></A>)}</div>
-        : <p>Un grupo tiene su propio ranking. Creá uno para tus amigos, tu curso o tu trabajo, y mandales el enlace.</p>}
+      {d.mios.length ? <div className="grupos-l">{d.mios.map((g, i) => <A key={g.id} href={'/grupo/' + g.id} data-c={g.color}><b>{g.nombre}</b><small>{plural(g.miembros, 'persona', 'personas')}, {g.modo ? nombreModo(g.modo) : clase(g).replace('de ', '')}</small><Cuadro pose={['correr', 'patada', 'baile', 'raqueta', 'salto'][i % 5]} sobre={g.color} /></A>)}</div>
+        : <p>Un grupo puede sumar en equipo o competir, como prefieran. Creá uno para tus amigos, tu curso o tu trabajo, y mandales el enlace.</p>}
       <form className="unirse" onSubmit={e => e.preventDefault()}><label className="campo"><span>¿Te pasaron un código?</span><input value={cod} maxLength={10} autoCapitalize="characters" placeholder="PADEL234" onChange={e => setCod(e.target.value.toUpperCase().trim())} /></label>
         <Boton type="submit" disabled={cod.length < 6} hacer={async () => { const i = await rpc('invitacion', { p_codigo: cod }); if (!i) throw new Error('Ese código no corresponde a ningún grupo ni competencia.'); ir((i.clase === 'actividad' ? '/p/' : '/i/') + cod) }}>Unirme</Boton></form>
     </section>
@@ -38,20 +39,36 @@ export function Grupos() {
         <span><b>{c.nombre}</b><small>{tam(c.tamanio)}, {c.tamanio === 1 ? plural(c.equipos, 'participante', 'participantes') : plural(c.equipos, 'equipo', 'equipos')}</small><small>{c.fin < h ? 'Terminó el ' + fecha(c.fin) : c.inicio > h ? 'Empieza el ' + fecha(c.inicio) : 'Hasta el ' + fecha(c.fin)}{c.participo ? '. Estás adentro' : ''}</small></span><ArrowRight /></A>)}</div>
         : <p>De a uno o en equipos de dos, tres o cuatro, con fecha de cierre. Lanzá la primera.</p>}
     </section>
-    {d.publicos.length > 0 && <section><h2>Abiertos a cualquiera</h2><ul className="lista">{d.publicos.map(g => <li key={g.id}><span className="muestra" data-c={g.color} /><span><b>{g.nombre}</b><small>{plural(g.miembros, 'persona', 'personas')}</small></span><Boton tipo="suave" hacer={async () => { await hacer('unirse_grupo', { p_codigo: g.codigo }); avisar(`Ya estás en ${g.nombre}`); ir('/grupo/' + g.id) }}>Sumarme</Boton></li>)}</ul></section>}
+    {d.publicos.length > 0 && <section><h2>Abiertos a cualquiera</h2><ul className="lista">{d.publicos.map(g => <li key={g.id}><span className="muestra" data-c={g.color} /><span><b>{g.nombre}</b><small>{plural(g.miembros, 'persona', 'personas')}{g.modo && ', ' + nombreModo(g.modo)}</small></span><Boton tipo="suave" hacer={async () => { await hacer('unirse_grupo', { p_codigo: g.codigo }); avisar(`Ya estás en ${g.nombre}`); ir('/grupo/' + g.id) }}>Sumarme</Boton></li>)}</ul></section>}
     {abre === 'grupo' && <CrearGrupo alCerrar={() => setAbre(null)} />}
     {abre === 'competencia' && <CrearCompetencia alCerrar={() => setAbre(null)} />}
   </div>
 }
+const EQUIPOS = ['Equipo Norte', 'Equipo Sur', '', '']
+const listos = (m: Modo, eq: string[]) => { const n = eq.map(x => x.trim()).filter(Boolean); return m !== 'equipos' || n.length > 1 && n.every(x => x.length > 1) && new Set(n.map(x => x.toLowerCase())).size === n.length }
+/** Cómo va a jugar el grupo. Se elige al crearlo y se puede cambiar después. */
+function ElegirModo({ modo, setModo, eq, setEq, minimo = 2 }: { modo: Modo; setModo: (m: Modo) => void; eq: string[]; setEq: (e: string[]) => void; minimo?: number }) {
+  return <><Elegir clase="como-fue" etiqueta="Modo del grupo" valor={modo} cambiar={setModo} opciones={MODOS} />
+    {modo === 'equipos' && <fieldset className="nombres-equipos"><legend>Cómo se llaman los equipos</legend>{eq.map((x, i) => <label className="campo" key={i}><span>{i < minimo ? `Equipo ${i + 1}` : `Equipo ${i + 1}, si hace falta`}</span><input maxLength={30} value={x} onChange={e => setEq(eq.map((y, k) => k === i ? e.target.value : y))} /></label>)}
+      <p className="nota">Quien entra va al equipo con menos gente, y después puede cambiarse.</p></fieldset>}</>
+}
+function CambiarModo({ g, equipos, alCerrar }: { g: G; equipos: Bando[]; alCerrar: () => void }) {
+  const antes = [...equipos].sort((a, b) => a.orden - b.orden).map(e => e.nombre), [modo, setModo] = useState<Modo>(g.modo ?? 'competencia'), [eq, setEq] = useState(antes.length ? [...antes, '', '', ''].slice(0, 4) : EQUIPOS)
+  return <Hoja titulo="Cómo quieren jugar" alCerrar={alCerrar}><form className="apilar" onSubmit={e => e.preventDefault()}><ElegirModo {...{ modo, setModo, eq, setEq }} />
+    <p>Lo ve todo el grupo. Las actividades y las calorías no cambian: solo cambia cómo se muestran.</p>
+    <Boton type="submit" className="b-grande" disabled={!listos(modo, eq)} hacer={async () => { await hacer('cambiar_modo', { p_grupo: g.id, p_modo: modo, p_equipos: modo === 'equipos' ? eq.filter(x => x.trim()) : null }); alCerrar(); avisar('Listo, el grupo ya está en ' + nombreModo(modo)) }}>Guardar</Boton></form></Hoja>
+}
 function CrearGrupo({ alCerrar }: { alCerrar: () => void }) {
   const panel = (useYo().base ?? 0) >= 9, [n, setN] = useState(''), [pub, setPub] = useState(false), [tipo, setTipo] = useState('grupo'), [color, setColor] = useState('celeste')
+  const modos = useModos(), [modo, setModo] = useState<Modo | null>(null), [eq, setEq] = useState(EQUIPOS)
   return <Hoja titulo="Crear grupo" alCerrar={alCerrar}><form className="apilar" onSubmit={e => e.preventDefault()}>
     <label className="campo"><span>Nombre</span><input autoFocus maxLength={40} value={n} onChange={e => setN(e.target.value)} placeholder="Los del lunes" /></label>
+    {modos && <div className="pregunta"><h3>¿Cómo quieren jugar?</h3><ElegirModo modo={modo as Modo} {...{ setModo, eq, setEq }} /></div>}
     <Elegir etiqueta="Tipo" valor={tipo} cambiar={setTipo} opciones={[{ id: 'grupo', nombre: 'Amigos, curso o club' }, { id: 'empresa', nombre: 'Empresa' }, ...panel ? [{ id: 'colegio', nombre: 'Colegio' }] : []]} />
     {panel && tipo !== 'grupo' && <p className="nota">Vas a tener un panel con los totales del grupo, un informe y un afiche para imprimir, y una pantalla para la tele.</p>}
     <Elegir etiqueta="Color" clase="colores" valor={color} cambiar={setColor} opciones={COLORES.map(([id, n]) => ({ id, nombre: <><i className="muestra" data-c={id} /><i className="solo-lector">{n}</i></> }))} />
     <Llave valor={pub} cambiar={setPub} ayuda={pub ? 'Aparece en la lista y cualquiera se puede sumar.' : 'Solo entra quien tenga el enlace o el código.'}>Abierto a cualquiera</Llave>
-    <Boton type="submit" className="b-grande" disabled={n.trim().length < 3} hacer={async () => { const g = await hacer('crear_grupo', { p_nombre: n, p_publico: pub, p_tipo: tipo, p_color: color }); alCerrar(); ir((panel && tipo !== 'grupo' ? '/panel/' : '/grupo/') + g.id) }}>Crear</Boton>
+    <Boton type="submit" className="b-grande" disabled={n.trim().length < 3 || modos && (!modo || !listos(modo, eq))} hacer={async () => { const g = await hacer('crear_grupo', { p_nombre: n, p_publico: pub, p_tipo: tipo, p_color: color, ...modos && { p_modo: modo, p_equipos: modo === 'equipos' ? eq.filter(x => x.trim()) : null } }); alCerrar(); ir((panel && tipo !== 'grupo' ? '/panel/' : '/grupo/') + g.id) }}>Crear</Boton>
   </form></Hoja>
 }
 function CrearCompetencia({ alCerrar }: { alCerrar: () => void }) {
@@ -64,25 +81,30 @@ function CrearCompetencia({ alCerrar }: { alCerrar: () => void }) {
     <Boton type="submit" className="b-grande" disabled={n.trim().length < 3} hacer={async () => { const c = await hacer('crear_competencia', { p_nombre: n, p_tamanio: t, p_inicio: i, p_fin: f, p_publica: pub }); alCerrar(); ir('/competencia/' + c.id) }}>Crear</Boton>
   </form></Hoja>
 }
-function Invitar({ codigo, nombre }: { codigo: string; nombre: string }) {
+function Invitar({ codigo, nombre, dice = 'sumás calorías y jugamos entre nosotros' }: { codigo: string; nombre: string; dice?: string }) {
   const [ver, setVer] = useState(false), url = enlace('i=' + codigo)
   return <><Boton onClick={() => setVer(true)}><Share2 />Invitar</Boton>{ver && <Hoja titulo={'Invitar a ' + nombre} alCerrar={() => setVer(false)}>
-    <p>Mandá el enlace por WhatsApp. Quien lo abra crea su cuenta y queda adentro.</p><Qr texto={url} /><p className="codigo-grande">{codigo}</p><div className="fila"><Boton hacer={() => compartir(`Sumate a «${nombre}» en MOVE. Cargás lo que te movés, sumás calorías y jugamos entre nosotros. Gratis, sin instalar nada:`, url)}><Share2 />Mandar enlace</Boton><Boton tipo="suave" hacer={() => copiar(url)}><Copy />Copiar</Boton></div></Hoja>}</>
+    <p>Mandá el enlace por WhatsApp. Quien lo abra crea su cuenta y queda adentro.</p><Qr texto={url} /><p className="codigo-grande">{codigo}</p><div className="fila"><Boton hacer={() => compartir(`Sumate a «${nombre}» en MOVE. Cargás lo que te movés, ${dice}. Gratis, sin instalar nada:`, url)}><Share2 />Mandar enlace</Boton><Boton tipo="suave" hacer={() => copiar(url)}><Copy />Copiar</Boton></div></Hoja>}</>
 }
 export function Grupo({ id }: { id: string }) {
   const { datos: d, error, recargar } = useDatos<Datos>('mis_grupos'), yo = useYo(), panel = (yo.base ?? 0) >= 9, [gente, setGente] = useState(false), [chau, setChau] = useState<{ id: string; alias?: string } | null>(null)
+  const modos = useModos(), { datos: t } = useConjunto(id), [ver, setVer] = useState('ranking'), [cambia, setCambia] = useState(false)
   const { datos: r } = useDatos('ranking', { p_grupo: id, p_periodo: 'siempre', p_metrica: 'kcal' }), desafio = useComunidad()?.desafios.find(x => x.grupo === id)
   if (!d) return error ? <Fallo error={error} recargar={recargar} /> : <Esperando />
   const g = d.mios.find(x => x.id === id)
   if (!g) return <Vacio pose="caminar" titulo="No estás en este grupo"><p>Pedile el enlace a alguien que esté adentro.</p><A className="b" href="/grupos">Ver mis grupos</A></Vacio>
+  const modo = g.modo ?? 'competencia', invitar = <Invitar codigo={g.codigo} nombre={g.nombre} dice={modo === 'equipo' ? 'y todo se suma: vamos en equipo' : modo === 'equipos' ? 'sumás para tu equipo y nos damos un empujón entre todos' : undefined} />
   const quitar = async (u: string, n?: string) => { await rpc('quitar_de_grupo', { p_grupo: id, p_usuario: u }); if (u === yo.id) { ir('/grupos', true); avisar(`Saliste de ${g.nombre}`) } else avisar(`${n} ya no está en el grupo`); await hacer('mis_grupos') }
-  return <div className="ancho-app"><header className="tapa-grupo" data-c={g.color}><div><h1>{g.nombre}</h1><p>{plural(g.miembros, 'persona', 'personas')}, grupo {clase(g)}</p><div className="fila"><Invitar codigo={g.codigo} nombre={g.nombre} />{g.soy_duenio && <>{panel && <A href={'/panel/' + id} className="b b-papel"><ChartColumn />Panel</A>}<Boton tipo="papel" onClick={() => setGente(true)}><Users />Integrantes</Boton></>}</div></div><Figura pose="salto" sobre={g.color} rastro={2} /></header>
-    {g.miembros === 1 && <section className="falta-gente"><Figura pose="baile" /><div><h2>Falta tu gente</h2><p>Mandá el enlace a dos o tres personas para arrancar. Quien lo abra crea su cuenta y queda adentro del grupo.</p><Invitar codigo={g.codigo} nombre={g.nombre} /></div></section>}
-    <Novedades grupo={id} desafio={desafio} />
-    <section><h2>Ranking del grupo</h2><Tabla grupo={id} /></section>
-    <div className="fila">{panel && <A href={'/tv/' + id} className="b b-suave"><Tv />Mostrar en pantalla grande</A>}<Boton tipo="texto" onClick={() => setChau({ id: yo.id })}><LogOut />Salir del grupo</Boton></div>
-    {gente && <Hoja titulo="Integrantes" alCerrar={() => setGente(false)}><ul className="lista">{r?.filas.map((f: any) => <li key={f.id}><Avatar de={f} /><span><b>{f.alias}</b><small>{fmt(f.valor)} kcal</small></span>{!f.soy_yo && <Boton tipo="texto" onClick={() => { setGente(false); setChau({ id: f.id, alias: f.alias }) }}><UserMinus />Sacar</Boton>}</li>)}</ul></Hoja>}
-    {chau && <Confirmar titulo={chau.alias ? `¿Sacar a ${chau.alias}?` : `¿Salir de ${g.nombre}?`} texto={chau.alias ? 'Deja de ver el grupo y sale del ranking. Con el enlace puede volver a entrar.' : 'Dejás de ver el ranking y las novedades del grupo. Tu total no cambia.'} si={chau.alias ? 'Sacar del grupo' : 'Salir del grupo'} hacer={() => quitar(chau.id, chau.alias)} alCerrar={() => setChau(null)} />}
+  return <div className="ancho-app"><header className="tapa-grupo" data-c={g.color}><div><h1>{g.nombre}</h1><p>{plural(g.miembros, 'persona', 'personas')}, grupo {clase(g)}{g.modo && ', ' + nombreModo(g.modo)}</p><div className="fila">{invitar}{g.soy_duenio && <>{panel && <A href={'/panel/' + id} className="b b-papel"><ChartColumn />Panel</A>}<Boton tipo="papel" onClick={() => setGente(true)}><Users />Integrantes</Boton></>}</div></div><Figura pose="salto" sobre={g.color} rastro={2} /></header>
+    {g.miembros === 1 && <section className="falta-gente"><Figura pose="baile" /><div><h2>Falta tu gente</h2><p>Mandá el enlace a dos o tres personas para arrancar. Quien lo abra crea su cuenta y queda adentro del grupo.</p>{invitar}</div></section>}
+    {modo !== 'competencia' ? <EntreTodos grupo={id}><Novedades grupo={id} desafio={desafio} /></EntreTodos> : <>
+      <Novedades grupo={id} desafio={desafio} />
+      {modos && <Elegir etiqueta="Qué ver del grupo" clase="mitades" valor={ver} cambiar={setVer} opciones={[{ id: 'ranking', nombre: 'Ranking' }, { id: 'todos', nombre: 'Entre todos' }]} />}
+      {modos && ver === 'todos' ? <EntreTodos grupo={id} /> : <section><h2>Ranking del grupo</h2><Tabla grupo={id} /></section>}</>}
+    <div className="fila">{g.soy_duenio && modos && <Boton tipo="suave" onClick={() => setCambia(true)}><Shuffle />Cambiar modo</Boton>}{panel && <A href={'/tv/' + id} className="b b-suave"><Tv />Mostrar en pantalla grande</A>}<Boton tipo="texto" onClick={() => setChau({ id: yo.id })}><LogOut />Salir del grupo</Boton></div>
+    {gente && <Hoja titulo="Integrantes" alCerrar={() => setGente(false)}><ul className="lista">{r?.filas.map((f: any) => <li key={f.id}><Avatar de={f} /><span><b>{f.alias}</b>{t?.equipos ? <label className="de-equipo"><span className="solo-lector">Equipo de {f.alias}</span><select value={t.integrantes?.find(x => x.id === f.id)?.equipo ?? ''} onChange={e => hacer('elegir_equipo', { p_grupo: id, p_usuario: f.id, p_equipo: e.target.value }).then(() => avisar('Equipo cambiado'), fallo)}>{[...t.equipos].sort((a, b) => a.orden - b.orden).map(e => <option key={e.id} value={e.id}>{e.nombre}</option>)}</select></label> : <small>{fmt(f.valor)} kcal</small>}</span>{!f.soy_yo && <Boton tipo="texto" onClick={() => { setGente(false); setChau({ id: f.id, alias: f.alias }) }}><UserMinus />Sacar</Boton>}</li>)}</ul></Hoja>}
+    {cambia && <CambiarModo g={g} equipos={t?.equipos ?? []} alCerrar={() => setCambia(false)} />}
+    {chau && <Confirmar titulo={chau.alias ? `¿Sacar a ${chau.alias}?` : `¿Salir de ${g.nombre}?`} texto={chau.alias ? 'Deja de ver el grupo, y lo suyo deja de contar acá. Con el enlace puede volver a entrar.' : 'Dejás de ver el grupo, y lo tuyo deja de contar acá. Tu total no cambia.'} si={chau.alias ? 'Sacar del grupo' : 'Salir del grupo'} hacer={() => quitar(chau.id, chau.alias)} alCerrar={() => setChau(null)} />}
   </div>
 }
 interface E { id: string; nombre: string; xp: number; puesto: number; personas: { id: string; alias: string; color: string; pose: string; xp: number }[] | null }
@@ -98,7 +120,7 @@ export function Competencia({ id }: { id: string }) {
       <div className="pista"><i style={{ '--v': e.xp / max } as any} /><span className="corredores" style={{ '--v': e.xp / max } as any}>{e.personas?.map(p => <A key={p.id} href={'/persona/' + p.id} title={`${p.alias}: ${fmt(p.xp)} ${UN}`} aria-label={`${p.alias}: ${fmt(p.xp)} ${UN}`}><Icono pose={p.pose} /></A>)}</span></div>
       {!solo && <small>{e.personas?.map(p => `${p.alias} ${fmt(p.xp)}`).join(', ')}</small>}</div><em>{fmt(e.xp)}<small> {UN}</small></em>
       {!c.mi_equipo && !termino && !solo && (e.personas?.length ?? 0) < c.tamanio && <Boton tipo="suave" hacer={() => unir(e.id)}>Sumarme</Boton>}</li>)}</ol> : <Vacio pose="correr" titulo="La pista está vacía"><p>Creá el primer equipo y mandá el enlace.</p></Vacio>}
-    <p className="nota">Se cuentan las calorías de cada actividad como si todos pesaran 70 kg, para que compitan con lo mismo.</p>
+    <p className="nota">Se cuentan las calorías de cada actividad como si todos pesaran 70 kg, para que compitan con lo mismo. Ganar no da premio: las estrellas y las insignias son por cumplir objetivos.</p>
     {c.mi_equipo && !termino && <Boton tipo="texto" onClick={() => setChau(true)}><LogOut />Salir de la competencia</Boton>}
     {chau && <Confirmar titulo="¿Salir de la competencia?" texto="Lo que cargues deja de sumar acá. Tu total no cambia." si="Salir" hacer={async () => { await rpc('salir_competencia', { p_id: id }); await hacer('mis_grupos'); recargar() }} alCerrar={() => setChau(false)} />}
   </div>
@@ -112,6 +134,6 @@ export function Invitacion({ codigo }: { codigo: string }) {
   if (error) return <Fallo error={error} recargar={recargar} />
   if (i === undefined || directo) return <Esperando />
   if (!i) return <Vacio pose="yoga" titulo="Este enlace no lleva a ningún lado"><p>Puede que el grupo ya no exista o que el código esté incompleto. Pedí que te lo manden de nuevo.</p><A className="b" href="/grupos">Ir a grupos</A></Vacio>
-  return <Vacio pose="salto" titulo={`${i.invita?.alias ?? 'Alguien'} te invita a ${i.nombre}`}><p>{i.clase === 'grupo' ? `Ya son ${plural(i.miembros, 'persona', 'personas')}. Van a ver tu alias, tu total y las actividades que cargues.` : `Competencia: ${tam(i.tamanio).toLowerCase()}.`}</p>
+  return <Vacio pose="salto" titulo={`${i.invita?.alias ?? 'Alguien'} te invita a ${i.nombre}`}><p>{i.clase === 'grupo' ? (i.modo === 'equipo' ? 'Van en equipo: todo lo que hace cada uno se suma. ' : i.modo === 'equipos' ? 'Juegan en equipos: al entrar te toca uno, y podés cambiarte. ' : '') + `Ya son ${plural(i.miembros, 'persona', 'personas')}. Van a ver tu alias, tu total y las actividades que cargues.` : `Competencia: ${tam(i.tamanio).toLowerCase()}.`}</p>
     <Boton className="b-grande" hacer={async () => { if (i.clase === 'grupo') await sumarme(); else ir('/competencia/' + i.id, true) }}>{i.clase === 'grupo' ? 'Sumarme' : 'Ver y participar'}</Boton></Vacio>
 }

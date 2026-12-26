@@ -120,6 +120,22 @@ Los primeros días de cada mes, el anterior contado de a una idea por pantalla: 
 
 Cada lunes se arman grupos de unas diez personas con un ritmo parecido en las cuatro semanas anteriores. Solo entra quien aparece en el ranking público. No suman calorías.
 
+## Modos de un grupo
+
+| Modo | Qué se ve | Cómo se cuenta |
+|---|---|---|
+| Competencia | Ranking y, al lado, lo que suman entre todos | Cada persona por su cuenta |
+| Equipo | Total y promedio, sin puestos | Se suma todo; el promedio reparte entre todos los integrantes |
+| Equipos que compiten | De 2 a 4 equipos y el total del grupo | Promedio de calorías por persona de cada equipo |
+
+Quien creó el grupo cambia el modo cuando quiera. Al entrar, cada persona va al equipo con menos gente; después puede pasarse, y lo que sumó en el período va con ella.
+
+Los totales se comparan con el período anterior **a la misma altura**: un martes contra un martes. El ritmo de salud es el promedio de las últimas cuatro semanas completas, en minutos moderados por persona.
+
+**Comunidad:** lo mismo para todos los que aparecen en el ranking general. El promedio reparte entre quienes se movieron en el período, para que las cuentas sin uso no lo achiquen.
+
+**No hay premio por salir primero.** Las estrellas y las insignias se ganan cumpliendo objetivos, propios o del grupo.
+
 ## Rankings y competencias
 
 - Por calorías, minutos o días activos. Las competencias, por calorías.

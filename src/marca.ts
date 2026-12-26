@@ -9,5 +9,5 @@ export const MARCA = {
   /** Código y guías de quien administra. */
   repo: 'https://github.com/joaquinalva-wq/move',
   /** Fecha de la última versión de las bases y la política de privacidad. */
-  legales: '25 de diciembre de 2026',
+  legales: '26 de diciembre de 2026',
 }

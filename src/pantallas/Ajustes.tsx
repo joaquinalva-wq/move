@@ -24,7 +24,7 @@ export default function Ajustes() {
     <section><h2>Vos</h2><A href="/atleta" className="ir-atleta"><Avatar de={yo} tam={72} /><span><b>Tu atleta</b><small>{yo.cuerpo === undefined ? 'Deporte y color' : 'Contextura, peinado, ropa y color'}</small></span><ArrowRight /></A>
       <form className="unirse" onSubmit={e => e.preventDefault()}><label className="campo"><span>Alias</span><input maxLength={20} value={alias} onChange={e => setAlias(e.target.value.replace(/\s/g, ''))} /></label><Boton type="submit" tipo="suave" disabled={alias === yo.alias || alias.length < 3} hacer={() => guardar({ alias })}>Cambiar</Boton></form></section>
     <section><h2>Quién ve qué</h2>
-      <Llave valor={yo.en_ranking} cambiar={v => cambia({ en_ranking: v })} ayuda="Muestra tu alias y tus calorías, calculadas como si todos pesaran 70 kg.">Aparecer en el ranking público</Llave>
+      <Llave valor={yo.en_ranking} cambiar={v => cambia({ en_ranking: v })} ayuda="Muestra tu alias, tus días, tus minutos y tus calorías, calculadas como si todos pesaran 70 kg. También sumás en los totales de la comunidad.">Aparecer en el ranking público</Llave>
       {yo.acepta_mensajes !== undefined && <Llave valor={yo.acepta_mensajes} cambiar={v => cambia({ acepta_mensajes: v })} ayuda="Solo de quienes comparten un grupo o un plan con vos.">Recibir mensajes de aliento</Llave>}
       <p><b>Tus estadísticas las ve</b></p>
       <Elegir etiqueta="Quién ve tus estadísticas" valor={yo.comparte} cambiar={v => cambia({ comparte: v })} opciones={[{ id: 'todos', nombre: 'Cualquiera' }, { id: 'grupos', nombre: 'Mis grupos' }, { id: 'nadie', nombre: 'Solo yo' }]} />

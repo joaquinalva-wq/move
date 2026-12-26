@@ -136,7 +136,7 @@ const EJEMPLO = [['Pádel jueves', 1840, ['raqueta', 'caminar']], ['Las del fond
 function Juntos() {
   return <section className="juntos"><div className="ancho">
     <div className="texto"><h2>Se sostiene mejor con otros.</h2>
-      <p>Armá un grupo con tus amigos, tu curso o tu trabajo y mandá el enlace. O lanzá una competencia: de a uno o en equipos de dos, tres o cuatro, con fecha de cierre y ranking de calorías.</p>
+      <p>Armá un grupo con tus amigos, tu curso o tu trabajo y elegí cómo jugar: en equipo, sumando todo lo que hacen, o compitiendo, de a uno o por equipos. No hay premio por ganar: las estrellas y las insignias son por cumplir objetivos.</p>
       <p>En los rankings solo se ve tu alias y tus calorías, calculadas como si todos pesaran 70 kg, y si no querés aparecer lo elegís al entrar. Dentro de tu grupo se ve, además, qué actividad cargaste.</p></div>
     <figure><div className="carriles">{EJEMPLO.map(([n, xp, poses], i) => <div className="carril" key={n} style={{ '--v': xp / EJEMPLO[0][1] } as any}><p><b>{n}</b><em>{fmt(xp)}</em></p><div className="carril-pista"><i /><span>{poses.map(p => <Cuadro key={p} pose={p} ropa={i ? 'negra' : 'naranja'} />)}</span></div></div>)}</div>
       <figcaption>Ejemplo de una competencia en equipos de dos, en calorías.</figcaption></figure>

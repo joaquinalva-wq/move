@@ -9,6 +9,7 @@ import { useNueva } from '../comunidad'
 import { kcalDe, opcionesDe } from '../reglas'
 import { metDe } from './Intensidad'
 import type { Catalogo, DatosInicio } from './Inicio'
+import { EntreTodos, FranjaComunidad, useModos } from './EntreTodos'
 
 export interface Fila extends Look { id: string; alias: string; color: string; pose: string; valor: number; puesto: number; /** Puesto de ayer (semana) o de hace siete días. */ antes?: number | null; nivel: string; soy_yo: boolean }
 interface Puestos { filas: Fila[]; yo: { puesto: number; valor: number } | null; total: number }
@@ -20,10 +21,10 @@ const unidad = (m: M, liga?: boolean) => m === 'minutos' ? 'min' : m === 'dias' 
 export default function Ranking() {
   const yo = useYo(), { datos: l } = useDatos<Liga>(useNueva() ? 'mi_liga' : null), [ver, setVer] = useState('todos')
   // Con una sola liga, la liga y la tabla general son lo mismo.
-  const hay = !!l && !l.fuera && l.ligas > 1
+  const hay = !!l && !l.fuera && l.ligas > 1, modos = useModos()
   return <div className="ancho-app"><h1>Ranking</h1>
-    {hay && <Elegir etiqueta="Qué ranking ver" clase="mitades" valor={ver} cambiar={setVer} opciones={[{ id: 'todos', nombre: 'Todos' }, { id: 'liga', nombre: 'Tu liga' }]} />}
-    {hay && ver === 'liga' ? <div className="tabla"><p>Liga {l.liga} de {l.ligas}. Son {l.personas} personas que en el último mes sumaron parecido a vos. Los lunes se arma de nuevo.</p><Lugares d={l} m="kcal" p="semana" liga /></div> : <Tabla grupo={null} />}
+    {(hay || modos) && <Elegir etiqueta="Qué ver" clase={hay && modos ? 'mitades tercios' : 'mitades'} valor={ver} cambiar={setVer} opciones={[{ id: 'todos', nombre: modos ? 'Ranking' : 'Todos' }, ...hay ? [{ id: 'liga', nombre: 'Tu liga' }] : [], ...modos ? [{ id: 'comunidad', nombre: 'Comunidad' }] : []]} />}
+    {modos && ver === 'comunidad' ? <EntreTodos grupo={null} /> : hay && ver === 'liga' ? <div className="tabla"><p>Liga {l.liga} de {l.ligas}. Son {l.personas} personas que en el último mes sumaron parecido a vos. Los lunes se arma de nuevo.</p><Lugares d={l} m="kcal" p="semana" liga /></div> : <><FranjaComunidad ver={() => setVer('comunidad')} /><Tabla grupo={null} /></>}
     {!yo.en_ranking && <p className="nota">Vos te ves, pero nadie más te ve: elegiste no aparecer. <A href="/ajustes">Cambiarlo</A></p>}</div>
 }
 export function Tabla({ grupo }: { grupo: string | null }) {
@@ -38,7 +39,7 @@ export function Tabla({ grupo }: { grupo: string | null }) {
 }
 function Lugares({ d, m, p, liga }: { d: Puestos; m: M; p: string; liga?: boolean }) {
   const con = d.filas.filter(f => f.valor > 0), podio = con.slice(0, 3), max = podio[0]?.valor || 1, mia = d.filas.find(f => f.soy_yo), semana = p === 'semana'
-  if (!con.length) return <Vacio pose="salto" titulo="Está todo por jugarse"><p>Nadie sumó todavía en este período. El primer puesto está libre.</p><A className="b" href="/cargar">Cargar actividad</A></Vacio>
+  if (!con.length) return <Vacio pose="salto" titulo="Está todo por empezar"><p>Nadie sumó todavía en este período. Con tu primera actividad arrancan todos.</p><A className="b" href="/cargar">Cargar actividad</A></Vacio>
   return <>
     <div className="podio-real">{[1, 0, 2].map(i => podio[i] && <A key={podio[i].id} href={podio[i].soy_yo ? '/yo' : '/persona/' + podio[i].id} className={'p' + i} style={{ '--h': podio[i].valor / max } as any}>
       {i ? <Cuadro pose={podio[i].pose} de={podio[i]} /> : <Figura pose={podio[i].pose} de={podio[i]} />}<span><b>{podio[i].puesto}</b><strong>{podio[i].alias}</strong><em>{fmt(podio[i].valor)}</em><Movio f={podio[i]} semana={semana} /></span></A>)}</div>

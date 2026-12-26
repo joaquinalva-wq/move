@@ -69,3 +69,9 @@
 | 65 | El panel de empresas y colegios da solo totales, desde 5 personas | Quien organiza necesita saber si funciona, no quién se movió. Con menos de 5 se podría deducir |
 | 66 | La pantalla grande muestra solo a quien aceptó el ranking general | La ve cualquiera que pase por ahí, no solo el grupo |
 | 67 | Todo lo anterior en un solo archivo de base, la 0009 | Se pega una vez y no seis |
+| 68 | Al crear un grupo se elige: competencia, equipo o equipos que compiten | Pedido del dueño: "no debe ser siempre 100% competencia el enfoque". Se puede cambiar después; las actividades no se tocan. Los grupos que ya existían siguen en competencia |
+| 69 | El modo equipo no tiene puestos | Muestra el total, el promedio y a la gente en orden alfabético, con un botón para alentar. Un ranking al lado lo volvería a hacer competencia |
+| 70 | Los equipos de un grupo se comparan por promedio por persona | Con la suma gana el que tiene más gente |
+| 71 | El ranking público tiene al lado la comunidad: total y promedio de todos | Pedido del dueño: que se perciba "por un lado como una competencia que te impulsa, y por otro lado como una comunidad" |
+| 72 | Salir primero no da nada | Pedido del dueño. Estrellas e insignias son por cumplir objetivos, y una prueba lo controla |
+| 73 | Se cita también que competir dio más pasos que colaborar (STEP UP) | Es lo que encontró el estudio. Se muestran los tres números y no solo el que conviene |

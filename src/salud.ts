@@ -18,6 +18,9 @@ export const FUENTES = {
   gapa: { cita: 'Guías Alimentarias para la Población Argentina, Ministerio de Salud', url: 'https://www.argentina.gob.ar/sites/default/files/bancos/2020-08/guias-alimentarias-para-la-poblacion-argentina.pdf', muestra: '' },
   harvard: { cita: 'Plato para comer saludable, Escuela de Salud Pública de Harvard', url: 'https://nutritionsource.hsph.harvard.edu/healthy-eating-plate/', muestra: '' },
   usda: { cita: 'FoodData Central, Departamento de Agricultura de EE. UU.', url: 'https://fdc.nal.usda.gov/', muestra: '' },
+  aral: { cita: 'Aral y Nicolaides, Nature Communications, 2017', url: 'https://www.nature.com/articles/ncomms14753', muestra: '1,1 millones de personas durante cinco años' },
+  stepup: { cita: 'Patel y otros, JAMA Internal Medicine, 2019', url: 'https://jamanetwork.com/journals/jamainternalmedicine/fullarticle/2749761', muestra: '602 adultos con sobrepeso u obesidad' },
+  caminata: { cita: 'Hanson y Jones, British Journal of Sports Medicine, 2015', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4453623/', muestra: '42 estudios con 1.843 personas' },
   compendio: { cita: 'Compendio de Actividades Físicas para Adultos, 2024', url: 'https://pubmed.ncbi.nlm.nih.gov/38242596/', muestra: '' },
 }
 /** Garcia 2023: dosis semanal en mMET-h y diferencia en el riesgo de MORIR (no de enfermar) contra no hacer nada, en %. */
