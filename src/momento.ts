@@ -26,7 +26,7 @@ export function momento(d: DatosInicio, r: Reglas, com?: Comunidad, resumen?: Re
     // Un descanso por semana no corta la racha (docs/GAMIFICATION.md).
     const libre = !d.semana.some(x => x.fecha < d.hoy && x.minutos < activo)
     if (libre && d.racha > 2 && hora >= '21:00') return { texto: 'Hoy podés descansar', detalle: `Tu racha de ${d.racha} días sigue igual: tenés un descanso por semana.` }
-    return { texto: `Diez minutos y tu racha llega a ${d.racha + 1}`, detalle: libre ? 'Y si hoy toca descansar, no se corta: tenés un descanso por semana.' : 'Una caminata corta alcanza.' }
+    return { texto: `Diez minutos y tu racha llega a ${d.racha + 1}`, detalle: libre ? 'Y si hoy toca descansar, no se corta: tenés un descanso por semana.' : hora < '12:00' ? 'Una caminata corta a la mañana ya lo asegura.' : hora < '20:00' ? 'Una caminata corta alcanza.' : 'Todavía estás a tiempo: moverte en casa también cuenta.' }
   }
 
   const nivel = d.nivel.hasta ? d.nivel.hasta - d.xp : Infinity, record = d.xp_record - d.xp_semana, oms = 150 - (d.salud?.equivalentes ?? 0), fuerza = 2 - (d.salud?.dias_fuerza ?? 0)

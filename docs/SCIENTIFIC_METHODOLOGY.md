@@ -45,10 +45,15 @@ Recomendación para adultos: 150 a 300 minutos de actividad aeróbica moderada, 
 | [Ding y otros, BJSM 2022](https://pubmed.ncbi.nlm.nih.gov/35811091/). 346.627 personas | Actividad y alimentación juntas: una no compensa la otra |
 | [Buffey y otros, Sports Medicine 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9325803/) | Cortar el tiempo sentado con caminatas cortas y la glucosa después de comer |
 | [ISSN, proteína 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5477153/) y [horarios](https://pmc.ncbi.nlm.nih.gov/articles/PMC5596471/) | 20 a 40 g de proteína por comida, cada 3 o 4 horas, en quien entrena |
+| [MedlinePlus, nutrición y rendimiento deportivo](https://medlineplus.gov/spanish/ency/article/002458.htm), revisión del 20 de agosto de 2026 | Antes: 3 o 4 horas después de una comida completa, hidratos si la actividad pasa de una hora, unos 600 ml de agua entre una y dos horas antes. Durante: 120 a 240 ml cada 15 a 20 minutos; agua la primera hora |
 | [Guías Alimentarias para la Población Argentina](https://www.argentina.gob.ar/sites/default/files/bancos/2020-08/guias-alimentarias-para-la-poblacion-argentina.pdf) | Medio plato de verduras, ocho vasos de agua |
 | [Plato de Harvard](https://nutritionsource.hsph.harvard.edu/healthy-eating-plate/) | Reparto del resto del plato |
 | [FoodData Central](https://fdc.nal.usda.gov/) | Proteína y azúcar de cada alimento |
 | [Compendio 2024](https://pubmed.ncbi.nlm.nih.gov/38242596/) | Valores MET |
+
+## El consejo del inicio
+
+Es una regla fija, no un cálculo (`src/despues.ts`): si hay un plan para hoy, qué comer o tomar antes; si ya hubo actividad, qué comer o tomar después de ese tipo de esfuerzo; si no, uno de siete, distinto cada día. Siempre con su fuente a la vista. Va igual para todos: no conoce enfermedades, alergias ni peso, y por eso no da cantidades personales.
 
 ## Reglas para agregar un dato
 

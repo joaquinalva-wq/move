@@ -14,6 +14,7 @@ export const FUENTES = {
   sentado: { cita: 'Buffey y otros, Sports Medicine, 2022', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9325803/', muestra: '' },
   proteina: { cita: 'Sociedad Internacional de Nutrición Deportiva, 2017', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5477153/', muestra: '' },
   momento: { cita: 'Sociedad Internacional de Nutrición Deportiva, horarios de comida, 2017', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5596471/', muestra: '' },
+  medline: { cita: 'MedlinePlus, Institutos Nacionales de Salud de EE. UU., 2026', url: 'https://medlineplus.gov/spanish/ency/article/002458.htm', muestra: '' },
   gapa: { cita: 'Guías Alimentarias para la Población Argentina, Ministerio de Salud', url: 'https://www.argentina.gob.ar/sites/default/files/bancos/2020-08/guias-alimentarias-para-la-poblacion-argentina.pdf', muestra: '' },
   harvard: { cita: 'Plato para comer saludable, Escuela de Salud Pública de Harvard', url: 'https://nutritionsource.hsph.harvard.edu/healthy-eating-plate/', muestra: '' },
   usda: { cita: 'FoodData Central, Departamento de Agricultura de EE. UU.', url: 'https://fdc.nal.usda.gov/', muestra: '' },

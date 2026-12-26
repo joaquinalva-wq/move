@@ -26,10 +26,10 @@ export function PlanFila({ p, hoy, conFecha = true }: { p: Plan; hoy: string; co
       : p.voy && !p.es_mio ? <span className="plan-voy"><Check />Vas</span> : !p.es_mio && !paso ? <span className="plan-voy">Completo</span> : null}
   </li>
 }
+/** En el inicio va uno solo: el próximo. El resto está en el calendario. */
 export function ProximosPlanes({ planes, hoy }: { planes: Plan[]; hoy: string }) {
-  return <section className="proximos"><div className="titulo"><h2>{planes.length ? 'Próximos planes' : '¿Quién se suma?'}</h2>{planes.length > 0 && <A href="/planes">Calendario</A>}</div>
-    {planes.length ? <ul className="planes-l">{planes.slice(0, 3).map(p => <PlanFila key={p.id} p={p} hoy={hoy} />)}</ul>
-      : <p>Contá qué vas a hacer, cuándo y en qué zona. Los de tus grupos lo ven y se pueden sumar.</p>}
-    <A href="/plan/nuevo" className="b b-suave">Armar un plan<ArrowRight /></A>
+  return <section className="proximos"><div className="titulo"><h2>{planes.length ? 'Próximo plan' : '¿Quién se suma?'}</h2>{planes.length > 0 && <A href="/planes">{planes.length > 1 ? `Ver los ${planes.length}` : 'Calendario'}</A>}</div>
+    {planes.length ? <ul className="planes-l"><PlanFila p={planes[0]} hoy={hoy} /></ul>
+      : <><p>Contá qué vas a hacer, cuándo y en qué zona. Los de tus grupos lo ven y se pueden sumar.</p><A href="/plan/nuevo" className="b b-suave">Armar un plan<ArrowRight /></A></>}
   </section>
 }

@@ -56,3 +56,5 @@
 | 52 | Lo del reloj suma desde la inscripción | Pedido del dueño: todos arrancan de cero. Lo cargado a mano sigue con siete días de margen. |
 | 53 | Con Garmin, la intensidad sale de las pulsaciones | Es la medida más objetiva que hay. El cálculo se hace en la cuenta de la persona: a MOVE llega solo suave, media o fuerte. |
 | 54 | Sin conexión se carga igual y se suma después | En una cancha o en la montaña no hay señal, y quien no puede cargar en el momento se olvida. Cada pedido lleva una clave propia: aunque llegue dos veces, suma una. |
+| 55 | El inicio muestra una sola sugerencia por vez | Antes competían ocho bloques. Ahora va lo de hoy, la semana, el próximo plan y un paso a la vez; el resto está en su pantalla. |
+| 56 | El consejo sale de lo que cada uno hizo o va a hacer | Qué comer importa antes o después de moverse, no en abstracto. Si no hay nada cargado ni planeado, va uno general distinto por día, siempre con la fuente a la vista. |

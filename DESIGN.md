@@ -87,6 +87,7 @@ Portada de 1240 px como máximo. El quiebre es a 900 px: debajo, navegación inf
 | Así funciona | La escena queda fija y cambia con el desplazamiento |
 | Festejo | Tres intensidades: una carga común, un logro y un nivel nuevo. Las calorías cuentan hacia arriba y avanza el nivel |
 | Inicio | La semana en siete exposiciones: las llenas son los días con actividad |
+| Consejo del día | El plato se sirve o el vaso se llena una sola vez, al aparecer. El agua es celeste: el naranja sigue siendo solo energía |
 | Frases | Pasan solas; se detienen al tocarlas o al apretar pausa |
 | Ranking | Las filas se acomodan y marcan cuántos puestos cambió cada una |
 | Pantallas | Entrada corta, sin demorar la lectura |
