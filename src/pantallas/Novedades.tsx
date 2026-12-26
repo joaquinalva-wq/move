@@ -4,10 +4,11 @@ import { hacer, useDatos } from '../datos'
 import { A } from '../ruta'
 import { Avatar, Boton, cuando, fmt, horas, useContado } from '../comunes'
 import { Cuadro, type Look } from '../Figura'
+import { Destacados, type TDestacados } from '../Marcas'
 import { textoDesafio, useNueva, type Desafio } from '../comunidad'
 
 interface Novedad extends Look { id: string; alias: string; color: string; pose_deporte: string; actividad: string; deporte: string; minutos: number; fecha: string; soy_yo: boolean; aplausos: number; aplaudi: boolean }
-interface Datos { juntos: { personas: number; activas: number; minutos: number }; actividades: Novedad[] }
+interface Datos { juntos: { personas: number; activas: number; minutos: number }; actividades: Novedad[]; destacados?: TDestacados | null }
 
 /** Lo que el grupo lleva entre todos esta semana, contra 150 minutos por persona. */
 function Juntos({ j }: { j: Datos['juntos'] }) {
@@ -34,6 +35,7 @@ export function Novedades({ grupo, desafio }: { grupo: string; desafio?: Desafio
   const nueva = useNueva(), { datos: d } = useDatos<Datos>('novedades', { p_grupo: grupo }), hoy = new Date().toLocaleDateString('sv'), [todas, setTodas] = useState(false)
   if (!d) return null
   return <>{desafio ? <DelGrupo d={desafio} /> : <Juntos j={d.juntos} />}
+    {d.destacados && <Destacados d={d.destacados} />}
     <section className="novedades"><h2>Lo que pasó en el grupo</h2>
       {d.actividades.length ? <ul className="lista">{d.actividades.slice(0, todas ? undefined : 5).map(a => <li key={a.actividad}><Avatar de={a} pose={a.pose_deporte} />
         <span><b>{a.soy_yo ? 'Vos' : a.alias}</b><small>{a.deporte}, {horas(a.minutos)}. {cuando(a.fecha, hoy)}</small></span>

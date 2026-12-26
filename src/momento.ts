@@ -32,6 +32,8 @@ export function momento(d: DatosInicio, r: Reglas, com?: Comunidad, resumen?: Re
   const nivel = d.nivel.hasta ? d.nivel.hasta - d.xp : Infinity, record = d.xp_record - d.xp_semana, oms = 150 - (d.salud?.equivalentes ?? 0), fuerza = 2 - (d.salud?.dias_fuerza ?? 0)
   if (nivel <= 200) return { texto: `A ${fmt(nivel)} ${UN} de ${d.nivel.siguiente}`, detalle: 'Ahí te espera el nivel siguiente.', href: '/niveles' }
   if (d.xp_record > 0 && record >= 0 && record <= 150) return { texto: `A ${fmt(record + 1)} ${UN} de tu mejor semana`, detalle: `Tu marca es ${fmt(d.xp_record)}.` }
+  const s = d.programa?.semana ?? 0, plan4 = s > 0 && s < 5 ? d.programa!.semanas[s - 1] : null, resta = plan4 ? plan4.minutos - plan4.hechos : 0
+  if (resta > 0) return { texto: 'Hoy ya te moviste', detalle: `Con ${resta} minutos moderados más, completás la semana ${s} de tu plan.`, href: '/programa' }
   if (oms > 0) return { texto: 'Hoy ya te moviste', detalle: `Con ${oms} minutos moderados más, llegás a lo que recomienda la OMS por semana.` }
   if (fuerza > 0) return { texto: 'Hoy ya te moviste', detalle: `Te ${fuerza === 1 ? 'falta un día' : 'faltan dos días'} de fuerza para completar la recomendación de la OMS.` }
   return { texto: 'Semana completa', detalle: 'Llegaste a lo que recomienda la OMS en minutos y en fuerza.' }

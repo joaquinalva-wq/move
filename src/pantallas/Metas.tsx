@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
-import { Check, Minus, Plus } from 'lucide-react'
+import { ArrowRight, Check, Minus, Plus } from 'lucide-react'
 import { hacer, rpc, useDatos } from '../datos'
 import { avisar, Boton, Elegir, Esperando, Estrellas, Fallo, fecha, horas, Llave, PERIODOS, plural, sumarDias, type Periodo } from '../comunes'
 import { Figura } from '../Figura'
+import { useYo } from '../Adentro'
+import { A } from '../ruta'
 
 export interface TMeta { id: string; periodo: Periodo; inicio: string; fin: string; tipo: 'dias' | 'minutos'; objetivo: number; estrellas: number; cumplida: boolean; progreso: number }
 interface Datos { hoy: string; metas: TMeta[]; fijas: Partial<Record<Periodo, { tipo: 'dias' | 'minutos'; objetivo: number }>>; estrellas: number }
@@ -21,7 +23,7 @@ export const Meta = ({ m }: { m: TMeta }) => {
 
 const LARGO = { semana: 7, mes: 30, anio: 365 }, POR = { semana: 1, mes: 30 / 7, anio: 52 }
 export default function Metas() {
-  const { datos: d, error, recargar } = useDatos<Datos>('mis_metas')
+  const { datos: d, error, recargar } = useDatos<Datos>('mis_metas'), nueve = (useYo().base ?? 0) >= 9
   if (!d) return error ? <Fallo error={error} recargar={recargar} /> : <Esperando />
   const ahora = d.metas.filter(m => m.fin >= d.hoy), antes = d.metas.filter(m => m.fin < d.hoy)
   return <div className="ancho-app metas">
@@ -29,6 +31,7 @@ export default function Metas() {
     <div className="dos">
       <Nueva d={d} />
       <section><h2>En marcha</h2>{ahora.length ? ahora.map(m => <Meta key={m.id} m={m} />) : <p>Todavía no hay ninguna. Tres días por semana es un gran comienzo.</p>}
+        {nueve && <A href="/programa" className="b b-suave">Plan de 4 semanas<ArrowRight /></A>}
         {antes.length > 0 && <><h2>Anteriores</h2><ul className="lista viejas">{antes.slice(0, 20).map(m => <li key={m.id}><span><b>{rotulo(m)}</b><small>{frase(m)}: llegaste a {m.tipo === 'dias' ? m.progreso : horas(m.progreso)}</small></span>{m.cumplida ? <Estrellas n={m.estrellas} de={m.estrellas} /> : <small>No esta vez</small>}</li>)}</ul></>}
       </section>
     </div>

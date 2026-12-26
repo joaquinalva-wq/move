@@ -7,8 +7,8 @@ const PIDE: Record<Medida, { titulo: string; corto: string; ayuda: string; sin: 
   m: { titulo: '¿Cuántos metros nadaste?', corto: 'm', largo: 'Metros', ayuda: 'Contá los largos: 20 en una pileta de 25 son 500 metros.', sin: 'Si no los contaste, ¿cómo fue?' },
   w: { titulo: '¿Cuántos vatios de promedio?', corto: 'W', largo: 'Vatios', ayuda: 'Es el número que el tablero marca como W o watts.', sin: 'Si no los viste, ¿cómo fue?' },
 }
-const coma = (n: number, dec = 1) => n.toLocaleString('es-AR', { maximumFractionDigits: dec })
-const reloj = (min: number) => { const s = Math.round(min * 60); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` }
+export const coma = (n: number, dec = 1) => n.toLocaleString('es-AR', { maximumFractionDigits: dec })
+export const reloj = (min: number) => { const s = Math.round(min * 60); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` }
 /** El ritmo como lo dice cada deporte: 5:30 por km al correr, km/h al pedalear, tiempo cada 100 metros al nadar. */
 const ritmoDicho = (deporte: string, medida: Medida, dato: number, min: number) => {
   const r = ritmoDe(medida, dato, min)

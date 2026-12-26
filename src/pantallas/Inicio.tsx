@@ -14,6 +14,7 @@ import { ConsejoHoy } from './ConsejoHoy'
 import { Frases } from './Frases'
 import { comoFue, metDe } from './Intensidad'
 import type { TMeta } from './Metas'
+import type { TPrograma } from './Programa'
 import { Pendientes } from './Pendientes'
 import { ProximosPlanes } from './PlanFila'
 import { PrimerosPasos } from './PrimerosPasos'
@@ -23,6 +24,8 @@ export interface Catalogo { deportes: (Medible & { id: string; nombre: string; c
 export interface DatosInicio extends Perfil {
   hoy: string; xp_hoy: number; xp_semana: number; xp_pasada: number; xp_record: number; aplausos: { cantidad: number; de: string | null; personas: number }; grupos: number; semana: { fecha: string; xp: number; minutos: number; pose: string | null }[]
   salud: { equivalentes: number; dias_fuerza: number; minutos: number; kcal: number }; metas: TMeta[]; recientes: Actividad[]
+  /** Desde la 0009. */
+  programa?: TPrograma | null
   habituales: { deporte: string; esfuerzo: string; minutos: number; dato?: number | null }[]; por_confirmar: { id: string; alias: string; color: string; pose: string; codigo: string; deporte: string; fecha: string; minutos: number }[]
 }
 
@@ -82,16 +85,18 @@ export default function Inicio() {
     </div>
   </>
 }
-/** Lo de la semana en tres renglones: la meta que sigue, el desafío del grupo y la recomendación de la OMS. */
+/** Lo de la semana en tres renglones: la meta que sigue, el desafío del grupo y los minutos: los de su plan de cuatro semanas, o los que recomienda la OMS. */
 function TuSemana({ d, desafio }: { d: DatosInicio; desafio?: Desafio }) {
-  const dif = d.xp_semana - d.xp_pasada, mejor = d.xp_record > 0 && d.xp_semana > d.xp_record, e = d.salud?.equivalentes ?? 0, f = d.salud?.dias_fuerza ?? 0, meta = d.metas.find(m => !m.cumplida) ?? d.metas[0]
+  const dif = d.xp_semana - d.xp_pasada, mejor = d.xp_record > 0 && d.xp_semana > d.xp_record, e = d.salud?.equivalentes ?? 0, f = d.salud?.dias_fuerza ?? 0, meta = d.metas.find(m => !m.cumplida) ?? d.metas[0], p = d.programa, s = p?.semana ?? 0, w = p && s > 0 && s < 5 ? p.semanas[s - 1] : null
   const titulo = mejor ? 'Es tu mejor semana' : !d.xp_pasada ? 'Tu semana' : dif > 0 ? `+${fmt(dif)} ${UN} contra tu semana pasada` : dif === 0 ? 'Venís igual que la semana pasada' : `A ${fmt(-dif)} ${UN} de tu semana pasada`
   return <section className="tu-semana"><div className="titulo"><h2>{titulo}</h2>{d.recientes.length > 0 && <A href="/yo">Tu historial</A>}</div>
     <ul>
       {[meta].filter(m => !!m).map(m => <Avance key={m.id} href="/metas" nombre={'Meta ' + { semana: 'de la semana', mes: 'del mes', anio: 'del año' }[m.periodo]} va={m.progreso} de={m.objetivo} valor={m.tipo === 'dias' ? `${m.progreso} de ${m.objetivo} días` : `${horas(m.progreso)} de ${horas(m.objetivo)}`} nota={m.cumplida ? 'Cumplida' : `Vale ${plural(m.estrellas, 'estrella', 'estrellas')}`} />)}
       {!d.metas.length && <li><A href="/metas"><b>Poné una meta</b><ArrowRight /><small>Tres días por semana ya vale dos estrellas.</small></A></li>}
       {desafio && <Avance href={'/grupo/' + desafio.grupo} nombre={`Desafío de ${desafio.nombre}`} va={desafio.valor} de={desafio.objetivo} valor={`${fmt(desafio.valor)} de ${fmt(desafio.objetivo)}`} nota={desafio.cumplido ? 'Logrado entre todos' : textoDesafio(desafio)} />}
-      <Avance salud href="/salud" nombre="Minutos que recomienda la OMS" va={e} de={150} valor={`${fmt(e)} de 150`} nota={f >= 2 ? 'Y completaste los dos días de fuerza' : `Y ${f} de 2 días de fuerza: pesas o funcional, por ejemplo`} />
+      {w ? <Avance salud href="/programa" nombre={`Tu plan: semana ${s} de 4`} va={w.hechos} de={w.minutos} valor={`${fmt(w.hechos)} de ${w.minutos} min`} nota={w.dias_fuerza >= w.fuerza ? 'Y completaste la fuerza de la semana' : `Y ${w.dias_fuerza} de ${plural(w.fuerza, 'día', 'días')} de fuerza: pesas o funcional, por ejemplo`} />
+        : <Avance salud href="/salud" nombre="Minutos que recomienda la OMS" va={e} de={150} valor={`${fmt(e)} de 150`} nota={f >= 2 ? 'Y completaste los dos días de fuerza' : `Y ${f} de 2 días de fuerza: pesas o funcional, por ejemplo`} />}
+      {!w && (d.base ?? 0) >= 9 && d.xp > 0 && d.metas.length > 0 && <li><A href="/programa"><b>{s === 5 ? 'Terminaste tus 4 semanas' : p ? 'Tu plan arranca el ' + fecha(p.inicio, { weekday: 'long' }) : 'Armá tu plan de 4 semanas'}</b><ArrowRight /><small>{s === 5 ? 'Mirá cómo te fue y armá el que sigue.' : p ? `La primera semana, ${p.semanas[0].minutos} minutos.` : 'Desde lo que hacés hoy, un poco más cada semana.'}</small></A></li>}
     </ul></section>
 }
 function Avance({ href, nombre, va, de, valor, nota, salud }: { href: string; nombre: string; va: number; de: number; valor: string; nota: string; salud?: boolean }) {

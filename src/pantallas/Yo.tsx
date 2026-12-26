@@ -9,6 +9,7 @@ import { Boton, Esperando, fecha, fmt, Gigante, horas, plural, sumarDias, Vacio,
 import { useNueva } from '../comunidad'
 import { Figura, Icono, poseDe, type Look } from '../Figura'
 import { Insignia } from '../Insignia'
+import { Records } from '../Marcas'
 import { Lista, type Actividad, type Catalogo } from './Inicio'
 
 interface Est { privado: boolean; persona: Look & { id: string; alias: string; color: string; pose: string }; hoy: string; xp: number; nivel: Nivel; racha: number; desde: string | null; total: { minutos: number; actividades: number; dias: number; kcal?: number; metmin?: number }; promedio_dia: number; deportes: { id: string; nombre: string; pose: string; minutos: number; veces: number }[]; dia_semana: number[]; semanas: { inicio: string; xp: number; minutos: number }[]; calendario: Record<string, number>; estrellas: number; insignias: string[] }
@@ -35,6 +36,7 @@ function Perfil({ id, propio, pie }: { id: string; propio?: boolean; pie?: (d: E
         {propio && <A href="/metodo">¿Cómo se calcula?</A>}</section>
       <section><h2>{UN === 'kcal' ? 'Calorías' : 'XP'} por semana</h2><Semanas s={d.semanas} /></section>
       <section><h2>Actividades</h2><ul className="deportes-barras">{d.deportes.map(x => <li key={x.id}><Icono pose={poseDe(x.id, x.pose)} /><span><b>{x.nombre}</b><small>{plural(x.veces, 'vez', 'veces')}, {horas(x.minutos)}</small></span><div><i style={{ '--v': x.minutos / Math.max(...d.deportes.map(y => y.minutos)) } as any} /></div><em>{Math.round((x.minutos / totalDep) * 100)} %</em></li>)}</ul></section>
+      {propio && <Records />}
       <section><h2>Últimos cuatro meses</h2><Calendario d={d} /><p className="calendario-clave">Menos{[0, 1, 2, 3, 4].map(n => <i key={n} data-n={n} />)}Más</p></section>
     </>}
     <Insignias todas={cat.insignias} ganadas={d.insignias} propio={propio} />
