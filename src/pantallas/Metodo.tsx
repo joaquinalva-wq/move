@@ -29,7 +29,8 @@ export default function Metodo() {
     { id: 'metas', titulo: 'Metas y estrellas', cuerpo: <>
       <p>Las estrellas miden la exigencia de la meta en relación con el período, de una a cinco. Una meta por minutos se mira por semana: menos de 150 minutos semanales son una o dos estrellas, 150 son tres y desde 300 son cinco.</p>
       <p>Al cumplirla te llevás esas estrellas. Si no llegás, tampoco se descuenta nada.</p>
-      <p>La meta se fija antes de la mitad del período. Así no se puede poner una que ya está cumplida.</p></> },
+      <p>La del mes y la del año arrancan el día en que te la ponés y terminan un mes o un año después: cada persona tiene sus fechas. La de la semana va de lunes a domingo, como el ranking, y se fija hasta el jueves.</p>
+      <p>En la del mes y la del año se cuenta desde ese día, no lo de antes. En el ranking y en los grupos se ven las calorías y los días de cada uno, sin importar cuándo empezó.</p></> },
     { id: 'juntos', titulo: 'Equipos y comunidad', cuerpo: <>
       <p>En un grupo, el promedio reparte lo que sumaron entre todos los integrantes, también quienes no se movieron. En la comunidad, reparte entre quienes se movieron en el período.</p>
       <p>Los equipos que compiten se ordenan por el promedio de calorías por persona, así tener más gente no da ventaja. La comparación con el período anterior llega hasta la misma altura: un martes se compara con un martes.</p>

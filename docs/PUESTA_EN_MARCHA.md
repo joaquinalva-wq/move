@@ -67,6 +67,7 @@ Se crea con la casilla nueva, así no toca ninguno de tus proyectos actuales.
 | [actualizar-0011.sql](../supabase/actualizar-0011.sql) | Desbloqueos y etapas del atleta, el aviso del día a la hora que quieras, y la gente de MOVE | En **Juntos** aparece **Gente** |
 | [actualizar-0012.sql](../supabase/actualizar-0012.sql) | Pasos, recomendar MOVE y el muro de alimentación | En el Inicio aparece **Comer bien** |
 | [actualizar-0013.sql](../supabase/actualizar-0013.sql) | El muro de cada grupo, alentar a cualquiera, 14 deportes más y las calorías por mes y por año | Al abrir un grupo, lo primero es **Muro** |
+| [actualizar-0014.sql](../supabase/actualizar-0014.sql) | La meta del mes y la del año arrancan el día en que cada uno se la pone | En **Metas**, al tocar **Año**, dice "Arranca hoy y termina el…" |
 
 1. Abrí el archivo en GitHub y tocá **Copy raw file**.
 2. En Supabase, **SQL Editor**, consulta nueva: pegalo entero y tocá **Run**. Si avisa que hay operaciones destructivas, confirmá: cambia funciones, no borra ninguna actividad.

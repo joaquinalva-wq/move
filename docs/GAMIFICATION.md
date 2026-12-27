@@ -23,7 +23,11 @@ Las actividades quedan marcadas como hechas juntos y cuentan para las insignias.
 
 ## Metas
 
-Por días activos o por minutos, para la semana (lunes a domingo), el mes o el año.
+Por días activos o por minutos, para la semana, el mes o el año.
+
+- **Mes y año:** arrancan el día en que cada uno se pone la meta y terminan un mes o un año después. Quien la fija el 27 de diciembre tiene hasta el 26. Cada persona, sus fechas.
+- **Semana:** de lunes a domingo, como el ranking y la recomendación de la OMS.
+- El ranking, los grupos y las estadísticas por día, semana, mes y año van por calendario, igual para todos: se ven calorías y días, no cuándo empezó cada uno.
 
 | Estrellas | Días: parte del período | Minutos: equivalente semanal |
 |---|---|---|
@@ -39,10 +43,14 @@ Reglas para que las estrellas valgan:
 
 - **Piso:** días, 1 por semana, 4 por mes, 52 por año. Minutos, 30, 120 y 1.560.
 - No se acepta una meta ya alcanzada ni una para la que no quedan días.
-- Se fija en la primera mitad del período, salvo quien recién llega.
-- Una sola meta por período. "Repetir" la vuelve a crear en cada uno.
+- La de la semana se fija en la primera mitad (hasta el jueves), salvo quien recién llega. La del mes y la del año, cualquier día: lo de antes no cuenta.
+- Volver a poner la del mes o la del año la empieza de cero ese día. La app pregunta antes si ya había avance.
+- Si la que está en marcha ya se cumplió, la nueva arranca cuando esa termina: no se juntan estrellas dos veces en los mismos días.
+- Una sola meta por período. "Repetir" arranca la siguiente al otro día de que termina una.
 - Si se borra una actividad y la meta deja de cumplirse, las estrellas se van.
 - No llegar nunca descuenta.
+- Las que ya estaban en marcha antes de la 0014 siguen con sus fechas de calendario. Para que arranque hoy, se vuelve a poner.
+- En los grupos y la comunidad, una meta cuenta como cumplida en los días en que se cumplió, sin importar cuándo empezó.
 
 ## La meta de recomendar
 

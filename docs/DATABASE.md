@@ -85,11 +85,11 @@ Sin cuenta solo se pueden llamar `catalogo`, `invitacion`, `recordatorios`, `avi
 
 ## Cambiar la base
 
-Las migraciones `0001` a `0004` están instaladas en el Supabase real desde el 25 de diciembre de 2026 y no se editan. De la `0005` a la `0013` tampoco, porque ya se publicaron. Cada cambio es un archivo nuevo:
+Las migraciones `0001` a `0004` están instaladas en el Supabase real desde el 25 de diciembre de 2026 y no se editan. De la `0005` a la `0014` tampoco, porque ya se publicaron. Cada cambio es un archivo nuevo:
 
-1. Crear `supabase/migrations/0014_que_hace.sql`.
+1. Crear `supabase/migrations/0015_que_hace.sql`.
 2. Correr `npm test`; el modo prueba lo toma solo.
-3. Correr `npm run sql`: rehace `instalar.sql` (base vacía) y crea `actualizar-0014.sql` (base andando).
+3. Correr `npm run sql`: rehace `instalar.sql` (base vacía) y crea `actualizar-0015.sql` (base andando).
 4. Pegar ese último, una vez, en el SQL Editor.
 5. Anotar el motivo en [DECISIONS](DECISIONS.md) si cambia el producto.
 

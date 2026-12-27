@@ -6,7 +6,7 @@ test('lo que se desbloquea: con reglas, sin trampa y sin perderlo nunca', async 
   const { db, como, persona, cargar } = await base()
   const a = await persona('Ana'), b = await persona('Beto')
   let y = await como(a, 'yo')
-  assert.equal(y.base, 13); assert.equal(y.etapa, 0, 'sin actividades, el atleta recién empieza'); assert.deepEqual(y.nuevos, [])
+  assert.equal(y.base, 14); assert.equal(y.etapa, 0, 'sin actividades, el atleta recién empieza'); assert.deepEqual(y.nuevos, [])
   let p = await como(a, 'premios')
   assert.ok(p.lista.length > 60); assert.ok(p.lista.filter((x: any) => x.regla === 'inicio').every((x: any) => x.tengo)); assert.ok(p.lista.filter((x: any) => x.regla !== 'inicio').every((x: any) => !x.tengo))
   assert.deepEqual(p.cuenta, { nivel: 1, metas: 0, dias: 0, deportes: 0, juntos: 0, comparte: 0, trajo: 0 })

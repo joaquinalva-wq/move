@@ -23,7 +23,7 @@ De quien camina diez minutos a quien entrena todos los días. Primero personas s
 | Cargar | 64 deportes; distancia o vatios si los hay, y si no, qué hiciste; minutos, hasta 7 días atrás. Muestra las calorías antes de guardar y festeja después |
 | Reloj | Archivo FIT, TCX o GPX de cualquier reloj, para todos. Garmin automático, opcional, con tutorial en la app: deporte, tiempo e intensidad, cada hora y desde la inscripción |
 | Hecho juntos | Quien cargó comparte código, enlace o QR; la otra persona carga lo suyo; quien creó confirma. Si estaba en un plan, alcanza con cargarlo desde ahí. Queda la marca y cuenta para insignias |
-| Metas | Semana, mes y año, por días o por minutos. Una a cinco estrellas según exigencia. Opción de repetirla en cada período |
+| Metas | Semana, mes y año, por días o por minutos. Una a cinco estrellas según exigencia. El mes y el año arrancan el día en que cada uno se la pone. Opción de repetirla |
 | Progreso | 7 niveles de 5 pasos con su camino, racha con descanso semanal, 19 insignias que muestran cuánto falta |
 | Tu plan de 4 semanas | Minutos y fuerza por semana, a partir de lo que cada uno viene haciendo, hacia lo que recomienda la OMS |
 | Récords propios | Por deporte: tiempo, distancia, ritmo, potencia y calorías. Se festejan al cargar |

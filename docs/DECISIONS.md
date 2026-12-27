@@ -10,7 +10,7 @@
 | 6 | El XP no depende del deporte ni del peso | Si dependiera, convendría elegir el deporte "que paga más" y se premiaría el cuerpo, no la constancia. |
 | 7 | Topes de 90 minutos por actividad y 400 XP por día | Que no convenga exigirse de más ni inventar maratones. |
 | 8 | Meta cumplida suma; no cumplida no resta | Pedido original: "no hay estrellas". Castigar aleja a quien más lo necesita. |
-| 9 | La meta se fija en la primera mitad del período | Sin esto se podía poner el último día una meta ya hecha y cobrar el premio. Excepción: quien recién llega. |
+| 9 | La meta se fija en la primera mitad del período (desde la 101, solo la de la semana) | Sin esto se podía poner el último día una meta ya hecha y cobrar el premio. Excepción: quien recién llega. |
 | 10 | Piso de una vez por semana en las metas | Evita metas de un día al año con premio de 1.500 XP. |
 | 11 | Un descanso por semana no corta la racha | Descansar es parte de entrenar. |
 | 12 | El ×2 lo confirma quien creó la actividad | Un código filtrado no alcanza para cobrar. Máximo ×2 aunque sean muchos. |
@@ -102,3 +102,6 @@
 | 98 | El Inicio muestra un solo número grande, y se elige: hoy, semana, mes o año | Pedido del dueño: no se entendía qué era de hoy y qué de la semana. El número siempre dice de qué días es |
 | 99 | Quien escribe un Gmail ve primero la entrada con Google | Es la misma cuenta y no depende de que llegue ningún mail |
 | 100 | 14 deportes más y un buscador que entiende otras palabras | Pedido del dueño. El tenis ya estaba y no se encontraba: el problema era la lista larga |
+| 101 | La meta del mes y la del año arrancan el día en que cada uno se la pone | Pedido del dueño: "cada uno ve y cumple sus objetivos en diferente fecha". El ranking y las estadísticas siguen por calendario, porque ahí se comparan los mismos días |
+| 102 | La semana sigue de lunes a domingo | El ranking, las ligas y la recomendación de la OMS se miran por semana. Con otra semana para la meta habría dos "esta semana" distintas en la misma pantalla |
+| 103 | Con la meta cumplida, la siguiente arranca cuando esa termina | Si no, se podrían poner varias metas de un mes en los mismos días y juntar estrellas de más |

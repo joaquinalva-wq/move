@@ -11,7 +11,9 @@ test('metas: estrellas por exigencia, sin inventar calorías y reversible', asyn
   const r = await cargar(u, 'bici', 'suave', 120)
   assert.equal(r.ganado, Math.round(3.3 * 1.225 * 120), 'cumplir una meta da estrellas, no calorías')
   assert.equal(r.metas[0].periodo, 'mes')
-  await assert.rejects(como(u, 'fijar_meta', { p_periodo: 'mes', p_inicio: hoy, p_tipo: 'dias', p_objetivo: 28, p_repetir: false }), /ya la cumpliste/)
+  // Otra del mismo mes no da estrellas dos veces: queda para cuando esta termine.
+  const sig = (await como(u, 'fijar_meta', { p_periodo: 'mes', p_inicio: hoy, p_tipo: 'dias', p_objetivo: 28, p_repetir: false })).metas.filter((x: any) => x.periodo === 'mes')
+  assert.equal(sig.length, 2); assert.ok(sig[0].inicio > sig[1].fin)
   await como(u, 'borrar_actividad', { p_id: r.actividad.id })
   assert.equal((await como(u, 'yo')).xp, 0)
   const sim = async (p: string, t: string, o: number) => (await como(u, 'simular_meta', { p_periodo: p, p_inicio: hoy, p_tipo: t, p_objetivo: o })).estrellas
