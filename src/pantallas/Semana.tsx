@@ -21,7 +21,7 @@ export default function Semana() {
       <h1>Tu semana</h1><p>Del {rango}</p>
       <Gigante valor={r.xp} desde={0} />
       <p className="resumen-dice">{record ? <><Flame />Fue tu mejor semana hasta ahora</> : r.xp_anterior > 0 && dif > 0 ? `${fmt(dif)} ${UN} más que la anterior` : r.xp_anterior > 0 && dif < 0 ? `La anterior fueron ${fmt(r.xp_anterior)} ${UN}. Esta empieza de cero` : `${plural(r.dias, 'día', 'días')} en movimiento`}</p>
-      </div><Figura pose={estrella?.pose ?? yo.pose} sobre="naranja" /></section>
+      </div><Figura pose={estrella?.pose ?? yo.pose} sobre="energia" /></section>
     <div className="ancho-app">
       <section><h2>Día por día</h2>
         <ol className="resumen-dias">{r.por_dia.map((m, i) => { const f = sumarDias(r.inicio, i); return <li key={f} className={m && i === mejor ? 'mejor' : ''} style={{ '--v': m / max, '--i': i } as any}><span><b>{m || ''}</b><i /></span><small aria-label={fecha(f, { weekday: 'long' }) + ', ' + plural(m, 'minuto', 'minutos')}>{fecha(f, { weekday: 'narrow' })}</small></li> })}</ol>

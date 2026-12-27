@@ -3,8 +3,9 @@ import { ArrowRight, MessageCircle, Shuffle } from 'lucide-react'
 import { hacer, useDatos } from '../datos'
 import { useYo } from '../Adentro'
 import { A } from '../ruta'
-import { avisar, Avatar, Boton, Elegir, Esperando, Fallo, fecha, fmt, Gigante, Hoja, horas, plural, UN } from '../comunes'
+import { avisar, Avatar, Boton, Desplegable, Elegir, Esperando, Fallo, fecha, fmt, Gigante, Hoja, horas, plural, UN } from '../comunes'
 import { Cuadro, Icono } from '../Figura'
+import { Columnas } from '../graficos'
 import { DOSIS, FUENTES } from '../salud'
 import type { Ficha } from '../comunidad'
 
@@ -43,11 +44,9 @@ export function EntreTodos({ grupo, children }: { grupo: string | null; children
       {d.equipos && grupo && <Marcador d={d} grupo={grupo} />}
       <Total d={d} p={p} />
       {children}
-      <Logros d={d} p={p} />
-      <Ritmo d={d} />
       <Semanas s={d.semanas} />
       {d.integrantes && d.personas > 1 && <Gente l={d.integrantes} equipos={d.equipos} />}
-      <ConOtros />
+      <div className="desplegables"><Logros d={d} p={p} /><Ritmo d={d} /><ConOtros /></div>
     </>}
   </div>
 }
@@ -86,36 +85,37 @@ function Marcador({ d, grupo }: { d: Conjunto; grupo: string }) {
 
 function Logros({ d, p }: { d: Conjunto; p: string }) {
   const semana = p === 'semana'
-  return <section className="logros-juntos"><h2>Objetivos cumplidos</h2>
+  return <Desplegable id="logros" clase="logros-juntos" titulo="Objetivos cumplidos" dato={plural(d.metas.cumplidas, 'meta', 'metas')}>
     <p>Salir primero no tiene premio. Las estrellas y las insignias se ganan cumpliendo objetivos: los que se pone cada persona y los que logran entre varias.</p>
     <dl className="numeros"><div><dt>{d.metas.cumplidas === 1 ? 'meta personal cumplida' : 'metas personales cumplidas'}</dt><dd>{fmt(d.metas.cumplidas)}</dd></div>
       <div><dt>{semana ? d.ahora.oms === 1 ? 'persona llegó a 150 minutos' : 'personas llegaron a 150 minutos' : 'semanas de 150 minutos, sumando a todos'}</dt><dd>{fmt(d.ahora.oms)}</dd></div>
       <div><dt>{d.juntos === 1 ? 'actividad hecha con otro' : 'actividades hechas con otros'}</dt><dd>{fmt(d.juntos)}</dd></div>
       <div><dt>{d.aplausos === 1 ? 'aplauso' : 'aplausos'}</dt><dd>{fmt(d.aplausos)}</dd></div></dl>
     <p className="nota">150 minutos moderados por semana es lo mínimo que recomienda la <Fuente f="oms">OMS</Fuente> para adultos. Un minuto fuerte vale por dos.</p>
-  </section>
+  </Desplegable>
 }
 
 /** El promedio del conjunto en la escala de los estudios. Asociación en poblaciones, nunca una promesa personal. */
 function Ritmo({ d }: { d: Conjunto }) {
   const r = d.ritmo ?? 0, dosis = [...DOSIS].reverse().find(x => x.minutos <= r)!, sigue = DOSIS.find(x => x.minutos > r), v = Math.min(1, r / 300)
-  if (!r) return <section className="ritmo"><h2>Lo que les deja en salud</h2><p>Cuando pase la primera semana completa van a ver acá los minutos promedio por persona y qué encontraron los estudios sobre ese ritmo.</p></section>
-  return <section className="ritmo"><h2>Lo que les deja en salud</h2>
+  if (!r) return <Desplegable id="ritmo" titulo="Lo que les deja en salud" dato="Desde la primera semana completa"><p>Cuando pase la primera semana completa van a ver acá los minutos promedio por persona y qué encontraron los estudios sobre ese ritmo.</p></Desplegable>
+  return <Desplegable id="ritmo" clase="ritmo" titulo="Lo que les deja en salud" dato={`${fmt(r)} minutos por persona`}>
     <p className="juntos-numero"><b>{fmt(r)}</b> minutos por persona y por semana, en promedio</p>
     <div className="juntos-pista" role="img" aria-label={`${fmt(r)} minutos, en una escala de 0 a 300`}><i style={{ '--v': v } as any} /><span style={{ '--v': v } as any}><Cuadro pose="correr" /></span></div>
     <ol className="ritmo-marcas" aria-hidden="true">{DOSIS.slice(1).map(x => <li key={x.minutos} className={r >= x.minutos ? 'si' : ''} style={{ left: `${x.minutos / 3}%` }}>{x.minutos}</li>)}</ol>
     {dosis.minutos > 0 ? <p>En los estudios, las personas que hacían unos {dosis.minutos} minutos por semana tuvieron un <b>{dosis.total} % menos de mortalidad</b> por cualquier causa que las que no hacían actividad.</p>
       : <p>En los estudios, el beneficio ya se nota con {DOSIS[1].minutos} minutos por semana: un <b>{DOSIS[1].total} % menos de mortalidad</b> por cualquier causa que sin hacer actividad.</p>}
     {sigue && <p>Con {fmt(sigue.minutos - r)} minutos más por persona, el promedio llega a {sigue.minutos}.</p>}
-    <p className="nota">Promedio de las últimas cuatro semanas completas, en minutos moderados. Es del conjunto, no de cada persona, y una asociación en poblaciones, no una promesa. Sale de {FUENTES.garcia.muestra}: <Fuente f="garcia" />. <A href="/salud">Ver más sobre salud</A></p>
-  </section>
+    <p className="nota">Promedio de las últimas cuatro semanas completas, en minutos moderados. Es del conjunto, no de cada persona, y una asociación en poblaciones, no una promesa. Sale de {FUENTES.garcia.muestra}: <Fuente f="garcia" /></p>
+    <A href="/salud" className="b b-suave">Más sobre salud<ArrowRight /></A>
+  </Desplegable>
 }
 
 function Semanas({ s }: { s: Conjunto['semanas'] }) {
-  const desde = s.findIndex(x => x.minutos > 0), l = desde < 0 ? [] : s.slice(desde), max = Math.max(1, ...l.map(x => x.minutos))
+  const desde = s.findIndex(x => x.minutos > 0), l = desde < 0 ? [] : s.slice(desde)
   if (l.length < 2) return null
   const corta = (x: string) => fecha(x, { day: 'numeric', month: 'numeric' })
-  return <section className="panel-dias"><h2>Semana a semana</h2><ol aria-label="Tiempo en movimiento, sumado, por semana">{l.map((x, i) => <li key={x.inicio} className={i === l.length - 1 ? 'si' : ''} title={`Semana del ${corta(x.inicio)}: ${horas(x.minutos)}`}><b>{x.minutos >= 60 ? `${fmt(x.minutos / 60)} h` : `${fmt(x.minutos)} min`}</b><span><i style={{ '--v': x.minutos / max, '--i': i } as any} /></span><small>{i === l.length - 1 ? 'Esta' : corta(x.inicio)}</small></li>)}</ol>
+  return <section className="total-semanas"><h2>Semana a semana</h2><Columnas un="minutos" l={l.map((x, i) => ({ id: x.inicio, valor: x.minutos, titulo: i === l.length - 1 ? 'Esta semana' : `Semana del ${corta(x.inicio)}`, nota: x.minutos >= 60 ? horas(x.minutos) : undefined, eje: i === l.length - 1 ? 'Esta' : corta(x.inicio) }))} />
     <p className="nota">Tiempo en movimiento, sumado entre todos. La última semana todavía está en curso.</p></section>
 }
 
@@ -129,11 +129,11 @@ function Gente({ l, equipos }: { l: Integrante[]; equipos?: Bando[] | null }) {
 
 const Fuente = ({ f, children }: { f: keyof typeof FUENTES; children?: ReactNode }) => <a href={FUENTES[f].url} target="_blank" rel="noreferrer">{children ?? FUENTES[f].cita}</a>
 export function ConOtros() {
-  return <section className="con-otros"><h2>Por qué conviene con otros</h2>
+  return <Desplegable id="con-otros" clase="con-otros" titulo="Por qué conviene con otros" dato="Tres estudios">
     <ul><li><h3>El entusiasmo se contagia</h3><p>Entre 1,1 millones de personas que corren, por cada kilómetro de más que hacían sus amigos, cada una corría en promedio 300 metros más ese mismo día.</p><Fuente f="aral" /></li>
       <li><h3>Competir y colaborar funcionan</h3><p>En un ensayo de seis meses con 602 adultos con sobrepeso u obesidad, quienes jugaron con otros caminaron más pasos por día que quienes solo tenían su meta: 920 compitiendo, 689 con el apoyo de alguien cercano y 637 colaborando. Al terminar el juego, la diferencia se achicó.</p><Fuente f="stepup" /></li>
       <li><h3>En grupo se sostiene</h3><p>En 42 estudios de grupos de caminata, con 1.843 personas, los participantes terminaron con la presión y el pulso en reposo más bajos y con menos síntomas de depresión que al empezar, con buena constancia y sin efectos adversos de importancia.</p><Fuente f="caminata" /></li></ul>
-    <p className="nota">Son promedios de muchas personas: cuentan lo que suele pasar, no lo que le va a pasar a cada una.</p></section>
+    <p className="nota">Son promedios de muchas personas: cuentan lo que suele pasar, no lo que le va a pasar a cada una.</p></Desplegable>
 }
 /** Franja corta para arriba del ranking: también somos una comunidad. */
 export function FranjaComunidad({ ver }: { ver: () => void }) {

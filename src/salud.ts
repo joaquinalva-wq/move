@@ -11,6 +11,7 @@ export const FUENTES = {
   comida: { cita: 'OMS, alimentación saludable, 2026', url: 'https://www.who.int/news-room/fact-sheets/detail/healthy-diet', muestra: '' },
   ding: { cita: 'Ding y otros, British Journal of Sports Medicine, 2022', url: 'https://pubmed.ncbi.nlm.nih.gov/35811091/', muestra: '346.627 personas del Reino Unido' },
   pasos: { cita: 'Ding y otros, The Lancet Public Health, 2025', url: 'https://pubmed.ncbi.nlm.nih.gov/40713949/', muestra: '' },
+  cadencia: { cita: 'Tudor-Locke y otros, British Journal of Sports Medicine, 2018', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6029645/', muestra: '' },
   sentado: { cita: 'Buffey y otros, Sports Medicine, 2022', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9325803/', muestra: '' },
   proteina: { cita: 'Sociedad Internacional de Nutrición Deportiva, 2017', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5477153/', muestra: '' },
   momento: { cita: 'Sociedad Internacional de Nutrición Deportiva, horarios de comida, 2017', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5596471/', muestra: '' },
@@ -36,6 +37,8 @@ export const PLATO = [
   { cuanto: '5 g', que: 'de sal por día, como máximo', como: 'Una cucharadita al ras, sumando la que ya traen el pan, los fiambres y los snacks.' },
   { cuanto: 'Integrales', que: 'y legumbres como base', como: 'La mayor parte de los hidratos, desde granos integrales, verduras, frutas y legumbres.' },
 ]
+/** Los pasos por día que en el estudio más grande se comparan contra 2.000. */
+export const REFERENCIA = 7000
 /** Ding 2025: 7.000 pasos por día contra 2.000, en % menos. Las tres primeras son enfermedad o muerte; no se mezclan con DOSIS. */
 export const PASOS = [
   { que: 'Muerte por cualquier causa', menos: 47 },

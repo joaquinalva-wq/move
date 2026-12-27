@@ -131,7 +131,7 @@ test('tu mes: totales, comparación y semanas sin contar dos veces', async () =>
   assert.deepEqual([e.en_curso, e.minutos], [true, 30])
   assert.equal((await como(a, 'resumen_mes', { p_mes: '2999-01-01' })).inicio, e.inicio, 'un mes que no llegó muestra el actual')
   const i = await como(a, 'mis_insignias')
-  assert.equal(i.length, 16); assert.ok(i[0].ganada); assert.deepEqual([i.find((x: any) => x.id === 'variado5').va, i.find((x: any) => x.id === 'horas10').va], [3, 3])
+  assert.equal(i.length, 19); assert.ok(i[0].ganada); assert.deepEqual([i.find((x: any) => x.id === 'variado5').va, i.find((x: any) => x.id === 'horas10').va], [3, 3])
 })
 
 test('panel de la organización: solo quien la creó, solo totales, nunca de menos de cinco', async () => {

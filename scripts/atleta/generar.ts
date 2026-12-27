@@ -54,7 +54,7 @@ if (arg[0] === 'gimnasio') {
   const prueba = arg[1] === 'prueba', pedidos = arg.slice(prueba ? 2 : 1), cual = pedidos.length ? pedidos : Object.keys(GIMNASIO), N = 24, COLS = 6, VISTA = [-125, -90, 250]
   const LOOK = [{ peinado: 1, piel: '#c98a62', tinte: '#1a1614' }, { peinado: 4, piel: '#e0ac86', tinte: '#4a2c1a' }]
   const tira = (F: any[], w: number, h: number, cols: number, e: number, q: number, fondo = '') => ev(`(async()=>{const F=${JSON.stringify(F)},c=new OffscreenCanvas(${w * cols},${h * Math.ceil(F.length / cols)}),x=c.getContext('2d');x.fillStyle='${fondo}'||'#0000';x.fillRect(0,0,c.width,c.height);for(let i=0;i<F.length;i++)x.drawImage(await entero(F[i],${w},${h},${e},F[i].look),i%${cols}*${w},Math.floor(i/${cols})*${h});return webp(c,${q})})()`)
-  const cuadros = (p: string, ks: number[]) => { const e = GIMNASIO[p], l = LOOK[e.ella]; return ks.map(k => ({ ...cuadro3d(p, k), caja: VISTA, peinado: l.peinado, look: { ropa: '#ff5200', piel: l.piel, tinte: l.tinte } })) }
+  const cuadros = (p: string, ks: number[]) => { const e = GIMNASIO[p], l = LOOK[e.ella]; return ks.map(k => ({ ...cuadro3d(p, k), caja: VISTA, peinado: l.peinado, look: { ropa: '#6d28ff', piel: l.piel, tinte: l.tinte } })) }
   if (prueba) { for (const p of cual) { writeFileSync(`gimnasio-${p}.webp`, Buffer.from(await ev(`(async()=>webp(await tira(${JSON.stringify(cuadros(p, [0, 0.5, 1]))},320,320,3,2,0),.8))()`), 'base64')); console.log(p, Date.now() - t0) } await cerrar() }
   const ficha = (() => { try { return JSON.parse(readFileSync('src/gestos.json', 'utf8')) } catch { return {} } })(); mkdirSync('public/gestos', { recursive: true })
   for (const p of cual) {
@@ -68,7 +68,7 @@ if (arg[0] === 'gimnasio') {
 if (arg[0] === 'prueba') {
   const cual = arg[1] ? arg[1].split(',') : poses, T = Number(arg[2] ?? 320), n = Number(arg[3] ?? 1), cuerpo = arg[5] ? Number(arg[5]) : undefined, F = cual.flatMap(p => Array.from({ length: n }, (_, i) => ({ ...cuadro3d(p, POSES[p].quieto + i / n, cuerpo), caja: [-104, -84, 208], peinado: 1 })))
   const col = Math.min(5, F.length)
-  const b = await ev(`(async()=>{const F=${JSON.stringify(F)},c=new OffscreenCanvas(${col * T},${Math.ceil(F.length / col) * T}),x=c.getContext('2d');for(let i=0;i<F.length;i++){const X=i%${col}*${T},Y=Math.floor(i/${col})*${T};x.fillStyle=['#fff','#0b0b0c','#ff5200'][i%3];x.fillRect(X,Y,${T},${T});x.drawImage(await entero(F[i],${T},${T},2),X,Y)}return webp(c,.92)})()`)
+  const b = await ev(`(async()=>{const F=${JSON.stringify(F)},c=new OffscreenCanvas(${col * T},${Math.ceil(F.length / col) * T}),x=c.getContext('2d');for(let i=0;i<F.length;i++){const X=i%${col}*${T},Y=Math.floor(i/${col})*${T};x.fillStyle=['#fff','#0b0b0c','#6d28ff'][i%3];x.fillRect(X,Y,${T},${T});x.drawImage(await entero(F[i],${T},${T},2),X,Y)}return webp(c,.92)})()`)
   const s = await ev(`(async()=>{const i=await createImageBitmap(await(await fetch('data:image/webp;base64,${b}')).blob());const c=document.createElement('canvas');c.width=i.width;c.height=i.height;c.getContext('2d').drawImage(i,0,0);return c.toDataURL('image/png').split(',')[1]})()`)
   writeFileSync(arg[4] ?? 'prueba.png', Buffer.from(s, 'base64')); console.log(F.length, 'cuadros', Date.now() - tw, 'ms desde el primer trazo'); await cerrar()
 }
@@ -78,7 +78,7 @@ if (arg[0] === 'peinados') {
   writeFileSync('peinados.png', Buffer.from(b, 'base64')); if (!arg[2]) await cerrar(); arg.splice(0, 2)
 }
 // ── Material de la app ──
-const N = 24, COLS = 6, VISTA = [-120, -90, 240], SAL = 'public/atleta', NARANJA = '#ff5200'
+const N = 24, COLS = 6, VISTA = [-120, -90, 240], SAL = 'public/atleta', VIOLETA = '#6d28ff'
 mkdirSync(SAL, { recursive: true })
 // DESDE (milisegundos): lo que ya se dibujó después de ese momento no se repite, para retomar una corrida cortada.
 const DESDE = Number(process.env.DESDE ?? Infinity)
@@ -101,9 +101,9 @@ for (const pose of lista) {
     const cab = Q.J[2], hom = Q.J[1], L = pose === 'nadar' ? 92 : 80, re = { ...Q, caja: [(cab[0] * 0.55 + hom[0] * 0.45) * Math.cos(Q.yaw) - L / 2, cab[1] - L * 0.64, L] }
     await guarda(n + '-retrato', `retrato(${JSON.stringify(CAPAS.map(([, modo, , mas]) => ({ ...re, ...mas, modo })))},176,4,3)`, 0.72)
   }
-  if (arg.includes('iconos')) { // ícono: la pose más clara, con la ropa naranja, en un cuadrado
+  if (arg.includes('iconos')) { // ícono: la pose más clara, con la ropa violeta, en un cuadrado
     const Q = { ...cuadro3d(pose, POSES[pose].quieto), caja: VISTA, peinado: 4 }, q: number[] = await ev(`medir(${JSON.stringify(Q)})`), lado = Math.max(q[2] - q[0], q[3] - q[1]) + 4
-    kb.push(await guarda(pose + '-icono', `entero(${JSON.stringify({ ...Q, caja: [(q[0] + q[2] - lado) / 2, (q[1] + q[3] - lado) / 2, lado] })},176,176,4,{ropa:'${NARANJA}',piel:'#e0ac86',tinte:'#4a2c1a'})`, 0.86))
+    kb.push(await guarda(pose + '-icono', `entero(${JSON.stringify({ ...Q, caja: [(q[0] + q[2] - lado) / 2, (q[1] + q[3] - lado) / 2, lado] })},176,176,4,{ropa:'${VIOLETA}',piel:'#e0ac86',tinte:'#4a2c1a'})`, 0.86))
   }
   ficha[pose] = { w: fw, h: fh, n: N, cols: COLS, ms: POSES[pose].ms, quieto: Math.round(POSES[pose].quieto * N) % N }
   await achicar(pose, ficha[pose], cuerpos)

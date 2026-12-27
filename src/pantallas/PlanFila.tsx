@@ -53,6 +53,7 @@ export function ProximosPlanes({ planes: todos, hoy }: { planes: Plan[]; hoy: st
   const planes = todos.filter(p => empieza(p) > Date.now()), abiertos = planes.filter(puedoSumarme), l = [...abiertos, ...planes.filter(p => !abiertos.includes(p))]
   return <section className="proximos"><div className="titulo"><h2>{abiertos.length ? '¿Te sumás?' : planes.length ? 'Próximos planes' : '¿Con quién te movés?'}</h2>{planes.length > 0 && <A href="/planes">Calendario</A>}</div>
     {l.length ? <Afiches planes={l} hoy={hoy} />
-      : <><p>Elegí qué querés hacer, decí cuándo y en qué zona, y quien quiera se suma.</p><div className="ideas">{IDEAS.map(([id, nombre, pose]) => <A key={id} href={'/plan/nuevo?d=' + id}><Icono pose={pose} /><b>{nombre}</b></A>)}</div><A href="/plan/nuevo" className="b b-suave">Otra actividad<ArrowRight /></A></>}
+      : <ArmarPlan />}
   </section>
 }
+export const ArmarPlan = () => <><p>Elegí qué querés hacer, decí cuándo y en qué zona, y quien quiera se suma.</p><div className="ideas">{IDEAS.map(([id, nombre, pose]) => <A key={id} href={'/plan/nuevo?d=' + id}><Icono pose={pose} /><b>{nombre}</b></A>)}</div><A href="/plan/nuevo" className="b b-suave">Otra actividad<ArrowRight /></A></>

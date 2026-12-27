@@ -88,3 +88,12 @@
 | 84 | Para subir de peso, una sola regla: hacer dos repeticiones más que las 12 buscadas | Está dentro del 2 a 10 % que recomienda el ACSM y se entiende sin planilla |
 | 85 | El plan de maratón pide poder correr antes 16 km cómodo | Prometer una maratón desde el sillón lastima. Para eso está el de 0 a 5 km |
 | 86 | Gratis para todos, dicho en la portada y en el pie, y un buzón de ideas | Pedido del dueño. Las ideas van por mail a la casilla de MOVE desde el correo de cada uno |
+| 87 | Violeta y negro, con blanco y celeste, en lugar de naranja y negro | Pedido del dueño: "colorido pero no en exceso, claro, atrapante". El violeta manda y el celeste acompaña; con más colores fuertes ninguno llama la atención. Reemplaza el color de la 31 y la 42. La ropa naranja sigue existiendo, para ganar |
+| 88 | Lo que no hace falta a primera vista va en desplegables con título y un dato | Pedido del dueño. No se quitó nada; el dato permite decidir si abrirlo |
+| 89 | El grupo nuevo se manda por WhatsApp apenas se crea, con un enlace que suma solo | Pedido del dueño. El grupo de WhatsApp lo elige la persona: WhatsApp no deja que lo haga una web |
+| 90 | Recomendar MOVE se premia en dos partes: contarlo y que alguien entre | WhatsApp no informa si el mensaje se envió. Con una sola parte, alcanzaría con tocar el botón muchas veces |
+| 91 | Recomendar da estrellas, insignias y ropa, nunca calorías | El ranking es de lo que se movió cada uno, y tiene que seguir siéndolo |
+| 92 | Los pasos se anotan a mano o se estiman, y no suman calorías | Una web no puede leer el contador del celular. La caminata ya suma al cargarla: contar también los pasos sería contarla dos veces |
+| 93 | Los pasos los ve solo cada uno | No hacen falta para competir y son un dato más de la vida de alguien |
+| 94 | El muro de alimentación se ordena por me gusta, con la opción de ver lo más nuevo | Pedido del dueño. Sin esa opción, lo recién publicado no lo vería nadie |
+| 95 | El muro va sin fotos y se oculta solo con tres avisos | Guardar y revisar fotos pide otro servicio y a alguien mirando todos los días. Tres personas distintas alcanzan para frenar algo hasta que se revise |

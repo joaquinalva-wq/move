@@ -35,7 +35,7 @@ export function Gesto({ id, titulo, mando }: { id: Clave; titulo?: string; mando
   useEffect(() => { const a = anima.current; if (a) ve && !quieto ? a.play() : a.pause() }, [ve, quieto, listo])
   return <span className={'gesto' + (listo ? ' listo' : '')} ref={caja} style={{ aspectRatio: `${g.w}/${g.h}`, width: `${Math.min(1, g.w / g.h) * 100}%`, '--p': g.w / g.h, '--ancho': g.w } as any} role={titulo ? 'img' : undefined} aria-label={titulo} aria-hidden={titulo ? undefined : true}>
     {/* Con el movimiento en pausa desde el principio se ve la mitad del recorrido, que es la que más explica. */}
-    {cerca && <span className="gesto-marco"><img ref={img} src={`${BASE}/gestos/${id}.webp`} alt="" decoding="async" draggable={false} onLoad={() => setListo(true)} style={{ transform: donde(14) }} /></span>}
+    {cerca && <span className="gesto-marco"><img ref={img} src={`${BASE}/gestos/${id}.webp?2`} alt="" decoding="async" draggable={false} onLoad={() => setListo(true)} style={{ transform: donde(14) }} /></span>}
     {mando && <button type="button" className="redondo gesto-mando" aria-label={quieto ? 'Ver el movimiento' : 'Pausar el movimiento'} onClick={() => setQuieto(!quieto)}>{quieto ? <Play /> : <Pause />}</button>}
   </span>
 }

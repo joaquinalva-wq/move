@@ -3,7 +3,7 @@ import { ArrowRight } from 'lucide-react'
 import { Frases } from './Frases'
 import { Cuadro, Figura } from '../Figura'
 import { A } from '../ruta'
-import { Elegir, Estrellas, fmt, guardado, Marca } from '../comunes'
+import { Desplegable, Elegir, Estrellas, fmt, guardado, Marca } from '../comunes'
 import { animo, kcalDe, MET_5K, MET_CAMINATA, PORTADA } from '../reglas'
 import { DOSIS, FUENTES, PLATO } from '../salud'
 import { Pie } from './Pie'
@@ -44,7 +44,7 @@ function Entrada({ dentro }: { dentro: boolean }) {
     <div className="entrada-escena">
       <div className="entrada-texto">
         <h1><span>Todo lo que </span><span>te movés, </span><span>suma.</span></h1>
-        <p>Contá qué hiciste y cuánto tiempo. En segundos sabés cuántas calorías sumaste.</p>
+        <p>Contá qué hiciste y mirá cuántas calorías sumaste. Con tus amigos y gratis.</p>
       </div>
       <Figura pose={pose} ritmo={animo(met)} rastro={5} ropa="blanca" titulo="Un atleta en movimiento que deja una imagen de cada paso que dio" />
     </div>
@@ -60,10 +60,10 @@ function Entrada({ dentro }: { dentro: boolean }) {
 }
 
 const PASOS = [
-  { pose: 'raqueta', titulo: 'Contás qué hiciste', texto: 'Elegís entre 50 actividades, ponés los minutos y listo. Vale el partido del martes y vale la caminata al súper. Te creemos: nadie te pide pruebas.' },
-  { pose: 'salto', titulo: 'Se convierte en calorías', texto: `Si mediste la distancia, sale tu velocidad y de ahí las calorías: 5 km en 30 minutos son ${kcalDe(MET_5K, 30)}. Si no la mediste, elegís la frase que cuenta cómo fue. Con lo que sumás vas de Primer paso a Leyenda del movimiento, y no se pierde.` },
-  { pose: 'baile', titulo: 'Con alguien cuesta menos faltar', texto: 'Publicás cuándo y dónde vas a moverte y quien quiera se suma. Después compartís un código y queda como hecho juntos, con insignias que solo se ganan de a dos.' },
-  { pose: 'trepar', titulo: 'Te ponés metas', texto: 'Por semana, por mes o por año, iguales o distintas. Cuanto más exigente la meta, más estrellas cuando la cumplís. Si no llegás, no perdés nada: empezás otra.' },
+  { pose: 'raqueta', titulo: 'Contás qué hiciste', texto: 'Elegís entre 50 actividades, ponés los minutos y listo. Vale el partido del martes y vale la caminata al súper.' },
+  { pose: 'salto', titulo: 'Se convierte en calorías', texto: `5 km en 30 minutos son ${kcalDe(MET_5K, 30)}. Con lo que sumás subís de nivel, y no se pierde.` },
+  { pose: 'baile', titulo: 'Con alguien cuesta menos faltar', texto: 'Publicás cuándo y dónde vas a moverte y quien quiera se suma. O armás tu grupo y lo mandás por WhatsApp.' },
+  { pose: 'trepar', titulo: 'Te ponés metas', texto: 'Cuanto más exigente la meta, más estrellas cuando la cumplís. Si no llegás, no perdés nada: empezás otra.' },
 ]
 function ComoFunciona() {
   const [paso, setPaso] = useState(0), lista = useRef<HTMLOListElement>(null)
@@ -108,21 +108,21 @@ function Salud() {
       <div className="salud-barras" aria-live="polite">{barra('Muerte por cualquier causa', q.total)}{barra('Muerte cardiovascular', q.cardio)}{barra('Muerte por cáncer', q.cancer)}</div>
       <p className="nota">Promedios de {FUENTES.garcia.muestra}. Describen poblaciones, no predicen lo que le va a pasar a una persona. <A href="/salud">Ver la curva completa</A>. <a href={FUENTES.garcia.url} target="_blank" rel="noreferrer">{FUENTES.garcia.cita}</a></p>
     </div>
-    <ul className="salud-mas">
+    <Desplegable id="portada-salud" clase="en-negro" titulo="Tres datos más" dato="Ánimo, fuerza y lo que pide la OMS"><ul className="salud-mas">
       <li><b>18 % menos riesgo de depresión</b> con la mitad de lo recomendado, unos 75 minutos por semana. <a href={FUENTES.pearce.url} target="_blank" rel="noreferrer">{FUENTES.pearce.cita}</a></li>
       <li><b>10 a 17 % menos</b> de mortalidad, enfermedad cardiovascular, diabetes y cáncer en quienes hacen algo de fuerza. <a href={FUENTES.momma.url} target="_blank" rel="noreferrer">{FUENTES.momma.cita}</a></li>
       <li><b>150 minutos y dos días de fuerza</b> por semana es lo que recomienda la OMS para adultos. Tu inicio te muestra cuánto llevás. <a href={FUENTES.oms.url} target="_blank" rel="noreferrer">{FUENTES.oms.cita}</a></li>
-    </ul>
+    </ul></Desplegable>
   </div></section>
 }
 function Comida() {
   return <section className="comida"><div className="ancho comida-dentro">
     <div className="texto"><h2>Moverse y comer bien rinden más juntos.</h2>
-      <p>Una cosa no compensa la otra. No hace falta una dieta, alcanza con estas referencias de la OMS para adultos.</p>
-      <Plato /></div>
-    <dl>{PLATO.map(x => <div key={x.que}><dt><b>{x.cuanto}</b> {x.que}</dt><dd>{x.como}</dd></div>)}
-      <p className="nota"><a href={FUENTES.comida.url} target="_blank" rel="noreferrer">{FUENTES.comida.cita}</a>. Información general: ante una condición de salud, consultá a un profesional.</p>
-      <A className="b" href="/salud">Armá tu plato y mirá los números<ArrowRight /></A></dl>
+      <p>Una cosa no compensa la otra. No hace falta una dieta, alcanza con mirar el plato. Adentro, la gente comparte sus recetas, marcas y libros.</p>
+      <A className="b" href="/salud">Armá tu plato<ArrowRight /></A></div>
+    <Plato />
+    <Desplegable id="portada-comida" titulo="Las referencias de la OMS" dato="Por día, para adultos"><dl>{PLATO.map(x => <div key={x.que}><dt><b>{x.cuanto}</b> {x.que}</dt><dd>{x.como}</dd></div>)}
+      <p className="nota"><a href={FUENTES.comida.url} target="_blank" rel="noreferrer">{FUENTES.comida.cita}</a>. Información general: ante una condición de salud, consultá a un profesional.</p></dl></Desplegable>
   </div></section>
 }
 /** El plato visto desde arriba: medio de verduras y frutas, un cuarto y un cuarto. */
@@ -135,14 +135,14 @@ const Plato = () => <svg className="plato" viewBox="0 0 200 200" role="img" aria
 
 /** Que quede claro de entrada: no se paga nada, y se construye con las ideas de quienes la usan. */
 const Gratis = () => <section className="gratis"><div className="ancho"><h2>Es gratis. Para todo el mundo.</h2>
-  <div><p>La idea no es ganar plata: es que nos movamos más, y acompañados. No hay versión paga, ni publicidad, ni nada que comprar adentro.</p><p>¿Se te ocurre algo para sumar? Mandalo.</p><A href="/ideas" className="b b-fantasma">Mandar una idea<ArrowRight /></A></div></div></section>
+  <div><p>La idea no es ganar plata: es que nos movamos más, y acompañados. No hay versión paga ni anuncios, y las marcas o recetas que veas las recomienda la gente.</p><p>¿Se te ocurre algo para sumar? Mandalo.</p><A href="/ideas" className="b b-fantasma">Mandar una idea<ArrowRight /></A></div></div></section>
 
 const EJEMPLO = [['Pádel jueves', 1840, ['raqueta', 'caminar']], ['Las del fondo', 1610, ['baile', 'yoga']], ['Contaduría', 1220, ['patada', 'bici']], ['Sin aliento', 900, ['trepar', 'nadar']]] as const
 function Juntos() {
   return <section className="juntos"><div className="ancho">
     <div className="texto"><h2>Se sostiene mejor con otros.</h2>
       <p>Armá un grupo con tus amigos, tu curso o tu trabajo y elegí cómo jugar: en equipo, sumando todo lo que hacen, o compitiendo, de a uno o por equipos. No hay premio por ganar: las estrellas y las insignias son por cumplir objetivos.</p>
-      <p>En los rankings solo se ve tu alias y tus calorías, calculadas como si todos pesaran 70 kg, y si no querés aparecer lo elegís al entrar. Dentro de tu grupo se ve, además, qué actividad cargaste.</p></div>
+      <Desplegable id="portada-ven" titulo="Qué ven los demás" dato="Nunca tu mail ni tu peso"><p>En los rankings solo se ve tu alias y tus calorías, calculadas como si todos pesaran 70 kg, y si no querés aparecer lo elegís al entrar. Dentro de tu grupo se ve, además, qué actividad cargaste.</p></Desplegable></div>
     <figure><div className="carriles">{EJEMPLO.map(([n, xp, poses], i) => <div className="carril" key={n} style={{ '--v': xp / EJEMPLO[0][1] } as any}><p><b>{n}</b><em>{fmt(xp)}</em></p><div className="carril-pista"><i /><span>{poses.map(p => <Cuadro key={p} pose={p} ropa={i ? 'negra' : 'naranja'} />)}</span></div></div>)}</div>
       <figcaption>Ejemplo de una competencia en equipos de dos, en calorías.</figcaption></figure>
   </div></section>

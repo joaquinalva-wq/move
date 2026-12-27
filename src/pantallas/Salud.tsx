@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { A } from '../ruta'
-import { Elegir, guardado, Marca, useContado } from '../comunes'
+import { Desplegable, Elegir, guardado, Marca, useContado } from '../comunes'
 import { Figura } from '../Figura'
 import { BEBIDAS, DOSIS, FUENTES, PARTES_PLATO, PASOS, PROTEINAS } from '../salud'
 import { Pie } from './Pie'
@@ -58,14 +58,14 @@ function Curva() {
 function Pasos() {
   const { ref, clase } = useVisto<HTMLDivElement>()
   return <section className="s-pasos"><div className="ancho">
-    <div className="s-texto"><h2>Siete mil pasos ya hacen mucho</h2><p>No hace falta llegar a diez mil. Así se ven quienes caminan 7.000 pasos por día al lado de quienes caminan 2.000. Son alrededor de una hora repartida: ir a comprar, bajar una parada antes, pasear al perro.</p><Fuente f={['pasos']} /></div>
+    <div className="s-texto"><p>No hace falta llegar a diez mil. Así se ven quienes caminan 7.000 pasos por día al lado de quienes caminan 2.000. Son alrededor de una hora repartida: ir a comprar, bajar una parada antes, pasear al perro.</p><Fuente f={['pasos']} /></div>
     <div ref={ref} className={'s-barras' + clase}>{PASOS.map(p => <div key={p.que}><span>{p.que}</span><b>{p.menos} % menos</b><i style={{ '--v': p.menos / 50 } as any} /></div>)}</div>
   </div></section>
 }
 function DosClaves() {
   return <section className="s-claves"><div className="ancho">
-    <div><Figura pose="fuerza" ritmo={0.8} /><h2>Dos veces por semana, fuerza</h2><p>Sentadillas, flexiones, bolsas del súper: todo lo que cueste. Quienes hacen algo de fuerza tuvieron entre 10 y 17 % menos muertes, enfermedad cardiovascular, diabetes y cáncer. Lo mejor se vio con 30 a 60 minutos por semana en total.</p><Fuente f={['momma']} /></div>
-    <div><Figura pose="caminar" ritmo={0.9} /><h2>Cada tanto, cortá la silla</h2><p>Levantarse a caminar unos minutos mientras trabajás o estudiás baja el azúcar en sangre después de comer, más que quedarse parado. Buen momento para ir a buscar agua.</p><Fuente f={['sentado']} /></div>
+    <div><Figura pose="fuerza" ritmo={0.8} /><h3>Dos veces por semana, fuerza</h3><p>Sentadillas, flexiones, bolsas del súper: todo lo que cueste. Quienes hacen algo de fuerza tuvieron entre 10 y 17 % menos muertes, enfermedad cardiovascular, diabetes y cáncer. Lo mejor se vio con 30 a 60 minutos por semana en total.</p><Fuente f={['momma']} /></div>
+    <div><Figura pose="caminar" ritmo={0.9} /><h3>Cada tanto, cortá la silla</h3><p>Levantarse a caminar unos minutos mientras trabajás o estudiás baja el azúcar en sangre después de comer, más que quedarse parado. Buen momento para ir a buscar agua.</p><Fuente f={['sentado']} /></div>
   </div></section>
 }
 /** Sector de círculo, de `a` a `b` (vueltas, desde arriba). */
@@ -87,7 +87,7 @@ function PlatoVivo() {
 function Proteina() {
   const { ref, clase } = useVisto<HTMLDivElement>()
   return <section className="s-proteina"><div className="ancho">
-    <div className="s-texto"><h2>Si entrenás, repartí la proteína</h2><p>Para quien hace ejercicio, entre 20 y 40 gramos por comida, cada tres o cuatro horas, ayudan a reparar y construir músculo. Se llega con comida común: no hacen falta batidos ni suplementos.</p>
+    <div className="s-texto"><p>Para quien hace ejercicio, entre 20 y 40 gramos por comida, cada tres o cuatro horas, ayudan a reparar y construir músculo. Se llega con comida común: no hacen falta batidos ni suplementos.</p>
       <p>Lo que comés en todo el día pesa más que el minuto exacto. Si comiste bien antes, no hay apuro por comer apenas terminás.</p><Fuente f={['proteina', 'momento', 'usda']} /></div>
     <div ref={ref} className={'s-prote' + clase}><p className="s-zona"><span>20 a 40 g por comida</span></p>
       {PROTEINAS.map(p => <div key={p.que}><span><b>{p.que}</b> <small>{p.porcion}</small></span><em>{p.g} g</em><i style={{ '--v': p.g / 40 } as any} className={p.g >= 20 ? 'llega' : ''} /></div>)}
@@ -108,7 +108,7 @@ function Agua() {
   const hoy = new Date().toLocaleDateString('sv'), [n, setN] = useState(() => { const [f, v] = (guardado.leer('agua') ?? '').split('|'); return f === hoy ? Number(v) : 0 })
   const poner = (v: number) => { setN(v); guardado.poner('agua', `${hoy}|${v}`) }
   return <section className="s-agua"><div className="ancho">
-    <div className="s-texto"><h2>Ocho vasos de agua por día</h2><p>Es lo que indican las guías argentinas. Tocá los que ya tomaste hoy: queda anotado en este dispositivo hasta mañana. Con calor o entrenando, sumá más y no esperes a tener sed.</p><Fuente f={['gapa']} /></div>
+    <div className="s-texto"><p>Es lo que indican las guías argentinas. Tocá los que ya tomaste hoy: queda anotado en este dispositivo hasta mañana. Con calor o entrenando, sumá más y no esperes a tener sed.</p><Fuente f={['gapa']} /></div>
     <div className="s-vasos" role="group" aria-label="Vasos de agua de hoy">{Array.from({ length: 8 }, (_, i) => <button key={i} aria-pressed={i < n} aria-label={`Vaso ${i + 1}`} className={i < n ? 'si' : ''} onClick={() => poner(n === i + 1 ? i : i + 1)}><i style={{ '--i': i } as any} /></button>)}
       <p aria-live="polite">{n === 8 ? 'Los ocho. Impecable.' : n === 0 ? 'Arrancá con uno ahora.' : `Van ${n}. ${n >= 4 ? 'Ya pasaste la mitad.' : 'Buen comienzo.'}`}</p></div>
   </div></section>
@@ -120,7 +120,13 @@ export default function Salud() {
     <main>
       <section className="s-tapa"><div className="ancho"><div><h1>Moverse y comer bien, en números que se entienden</h1><p>Todo sale de estudios publicados y organismos de salud. Tocá los gráficos: responden.</p></div>
         <div className="s-desfile" aria-hidden="true"><Figura pose="bici" ropa="blanca" /><Figura pose="baile" ropa="blanca" /><Figura pose="patada" ropa="blanca" /></div></div></section>
-      <Curva /><Pasos /><DosClaves /><PlatoVivo /><Proteina /><Azucar /><Agua />
+      <Curva /><PlatoVivo /><Azucar />
+      <section className="s-mas"><div className="ancho"><div className="desplegables">
+        <Desplegable id="s-pasos" titulo="Siete mil pasos ya hacen mucho" dato="No hace falta llegar a diez mil"><Pasos /></Desplegable>
+        <Desplegable id="s-claves" titulo="Fuerza y menos silla" dato="Dos claves cortas"><DosClaves /></Desplegable>
+        <Desplegable id="s-proteina" titulo="Si entrenás, repartí la proteína" dato="20 a 40 gramos por comida"><Proteina /></Desplegable>
+        <Desplegable id="s-agua" titulo="Ocho vasos de agua por día" dato="Marcá los de hoy"><Agua /></Desplegable>
+      </div></div></section>
       <section className="s-cierre"><div className="ancho"><h2>Hoy, diez minutos</h2><p>Con eso alcanza para arrancar. Mañana, otros diez.</p><A className="b b-xp b-grande" href={dentro ? '/cargar' : '/ingresar'}>{dentro ? 'Cargar lo de hoy' : 'Empezar gratis'}</A>
         <p className="nota">Información general, no reemplaza una consulta. Si tenés una enfermedad, estás embarazada, tomás medicación o hace mucho que no te movés, hablá antes con un profesional de la salud. <A href="/metodo">Cómo calculamos todo</A>.</p></div></section>
     </main><Pie /></div>

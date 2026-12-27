@@ -44,6 +44,24 @@ Reglas para que las estrellas valgan:
 - Si se borra una actividad y la meta deja de cumplirse, las estrellas se van.
 - No llegar nunca descuenta.
 
+## La meta de recomendar
+
+Está en **Metas** y no vence. WhatsApp no le avisa a MOVE si el mensaje se mandó, por eso el premio va en dos partes: una por tocar «Mandar por WhatsApp» y el resto cuando alguien crea su usuario desde ese enlace.
+
+| Qué pasa | Estrellas | Qué se gana |
+|---|---|---|
+| Lo recomendás por primera vez | 1 | Insignia **Boca en boca** y ropa celeste |
+| Entra la primera persona | 1 | Insignia **Uno más** y pelo celeste |
+| Ya son tres | 2 (una por persona) | Ropa violeta y negra |
+| Cuatro o más | 1 | Quinta y última estrella |
+| Son cinco | | Insignia **Buena compañía** |
+
+Cada persona cuenta una sola vez, para quien la trajo primero, y solo si creó su cuenta en el último día. No suma calorías.
+
+## Pasos
+
+Son un dato más de las estadísticas: **no suman calorías**, porque la caminata ya las suma al cargarla. Se anota el número del celular o del reloj, de hoy o de los últimos 27 días. El día que nadie lo anotó se muestra un piso estimado con las caminatas y corridas cargadas, siempre marcado como estimado. Los ve solo cada uno.
+
 ## Tu plan de 4 semanas
 
 Un camino con minutos y días de fuerza por semana. Parte del promedio de las últimas semanas completas de cada uno (hasta cuatro) y sube en cuatro pasos iguales. Los minutos se cuentan como la OMS: moderados, y los intensos valen doble.
@@ -89,15 +107,16 @@ Cada uno se divide en cinco pasos, para que siempre haya algo cerca.
 
 ## Lo que se desbloquea
 
-El atleta se arma con 79 cosas. 26 vienen desde el principio: dos ropas, seis peinados, seis tintes, un fondo, diez gestos y el atleta sin accesorios. El resto se gana. Es solo estética: no cambia las calorías ni se compra.
+El atleta se arma con 82 cosas. 26 vienen desde el principio: dos ropas, seis peinados, seis tintes, un fondo, diez gestos y el atleta sin accesorios. El resto se gana. Es solo estética: no cambia las calorías ni se compra.
 
 | Camino | Qué se gana |
 |---|---|
 | Subir de nivel | Ropa negra (2), azul (3), verde (4), celeste y blanca (5), naranja y negra (6), dorada (7) · fondos pista (2) y estadio (6) · tinte platino (5) |
 | Cumplir metas | Ropa roja (1) y negra y blanca (10) · gorra (2) · cresta (3) · tinte violeta (6) · medalla (8) |
-| Días en movimiento | Lentes (3) · trenza (5) · ciudad (7) · tinte azul (8) · ropa violeta (12) · auriculares (15) · playa (20) |
+| Días en movimiento | Lentes (3) · trenza (5) · ciudad (7) · tinte azul (8) · ropa naranja (12) · auriculares (15) · playa (20) |
 | Moverse con alguien | Cancha (1 día) · ropa rosa (2) · tinte rosa (4) |
 | Probar deportes | Cerro (3) · ropa lima (5) · tinte verde (7) |
+| Recomendar MOVE | Ropa celeste (contarlo) · tinte celeste (entra 1) · ropa violeta y negra (entran 3) |
 | Hacer un deporte por primera vez | Su gesto: 25 en total |
 
 **Cuándo se avisa:** al terminar de cargar, al entrar a la app y, si no entra, con un aviso en el celular. Si la carga se deshace antes de verlo, no se ganó. Lo ya anunciado no se quita nunca.
@@ -110,7 +129,7 @@ Días activos seguidos. Un día de descanso por semana no la corta y el día de 
 
 ## Insignias
 
-Arrancaste · Tres en la semana · Semana entera (racha 7) · Ya es costumbre (racha 30) · De a dos · Siempre hay equipo (10 compartidas) · Curioso (5 deportes) · Todoterreno (10) · Diez, cincuenta y cien horas · Semana recomendada (150 minutos equivalentes) · Lo dijiste, lo hiciste (primera meta) · Diamante (meta de 5 estrellas) · Empuje de grupo (desafío de la semana) · Cuatro semanas (tu plan). Una vez ganadas, no se pierden. Las que faltan muestran cuánto falta.
+Arrancaste · Tres en la semana · Semana entera (racha 7) · Ya es costumbre (racha 30) · De a dos · Siempre hay equipo (10 compartidas) · Curioso (5 deportes) · Todoterreno (10) · Diez, cincuenta y cien horas · Semana recomendada (150 minutos equivalentes) · Lo dijiste, lo hiciste (primera meta) · Diamante (meta de 5 estrellas) · Empuje de grupo (desafío de la semana) · Cuatro semanas (tu plan) · Boca en boca, Uno más y Buena compañía (recomendar MOVE). Una vez ganadas, no se pierden. Las que faltan muestran cuánto falta.
 
 ## Desafío de la semana
 

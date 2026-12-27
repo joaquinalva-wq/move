@@ -35,7 +35,7 @@ function Historia({ r }: { r: ResumenMes }) {
   if (r.estrellas) sumo.push([Star, plural(r.estrellas, 'estrella', 'estrellas'), 'por metas cumplidas'])
 
   const paginas: { fondo: string; pose?: string; que: ReactNode }[] = [
-    { fondo: 'naranja', pose, que: <><h1>{r.en_curso ? `Tu ${mes} hasta hoy` : `Tu ${mes}`}</h1><Gigante valor={r.xp} desde={0} max={300} />
+    { fondo: 'energia', pose, que: <><h1>{r.en_curso ? `Tu ${mes} hasta hoy` : `Tu ${mes}`}</h1><Gigante valor={r.xp} desde={0} max={300} />
       <p className="mes-dice">{r.xp_anterior > 0 && dif > 0 ? `${fmt(dif)} ${UN} más que ${r.en_curso ? 'el mes pasado a esta altura' : 'el mes anterior'}` : `En ${horas(r.minutos)} de movimiento`}</p></> },
     { fondo: 'blanco', que: <><h2>{plural(r.dias, 'día', 'días')} en movimiento</h2>
       <ol className="mes-cal" aria-label={`Minutos por día de ${mes}`}>{['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((x, k) => <li key={'d' + k} aria-hidden="true">{x}</li>)}{r.por_dia.map((m, k) => { const f = sumarDias(r.inicio, k); return <li key={f} className={k === mejor ? 'mejor' : ''} data-n={f > hoy ? 'x' : m === 0 ? 0 : m < 20 ? 1 : m < 45 ? 2 : m < 75 ? 3 : 4} style={{ gridColumnStart: k === 0 ? hueco + 1 : undefined, '--i': k } as any}><span aria-hidden="true">{k + 1}</span><span className="solo-lector">{fecha(f, { day: 'numeric', month: 'long' })}: {m ? horas(m) : 'sin actividad'}</span></li> })}</ol>
@@ -48,7 +48,7 @@ function Historia({ r }: { r: ResumenMes }) {
   // Con poco para contar va todo en una pantalla: una página casi vacía no emociona a nadie.
   if (sumo.length) paginas.push({ fondo: 'plano', pose: juntas && !premios ? 'salto' : undefined, que: <><h2>Además sumaste</h2><ul className="mes-sumo">{sumo.map(([I, n, t], k) => <li key={t} style={{ '--i': k } as any}><I /><span><b>{n}</b>{t}</span></li>)}</ul>{juntas && premios && <><h3>{r.insignias.length === 1 ? 'Y una insignia nueva' : `Y ${r.insignias.length} insignias nuevas`}</h3>{premios}</>}</> })
   if (premios && !juntas) paginas.push({ fondo: 'blanco', que: <><h2>{r.insignias.length === 1 ? 'Una insignia nueva' : `${r.insignias.length} insignias nuevas`}</h2>{premios}</> })
-  paginas.push({ fondo: 'naranja', pose, que: <><h2>{r.en_curso ? 'Y el mes sigue' : 'Ese fue tu mes'}</h2><p className="mes-dice">{plural(r.dias, 'día', 'días')}, {horas(r.minutos)}, {plural(r.variedad, 'deporte', 'deportes')}</p>
+  paginas.push({ fondo: 'energia', pose, que: <><h2>{r.en_curso ? 'Y el mes sigue' : 'Ese fue tu mes'}</h2><p className="mes-dice">{plural(r.dias, 'día', 'días')}, {horas(r.minutos)}, {plural(r.variedad, 'deporte', 'deportes')}</p>
     <div className="mes-fin"><Boton className="b-grande" hacer={() => compartirTarjeta({ numero: fmt(r.xp), unidad: UN, titulo: `Mi ${mes}`, detalle: `${plural(r.dias, 'día', 'días')} en movimiento, ${horas(r.minutos)}`, pose, de: yo, alias: yo.alias })}><Share2 />Compartir mi mes</Boton>
       {r.en_curso ? <A href="/mes" className="b b-texto">Ver {nombreMes(sumarDias(r.inicio, -1))}</A> : <A href={'/mes/' + sumarDias(r.fin, 1)} className="b b-texto">Ver cómo va {nombreMes(sumarDias(r.fin, 1))}</A>}
       {!r.en_curso && r.hay_antes && <A href={'/mes/' + sumarDias(r.inicio, -1)} className="b b-texto">Ver {nombreMes(sumarDias(r.inicio, -1))}</A>}</div></> })

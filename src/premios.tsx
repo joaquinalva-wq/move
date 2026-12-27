@@ -8,7 +8,7 @@ import { FIGURAS, PEINADOS, ROPAS } from './ropas'
 
 /** Lo que se desbloquea: qué hay, cómo se gana cada cosa y cuánto falta. La lista y quién ganó qué los dice la base (`premios`). */
 export type Tipo = 'ropa' | 'pelo' | 'tinte' | 'accesorio' | 'fondo' | 'pose'
-export type Regla = 'inicio' | 'nivel' | 'metas' | 'dias' | 'juntos' | 'deportes' | 'hacer'
+export type Regla = 'inicio' | 'nivel' | 'metas' | 'dias' | 'juntos' | 'deportes' | 'hacer' | 'comparte' | 'trajo'
 export interface Premio { id: string; tipo: Tipo; valor: string; nombre: string; regla: Regla; cuanto: number; tengo: boolean; nuevo?: boolean }
 export interface Premios { cuenta: Record<string, number>; xp: number; niveles: number[]; lista: Premio[] }
 
@@ -28,11 +28,11 @@ const veces = (n: number, uno: string, varios: string) => n === 1 ? uno : varios
 /** Qué hay que hacer, en pocas palabras. */
 export const comoSeGana = ({ regla: r, cuanto: n, nombre }: Pick<Premio, 'regla' | 'cuanto' | 'nombre'>) =>
   r === 'nivel' ? `Llegá al nivel ${n}` : r === 'metas' ? veces(n, 'Cumplí una meta', 'Cumplí # metas') : r === 'dias' ? veces(n, 'Movete un día', 'Movete # días') : r === 'juntos' ? veces(n, 'Movete con alguien', 'Movete # veces con alguien')
-    : r === 'deportes' ? `Probá ${n} actividades distintas` : r === 'hacer' ? `Cargá una actividad de este tipo: ${nombre.toLowerCase()}` : 'Es tuyo desde el principio'
+    : r === 'comparte' ? 'Recomendale MOVE a alguien' : r === 'trajo' ? veces(n, 'Que se sume alguien por vos', 'Que se sumen # personas por vos') : r === 'deportes' ? `Probá ${n} actividades distintas` : r === 'hacer' ? `Cargá una actividad de este tipo: ${nombre.toLowerCase()}` : 'Es tuyo desde el principio'
 export const cortito = ({ regla: r, cuanto: n }: Pick<Premio, 'regla' | 'cuanto'>) =>
-  r === 'nivel' ? 'Nivel ' + n : r === 'metas' ? veces(n, '1 meta', '# metas') : r === 'dias' ? veces(n, '1 día', '# días') : r === 'juntos' ? veces(n, '1 vez juntos', '# veces juntos') : r === 'deportes' ? n + ' actividades' : r === 'hacer' ? 'Cargalo una vez' : ''
+  r === 'nivel' ? 'Nivel ' + n : r === 'metas' ? veces(n, '1 meta', '# metas') : r === 'dias' ? veces(n, '1 día', '# días') : r === 'juntos' ? veces(n, '1 vez juntos', '# veces juntos') : r === 'deportes' ? n + ' actividades' : r === 'hacer' ? 'Cargalo una vez' : r === 'comparte' ? 'Recomendá MOVE' : r === 'trajo' ? veces(n, '1 persona por vos', '# personas por vos') : ''
 /** A dónde ir para ganarlo. */
-export const donde = (r: Regla): [string, string] => r === 'nivel' ? ['/niveles', 'Ver tu camino'] : r === 'metas' ? ['/metas', 'Ver mis metas'] : r === 'juntos' ? ['/planes', 'Buscar con quién'] : ['/cargar', 'Cargar actividad']
+export const donde = (r: Regla): [string, string] => r === 'nivel' ? ['/niveles', 'Ver tu camino'] : r === 'metas' ? ['/metas', 'Ver mis metas'] : r === 'juntos' ? ['/planes', 'Buscar con quién'] : r === 'comparte' || r === 'trajo' ? ['/recomendar', 'Recomendar MOVE'] : ['/cargar', 'Cargar actividad']
 /** Cuánto va, de 0 a 1, y dicho. El nivel se mide en calorías: es lo que se ve avanzar. */
 export function avance(p: Premio, d: Premios): { v: number; dice: string } {
   if (p.tengo || p.regla === 'hacer' || p.regla === 'inicio') return { v: p.tengo ? 1 : 0, dice: '' }

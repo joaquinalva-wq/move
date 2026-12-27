@@ -8,16 +8,19 @@ export const BASE = import.meta.env.BASE_URL.replace(/\/+$/, '')
  *  encuentra la página y muestra la vista previa en cualquier alojamiento. */
 export const enlace = (consulta: string) => `${location.origin}${BASE}/?${consulta}`
 
-/** Traduce la dirección compartida (?i= grupo o competencia, ?p= actividad, ?plan= plan, ?ir= pantalla, como inicio o mensajes/ID) a la pantalla que corresponde. */
+/** Traduce la dirección compartida (?i= grupo o competencia, ?p= actividad, ?plan= plan, ?ir= pantalla, como inicio o mensajes/ID, ?de= quién lo recomendó) a la pantalla que corresponde. */
 function traducir() {
   const c = new URLSearchParams(location.search)
   const clase = ['i', 'p', 'plan'].find(k => c.has(k)) ?? 'i'
   const codigo = (c.get(clase) ?? '').replace(/[^\w-]/g, '')
   const pantalla = c.get('ir')?.match(/^[\w-]+(\/[\w-]+)?$/)?.[0]
   for (const k of ['i', 'p', 'plan', 'ir']) c.delete(k)
+  // Quién recomendó MOVE: se recuerda hasta crear el usuario y sale de la dirección.
+  const de = c.get('de')?.match(/^\w{4,12}$/)?.[0]; c.delete('de')
+  if (de) try { localStorage.setItem('move.de', de) } catch { /* navegación privada */ }
   const resto = c.toString() // lo que vuelve de Google (?code=) tiene que llegar entero
   const a = codigo ? `/${clase}/${codigo}` : pantalla ? `/${pantalla}` : null
-  if (a) history.replaceState(null, '', BASE + a + (resto && '?' + resto) + location.hash)
+  if (a || de) history.replaceState(null, '', BASE + (a ?? '/') + (resto && '?' + resto) + location.hash)
 }
 traducir()
 

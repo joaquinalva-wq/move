@@ -13,7 +13,7 @@ export function AvisoDiario({ alListo }: { alListo?: () => void }) {
   if (!avisos.clave || permiso === 'mirando') return null
   if (permiso === 'fijar') return <>
     {fijada ? <><p>Estás en el navegador, y el iPhone solo entrega avisos a la app del inicio.</p>
-        <ol className="lista-pasos"><li>Salí de acá y tocá el <b>ícono naranja de MOVE</b>.</li><li>Ingresá con la misma cuenta. Es una sola vez.</li><li>Volvé a este paso y activalo.</li></ol>
+        <ol className="lista-pasos"><li>Salí de acá y tocá el <b>ícono violeta de MOVE</b>.</li><li>Ingresá con la misma cuenta. Es una sola vez.</li><li>Volvé a este paso y activalo.</li></ol>
         <p className="nota">Si el ícono te abre el navegador con la barra de direcciones, borralo y fijalo de nuevo con «Abrir como app web» prendido.</p></>
       : <p>En iPhone, los avisos llegan cuando la app está fijada en el inicio. Fijala, abrila desde ahí y activalos.</p>}
     <Boton tipo="suave" onClick={() => setGuia(true)}>Ver cómo fijarla</Boton>{guia && <Instalar deNuevo alCerrar={() => setGuia(false)} />}</>

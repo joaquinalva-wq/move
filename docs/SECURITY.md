@@ -19,6 +19,8 @@
 | Deducir a alguien en los totales de la comunidad | Solo cuentan quienes aparecen en el ranking general, que ya muestra sus calorías, días y minutos. Son totales, sin nombres |
 | Aparecer sin querer en Gente | Se ven alias y atleta, y solo con cuenta. El dibujo mejora con el nivel, así que lo deja intuir, y la política lo dice; escrito aparece solo si está en el ranking; los deportes, si comparte sus estadísticas. Se apaga en Ajustes. No aparece quien está bloqueado ni suspendido |
 | Exponer a alguien en la pantalla grande | Solo aparece quien aceptó el ranking general. Los demás suman al total sin nombre |
+| Algo ofensivo, falso o de spam en el muro | Solo se escribe y se lee con cuenta. 10 publicaciones y 60 comentarios por día, enlaces solo `https://` y sin fotos. Cualquiera avisa; con tres avisos de personas distintas se oculta solo hasta que lo mire quien administra, en **Administración > Muro**. Cada decisión queda en la auditoría. Entre bloqueados no se ven |
+| Llenarse de premios con cuentas propias | Recomendar da estrellas y ropa, nunca calorías ni puestos. Cada cuenta cuenta una vez y hace falta un mail real |
 | Datos del reloj | El archivo se lee en el dispositivo y no se sube. De Garmin viajan identificador, tipo, fecha, duración, velocidad, vatios e intensidad (suave, media o fuerte); nunca recorrido ni pulsaciones |
 | Cargar actividades a nombre de otro | `reloj` exige el código personal de 64 caracteres y solo carga en la cuenta que lo creó. En la base está su huella SHA-256. Se anula al desconectar o al copiar un conector nuevo |
 | Repositorio público | No contiene claves ni datos de personas. La seguridad está en la base, no en esconder el código |
@@ -45,7 +47,7 @@ Si uno se filtra: generar otro en su origen, reemplazarlo y anular el viejo. Par
 
 ## Datos que se guardan
 
-Mail, alias, actividad, metas, grupos, planes, mensajes y, si la persona quiere, el peso. **No** se piden edad, documento, ubicación ni antecedentes médicos. Cada uno puede exportar o eliminar todo desde Ajustes. Los mensajes no están cifrados de punta a punta: con acceso a la base se podrían leer, y la política de privacidad lo dice. El panel de administración no los muestra.
+Mail, alias, actividad, metas, grupos, planes, mensajes, pasos, lo que publica en el muro, con el enlace de quién entró y, si la persona quiere, el peso. **No** se piden edad, documento, ubicación ni antecedentes médicos. Cada uno puede exportar o eliminar todo desde Ajustes. Los mensajes no están cifrados de punta a punta: con acceso a la base se podrían leer, y la política de privacidad lo dice. El panel de administración no los muestra.
 
 ## Aspectos legales
 

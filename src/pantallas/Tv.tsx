@@ -11,7 +11,7 @@ import { Qr } from './Celebracion'
 import type { Bando, Conjunto, Modo } from './EntreTodos'
 
 interface TTv { nombre: string; codigo: string; hoy: string; juntos: { personas: number; activas: number; minutos: number }; desafio: Desafio | null; destacados: TDestacados | null; filas: (Ficha & { valor: number; puesto: number; nivel: string })[]; dias: number[]; /** Desde la 0010. */ modo?: Modo; equipos?: Bando[] | null; conjunto?: Conjunto }
-interface Escena { id: string; fondo: 'negro' | 'blanco' | 'naranja' | 'plano'; cuerpo: ReactNode }
+interface Escena { id: string; fondo: 'negro' | 'blanco' | 'energia' | 'plano'; cuerpo: ReactNode }
 const DIAS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'], DURA = 14e3, CADA = 60e3
 
 /** Las pantallas que hoy tienen algo para contar. La de sumarse está siempre. */
@@ -31,7 +31,7 @@ function escenas(d: TTv): Escena[] {
   if (b && (b.constantes.length || b.mejoro)) l.push({ id: 'destacados', fondo: 'negro', cuerpo: <><h2>Se destacaron la semana pasada</h2><ul className="tv-destacados">
     {b.constantes.map((p, i) => <li key={p.id} style={{ '--i': i } as any}><Avatar de={p} /><strong>{p.alias}</strong><span>{plural(p.dias, 'día', 'días')} en movimiento</span></li>)}
     {b.mejoro && !b.constantes.some(p => p.id === b.mejoro!.id) && <li style={{ '--i': b.constantes.length } as any}><Avatar de={b.mejoro} /><strong>{b.mejoro.alias}</strong><span>{horas(b.mejoro.minutos - b.mejoro.antes)} más que su promedio</span></li>}</ul></> })
-  l.push({ id: 'sumate', fondo: 'naranja', cuerpo: <div className="tv-sumate"><div><h2>Sumate</h2><p className="tv-dice">Apuntá la cámara del celular al código, creá tu cuenta y cargá lo que te movés.</p><p className="tv-codigo">{d.codigo}</p></div><Qr texto={enlace('i=' + d.codigo)} /></div> })
+  l.push({ id: 'sumate', fondo: 'energia', cuerpo: <div className="tv-sumate"><div><h2>Sumate</h2><p className="tv-dice">Apuntá la cámara del celular al código, creá tu cuenta y cargá lo que te movés.</p><p className="tv-codigo">{d.codigo}</p></div><Qr texto={enlace('i=' + d.codigo)} /></div> })
   return l
 }
 /** Para dejar puesto en una tele o un proyector: rota solo, se actualiza cada minuto y no deja que la pantalla se apague. */

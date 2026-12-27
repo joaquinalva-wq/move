@@ -5,6 +5,7 @@ import { avisar, Boton, Elegir, Esperando, Estrellas, Fallo, fecha, horas, hoyLo
 import { Figura } from '../Figura'
 import { useYo } from '../Adentro'
 import { A } from '../ruta'
+import { PorWhatsapp, TOPE, useRecomendar } from '../recomendar'
 
 export interface TMeta { id: string; periodo: Periodo; inicio: string; fin: string; tipo: 'dias' | 'minutos'; objetivo: number; estrellas: number; cumplida: boolean; progreso: number }
 interface Datos { hoy: string; metas: TMeta[]; fijas: Partial<Record<Periodo, { tipo: 'dias' | 'minutos'; objetivo: number }>>; estrellas: number }
@@ -31,11 +32,21 @@ export default function Metas() {
     <div className="dos">
       <Nueva d={d} />
       <section><h2>En marcha</h2>{ahora.length ? ahora.map(m => <Meta key={m.id} m={m} />) : <p>Todavía no hay ninguna. Tres días por semana es un gran comienzo.</p>}
+        <SumarGente />
         {nueve && <A href="/programa" className="b b-suave">Plan de 4 semanas<ArrowRight /></A>}
         {antes.length > 0 && <><h2>Anteriores</h2><ul className="lista viejas">{antes.slice(0, 20).map(m => <li key={m.id}><span><b>{rotulo(m)}</b><small>{frase(m)}: llegaste a {m.tipo === 'dias' ? m.progreso : horas(m.progreso)}</small></span>{m.cumplida ? <Estrellas n={m.estrellas} de={m.estrellas} /> : <small>No esta vez</small>}</li>)}</ul></>}
       </section>
     </div>
   </div>
+}
+/** La meta que no depende de la semana: contarle a alguien que MOVE existe. */
+function SumarGente() {
+  const r = useRecomendar()
+  if (!r.doce) return null
+  const lista = r.estrellas >= 5
+  return <article className={'meta sumar-gente' + (lista ? ' cumplida' : '')}><header><h3><A href="/recomendar">Sumá gente a MOVE</A></h3><Estrellas n={r.estrellas} /></header>
+    <div className="marcas" role="img" aria-label={`${r.estrellas} de 5`}>{Array.from({ length: 1 + TOPE }, (_, i) => <i key={i} className={i < r.estrellas ? 'si' : ''} />)}</div>
+    <p>{lista ? <><Check />Cumplida: cinco estrellas</> : r.conto ? `Una estrella más por cada persona que crea su usuario con tu enlace. Van ${r.trajo}.` : 'Una estrella por contarlo y otra por cada persona que entra con tu enlace, hasta cinco.'}</p>{!lista && <PorWhatsapp clase="b-suave" />}</article>
 }
 function Nueva({ d }: { d: Datos }) {
   const [per, setPer] = useState<Periodo | 'todas'>('todas'), base: Periodo = per === 'todas' ? 'semana' : per

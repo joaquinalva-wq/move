@@ -4,7 +4,7 @@ import { deflateSync } from 'node:zlib'
 import { writeFileSync } from 'node:fs'
 
 // La M inclinada de la marca, con dos exposiciones atrás: la misma idea que el atleta de la portada.
-const FONDO = [0xff, 0x52, 0x00], TINTA = [0x0b, 0x0b, 0x0c], PASO = 42
+const FONDO = [0x6d, 0x28, 0xff], TINTA = [0xff, 0xff, 0xff], PASO = 42
 const M = [[177,361],[219,151],[281,151],[299.4,249],[357,151],[419,151],[377,361],[323,361],[346.6,243],[295.8,327],[271.8,327],[254.6,243],[231,361]]
 
 const enM = (x, y) => {

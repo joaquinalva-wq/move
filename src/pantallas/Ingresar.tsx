@@ -11,7 +11,7 @@ import { Pie } from './Pie'
 
 export const COLORES = [['indigo', 'Azul'], ['rosa', 'Rojo'], ['celeste', 'Celeste'], ['oro', 'Amarillo'], ['verde', 'Verde']] as const
 const Marco = ({ pose, color, de, children }: { pose: string; color?: string; de?: Look; children: React.ReactNode }) => <div className={de ? 'puerta con-atleta' : 'puerta'}>
-  <aside data-c={color}><A href="/"><Marca /></A><Figura pose={pose} rastro={4} de={de} sobre={color ?? 'naranja'} /></aside>
+  <aside data-c={color}><A href="/"><Marca /></A><Figura pose={pose} rastro={4} de={de} sobre={color ?? 'energia'} /></aside>
   <main>{children}<Pie /></main>
 </div>
 
@@ -73,6 +73,8 @@ export function CrearPerfil() {
         guardado.poner('se-ven', '1'); await rpc('crear_perfil', { p_alias: alias, p_en_ranking: rk, p_color: color, p_pose: 'correr', p_zona: Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Argentina/Buenos_Aires' })
         // La contextura grande llega con la 0009: si esa base todavía no la conoce, queda la más parecida.
         await rpc('actualizar_perfil', { p_cambios: look }).catch(e => look.cuerpo === 'c' ? rpc('actualizar_perfil', { p_cambios: { ...look, cuerpo: 'b' } }) : Promise.reject(e)).catch(fallo)
+        // Le cuenta para quien lo recomendó. Una base sin la 0012 no lo conoce: no puede frenar el alta.
+        const de = guardado.leer('de'); if (de) { guardado.poner('de', null); await rpc('vengo_de', { p_codigo: de }).catch(() => { /* sin la 0012 */ }) }
         // Lo primero es cargar algo y ver cuánto suma. Quien vino por una invitación va a la invitación.
         if (!/^\/[ip]\//.test(guardado.leer('destino') ?? '')) guardado.poner('destino', '/cargar')
         refrescar()

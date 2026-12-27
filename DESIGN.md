@@ -1,6 +1,6 @@
 ---
 name: MOVE
-description: Blanco, negro y un solo color de energía. Cada exposición del atleta es un día que apareciste.
+description: Violeta y negro, con blanco y celeste. Cada exposición del atleta es un día que apareciste.
 colors:
   negro: "#0B0B0C"
   grafito: "#1B1B1D"
@@ -10,8 +10,12 @@ colors:
   linea: "#E0E0DE"
   plano: "#F2F2F0"
   blanco: "#FFFFFF"
-  xp: "#FF5200"
-  xp2: "#FF7433"
+  xp: "#6D28FF"
+  xp2: "#5B16E8"
+  xpt: "#A98BFF"
+  xps: "#ECE5FF"
+  cielo: "#5CC8FF"
+  cielo2: "#0A6FB3"
   verde: "#00804A"
   amarillo: "#FFC800"
   rojo: "#E0103A"
@@ -43,11 +47,13 @@ Describe lo construido. Los valores viven en `src/estilos.css`.
 
 **Cronofotografía.** Un atleta en blanco y negro deja a su paso las exposiciones anteriores del mismo gesto. En la app, cada exposición es un día: la semana se ve como un movimiento que se va completando. Eso es la constancia, dibujada.
 
-Referencia de tono: las marcas deportivas grandes. Tipografía condensada enorme, blanco y negro, bloques de puntas redondeadas y un solo color fuerte. No se usan sus logos, letras ni fotos.
+Referencia de tono: las marcas deportivas grandes. Tipografía condensada enorme, violeta y negro, blanco para respirar, celeste como acento y bloques de puntas redondeadas. No se usan sus logos, letras ni fotos.
 
 ## Reglas
 
-1. **El naranja es la energía:** calorías, acción principal y ropa del atleta. La única excepción es lo que cada persona ganó para su atleta (`src/ropas.ts`). Nunca errores ni adornos. Encima va texto negro, nunca blanco.
+1. **El violeta es la energía:** calorías, acción principal, ropa del atleta y tapas de sección. Encima va texto blanco. Sobre negro, los números en violeta usan `xpt`, que se lee. La ropa que cada uno ganó (`src/ropas.ts`) lleva su propio color.
+   **El celeste es el segundo:** pasos, agua, comparaciones y una palabra de acento sobre violeta o negro. Sobre blanco, para texto e íconos, `cielo2`. Nunca un botón principal.
+   Fuera de esos dos, el color aparece solo donde distingue cosas: deportes en un gráfico, tipos de publicación, equipos y personas.
 2. **Las calorías son el número más grande de cada pantalla**, en itálica. La itálica se reserva para ellas y para la marca.
 3. **Puntas redondeadas.** Cuanto más grande el bloque, más curva: 8, 14, 20 y 30 px (`--r1` a `--r4`). Botones y campos, 14 px; solo las barras de avance terminan en semicírculo (`--fila`). Una esquina nunca queda recta al lado de una curva. Sin sombras, vidrio ni degradados.
 4. Negro para elegir y seleccionar. Verde para lo confirmado. Rojo `mal` solo para errores.
@@ -78,7 +84,7 @@ El identificador guardado en la base no cambia; cambia el color que se ve.
 
 ## Medidas
 
-Portada de 1240 px como máximo. El quiebre es a 900 px: debajo, navegación inferior con **Cargar** al centro; encima, barra lateral negra, que suma **Entrenar**. Objetivos táctiles de 44 px como mínimo; botones de 48.
+Portada de 1240 px como máximo. El quiebre es a 900 px: debajo, navegación inferior con **Cargar** al centro; encima, barra lateral negra, que suma **Entrenar** y **Comer bien**. Objetivos táctiles de 44 px como mínimo; botones de 48.
 
 ## Movimiento
 
@@ -88,7 +94,7 @@ Portada de 1240 px como máximo. El quiebre es a 900 px: debajo, navegación inf
 | Así funciona | La escena queda fija y cambia con el desplazamiento |
 | Festejo | Tres intensidades: una carga común, un logro y un nivel nuevo. Las calorías cuentan hacia arriba y avanza el nivel. La entrada depende del deporte (`src/festejo.ts`). Un récord se dice con el valor nuevo y el anterior |
 | Inicio | La semana en siete exposiciones: las llenas son los días con actividad |
-| Consejo del día | El plato se sirve o el vaso se llena una sola vez, al aparecer. El agua es celeste: el naranja sigue siendo solo energía |
+| Consejo del día | El plato se sirve o el vaso se llena una sola vez, al aparecer. El agua es celeste: el violeta sigue siendo energía |
 | Frases | Pasan solas; se detienen al tocarlas o al apretar pausa. A pantalla completa, una por vez |
 | Ranking | Las filas se acomodan y marcan cuántos puestos cambió cada una |
 | Pantallas | Entrada corta, sin demorar la lectura |
@@ -99,7 +105,7 @@ Curva `cubic-bezier(.16,1,.3,1)`. Con **reducir movimiento** activado, el atleta
 
 Día grande en condensada, hora y zona arriba de todo. El bloque lleva el color y el atleta de quien propone, así se reconoce a la persona antes de leer. Dos vistas: por día y por persona.
 
-Los filtros van en una sola fila que se desliza y solo aparecen si hay algo que filtrar. Lo que ya pasó y falta cargar va primero, con el botón naranja.
+Los filtros van en una sola fila que se desliza y solo aparecen si hay algo que filtrar. Lo que ya pasó y falta cargar va primero, con el botón violeta.
 
 ## Desbloqueos
 
@@ -107,14 +113,14 @@ Cada cosa se muestra puesta en el atleta propio, no como ícono suelto. Lo que f
 
 ## Entrenar
 
-Una sección aparte: tapa negra, el movimiento animado con botón de pausa y el músculo que trabaja marcado. Pasos numerados cortos. El naranja sigue siendo solo la acción principal.
+Una sección aparte: tapa negra, el movimiento animado con botón de pausa y el músculo que trabaja marcado. Pasos numerados cortos. El violeta queda para la acción principal.
 
 ## Plan, récords y mes
 
 - **Plan de 4 semanas:** una escalera de cuatro escalones. La altura son los minutos de esa semana y el relleno, lo hecho.
 - **Récords:** el número grande y, al lado, cuándo fue. Sin medallas ni podios: es contra uno mismo.
 - **Destacados:** el atleta de cada persona y una frase con su dato. Nunca una lista ordenada.
-- **Tu mes:** pantallas llenas en naranja, blanco y negro, una idea en cada una. Se pasan tocando, deslizando o con las flechas; nunca solas.
+- **Tu mes:** pantallas llenas en violeta, blanco y negro, una idea en cada una. Se pasan tocando, deslizando o con las flechas; nunca solas.
 
 ## Empresas y colegios
 
@@ -124,7 +130,28 @@ Una sección aparte: tapa negra, el movimiento animado con botón de pausa y el 
 
 ## Datos
 
-Una sola tonalidad por gráfico; los textos van en negro o gris, nunca en el color del dato. Todo número de salud lleva su fuente al lado.
+Todo en `src/graficos.tsx`. Se animan al aparecer, se tocan para ver el número y tienen su texto para lectores de pantalla.
+
+| Gráfico | Para qué |
+|---|---|
+| `Aros` | Hoy o la semana contra lo buscado |
+| `Columnas` | Días o semanas. Violeta para calorías y minutos, celeste para pasos. Lo estimado va más claro y se dice |
+| `Reparto` | Cuánto fue de cada deporte. Es el único que usa la paleta `--g1` a `--g5`, siempre con nombre y porcentaje al lado; si hay más de cinco, cuatro y «Otras» en gris |
+| `Mosaico` | Cuatro números grandes sobre bloques de color |
+
+Los textos van en negro o gris, nunca en el color del dato. Un solo eje por gráfico. Todo número de salud lleva su fuente al lado.
+
+## A la vista y plegado
+
+Cada pantalla muestra primero lo que se viene a hacer o a mirar. Lo demás sigue estando, dentro de un `Desplegable`: título y, al lado, un dato corto que dice qué hay adentro sin abrirlo. Se acuerda en el dispositivo de lo que cada uno dejó abierto. **Nunca se pliega** la acción principal, un error, algo que espera respuesta ni el dato que da nombre a la pantalla.
+
+## Muro de alimentación
+
+Cada tipo de publicación tiene color, ícono y nombre, los tres juntos. El título es lo más grande; me gusta, comentarios y pasar van debajo. Sin fotos.
+
+## WhatsApp
+
+Botón negro con el logo en su verde, que no aparece en ningún otro lado. El texto se ve antes de mandarlo.
 
 ## Voz
 
@@ -132,4 +159,4 @@ Español rioplatense, frases cortas, de vos. Alienta sin culpar. Cada error dice
 
 ## No hacer
 
-Fotos de gimnasio, lenguaje de peso, rótulos chicos en mayúscula sobre los títulos, grillas de tarjetas idénticas, texto con degradado, bordes de color a un costado, un segundo color de energía.
+Fotos de gimnasio, lenguaje de peso, rótulos chicos en mayúscula sobre los títulos, grillas de tarjetas idénticas, texto con degradado, bordes de color a un costado, más colores que el violeta y el celeste sin que distingan algo, desplegables adentro de desplegables.

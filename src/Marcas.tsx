@@ -4,7 +4,7 @@ import { useDatos } from './datos'
 import { useYo } from './Adentro'
 import { useNueva, type Ficha } from './comunidad'
 import { A } from './ruta'
-import { Avatar, Elegir, fecha, fmt, horas, plural, UN } from './comunes'
+import { Avatar, Desplegable, Elegir, fecha, fmt, horas, plural, UN } from './comunes'
 import { Figura, poseDe } from './Figura'
 import { coma, reloj } from './pantallas/Intensidad'
 
@@ -25,12 +25,12 @@ export function Records() {
   const d = l.find(x => x.id === id) ?? l[0]
   if (!d) return null
   const hay = ORDEN.filter(c => d.marcas[c]), dia = (c: Clase) => fecha(d.marcas[c]!.fecha, { day: 'numeric', month: 'long' }), [n, u] = decirMarca(hay[0], d.marcas[hay[0]]!.valor, d.id)
-  return <section className="records"><h2>Tus récords</h2>
+  return <Desplegable id="records" clase="records" titulo="Tus récords" dato={`${n}${u && ' ' + u}, ${d.nombre.toLowerCase()}`}>
     {l.length > 1 && <Elegir clase="tipos" etiqueta="Deporte" valor={d.id} cambiar={setId} opciones={l.map(x => ({ id: x.id, nombre: x.nombre }))} />}
     <div className="records-tapa" key={d.id}><div><h3>{nombreMarca(hay[0], d.id)}</h3><p className="records-n"><b>{n}</b>{u && <span> {u}</span>}</p><p>{dia(hay[0])}</p></div><Figura pose={poseDe(d.id, d.pose)} rastro={3} /></div>
     <dl>{hay.slice(1).map(c => { const [n, u] = decirMarca(c, d.marcas[c]!.valor, d.id); return <div key={c}><dt>{nombreMarca(c, d.id)}<small>{dia(c)}</small></dt><dd>{n}{u && <small> {u}</small>}</dd></div> })}</dl>
     <p className="nota">De las {fmt(d.veces)} veces que cargaste {d.nombre.toLowerCase()}. Solo vos ves tus récords.</p>
-  </section>
+  </Desplegable>
 }
 
 export interface TDestacados { inicio: string; constantes: (Ficha & { dias: number; soy_yo: boolean })[]; empatan: number; mejoro: (Ficha & { minutos: number; antes: number; soy_yo: boolean }) | null }

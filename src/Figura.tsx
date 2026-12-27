@@ -8,7 +8,7 @@ import { BASE } from './ruta'
  *  Acá se pintan y se apilan. Todas tienen una versión liviana (-m): la que se usa en chico y mientras llega la grande. */
 interface Tira { w: number; h: number; n: number; cols: number; ms: number; quieto: number }
 /** Va en la dirección de cada imagen, para que un celular nunca mezcle las que ya tenía con las nuevas. Si se regeneran, subir el número. */
-const V = '?3'
+const V = '?4'
 const TIRAS = atletas as unknown as Record<string, Tira>
 const esta = (pose: string) => TIRAS[pose] ? pose : 'correr'
 const tira = (pose: string) => TIRAS[esta(pose)]
@@ -83,7 +83,7 @@ export function Retrato({ pose, de = {} }: { pose: string; de?: Look }) {
 interface Vestido { pose: string; className?: string
   /** De quién es la figura. Si no se dice, de quien está usando MOVE. */
   de?: Look
-  /** El color de atrás ('naranja', 'negro' o el de una persona), para que la ropa se despegue. */
+  /** El color de atrás ('energia', 'negro' o el de una persona), para que la ropa se despegue. */
   sobre?: string
   /** Fuerza una ropa, sin mirar la de la persona. */
   ropa?: string }

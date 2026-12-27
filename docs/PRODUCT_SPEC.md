@@ -24,21 +24,25 @@ De quien camina diez minutos a quien entrena todos los días. Primero personas s
 | Reloj | Archivo FIT, TCX o GPX de cualquier reloj, para todos. Garmin automático, opcional, con tutorial en la app: deporte, tiempo e intensidad, cada hora y desde la inscripción |
 | Hecho juntos | Quien cargó comparte código, enlace o QR; la otra persona carga lo suyo; quien creó confirma. Si estaba en un plan, alcanza con cargarlo desde ahí. Queda la marca y cuenta para insignias |
 | Metas | Semana, mes y año, por días o por minutos. Una a cinco estrellas según exigencia. Opción de repetirla en cada período |
-| Progreso | 7 niveles de 5 pasos con su camino, racha con descanso semanal, 16 insignias que muestran cuánto falta |
+| Progreso | 7 niveles de 5 pasos con su camino, racha con descanso semanal, 19 insignias que muestran cuánto falta |
 | Tu plan de 4 semanas | Minutos y fuerza por semana, a partir de lo que cada uno viene haciendo, hacia lo que recomienda la OMS |
 | Récords propios | Por deporte: tiempo, distancia, ritmo, potencia y calorías. Se festejan al cargar |
 | Tu mes | El mes contado de a una idea por pantalla, con imagen para compartir |
-| Atleta propio | Tres contexturas, seis tonos de piel y 35 gestos. Ropa, peinados, tintes, accesorios, fondos y gestos que se desbloquean: 79 cosas, por seis caminos. El dibujo mejora con cada nivel |
+| Atleta propio | Tres contexturas, seis tonos de piel y 35 gestos. Ropa, peinados, tintes, accesorios, fondos y gestos que se desbloquean: 82 cosas, por siete caminos. El dibujo mejora con cada nivel |
 | Desbloqueos | Se festejan al cargar, al entrar y con un aviso. Siempre se ve qué falta para lo próximo |
 | Estadísticas | Calorías, tiempo, días, deportes, minutos equivalentes de la OMS y fuerza. Las de otros, si comparten |
 | Ranking | Público, por grupo y tu liga de la semana (hasta 12 personas de ritmo parecido); semana, mes, año o total; por calorías, minutos o días. Muestra quién subió y cuánto falta para pasar al de arriba |
 | Planes | Qué vas a hacer, qué día, a qué hora y en qué zona. Calendario por día y por persona, con filtros, botón para sumarse, enlace para compartir y para llevarlo al calendario del celular. Al terminar se carga con un toque. En el inicio, los de la comunidad con el atleta de quien propone y quiénes van |
 | Gente | Alias y atleta de todos, con buscador, qué deporte hacen y su próximo plan. Cada uno puede no figurar |
 | Entrenar | Biblioteca aparte: 22 ejercicios animados por músculo, con pasos, series, peso para empezar y cuándo subirlo; 5 rutinas con cronómetro de descanso; planes para correr 5 km, 10 km, media maratón y maratón. No suma al ranking |
+| Pasos | Se anotan los del celular o el reloj, o se estiman con las caminatas cargadas. Cuatro semanas en un gráfico, promedio y mejor día |
+| Recomendar MOVE | Mensaje listo que abre WhatsApp, con enlace propio. Es una meta de cinco estrellas, con insignias y ropa |
+| Comer bien | Un muro de recetas, productos, marcas, libros, emprendimientos e ideas. Se da me gusta, se comenta y se ordena de lo más a lo menos votado |
+| Primer vistazo | Cada pantalla muestra lo esencial; el resto, en desplegables con título y un dato |
 | Gratis e ideas | La portada y el pie dicen que no se cobra nada. Las ideas llegan por mail a la casilla de MOVE |
 | Mensajes | Aliento uno a uno entre quienes comparten grupo o plan. Se bloquea y se apaga |
 | Desafío de la semana | Un objetivo que el grupo cumple entre todos, distinto cada semana |
-| Grupos | Públicos o privados, con enlace y QR. Tipo grupo, empresa o colegio. Novedades, aplausos, total entre todos y quiénes se destacaron en la semana |
+| Grupos | Públicos o privados. Al crearlo se manda la invitación por WhatsApp: se elige el grupo o la persona y entran con el enlace. También con QR. Tipo grupo, empresa o colegio. Novedades, aplausos, total entre todos y quiénes se destacaron en la semana |
 | Empresas y colegios | Para quien creó el grupo: panel con totales desde 5 personas, informe de dos hojas, mensaje listo y afiche con QR. Para todos: pantalla grande que se actualiza sola |
 | Modos de un grupo | Competencia, equipo (todo se suma, sin puestos) o equipos que compiten (2 a 4, por promedio por persona). Total, promedio, objetivos cumplidos y qué dicen los estudios de moverse con otros |
 | Comunidad | Al lado del ranking público: lo que suman todos y el promedio por persona |
@@ -50,7 +54,7 @@ De quien camina diez minutos a quien entrena todos los días. Primero personas s
 | Fijar en el inicio | Guía según sea iPhone, Android o computadora |
 | Recordatorio | Un mail a las 18 h, solo si no cargó nada. Se apaga en Ajustes |
 | Datos propios | Exportar todo y eliminar la cuenta |
-| Administración | Personas (renombrar, suspender, eliminar), deportes, y registro de cambios |
+| Administración | Personas (renombrar, suspender, eliminar), deportes, lo avisado en el muro, y registro de cambios |
 | Moverse y comer bien | Gráficos que se tocan: minutos, pasos, plato, proteína, azúcar y agua, cada uno con su fuente |
 | Información | Cómo se calcula, bases y condiciones, privacidad |
 

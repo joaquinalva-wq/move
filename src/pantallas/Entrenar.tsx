@@ -129,7 +129,7 @@ function Descanso() {
 // ── Correr ──
 function Carreras() {
   const m = planEnMarcha()
-  return <section>{m && <A href={'/entrenar/' + m.id} className="carrera-tuya"><Figura pose="correr" sobre="naranja" /><span><b>{m.nombre}</b>{enQue(m)}</span><ArrowRight /></A>}
+  return <section>{m && <A href={'/entrenar/' + m.id} className="carrera-tuya"><Figura pose="correr" sobre="energia" /><span><b>{m.nombre}</b>{enQue(m)}</span><ArrowRight /></A>}
     <ul className="carreras">{CARRERAS.map((c, i) => <li key={c.id}><A href={'/entrenar/' + c.id} style={{ '--i': i } as any}><em>{c.corto.split(' ')[0]}<small>km</small></em><span><b>{c.nombre}</b><small>{c.para}</small><i>{c.semanas.length} semanas, {c.dias} salidas por semana</i></span><ArrowRight /></A></li>)}</ul></section>
 }
 const ultima = (x: (string | number)[]) => Number(x[x.length - 1])

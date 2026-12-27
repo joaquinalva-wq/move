@@ -74,17 +74,17 @@ function Fiesta({ r, cerrar }: { r: Resultado; cerrar: () => void }) {
   return <dialog ref={d} className={'fiesta ' + clase} aria-label={titulo} onCancel={e => { e.preventDefault(); cerrar() }} onClick={e => { if (e.target === d.current && clase === 'suma') cerrar() }}>
     <div className="fiesta-dentro">
       {clase === 'suma' ? <>
-        <div className="suma-tapa"><Gigante valor={r.ganado} desde={0} antes="+" max={150} /><Entra pose={pose} n={3} sobre="naranja" /></div>
+        <div className="suma-tapa"><Gigante valor={r.ganado} desde={0} antes="+" max={150} /><Entra pose={pose} n={3} sobre="energia" /></div>
         <h2>{titulo}</h2>
       </> : clase === 'nivel' ? <>
         <p className="nivel-numero" aria-hidden="true">{n.orden}</p>
         <Entra pose={pose} n={5} sobre="negro" ropa={puesta ? ropa?.id : undefined} />
         <div className="nivel-nombre"><h2>{n.nombre}</h2><p>{n.lema}</p></div>
       </> : <>
-        {logro === 'racha' ? <div className="logro-racha" aria-hidden="true">{Array.from({ length: Math.min(7, r.racha) }, (_, i) => <span key={i} style={{ '--i': i } as any}><Cuadro pose="correr" i={i * 3} sobre="naranja" /></span>)}</div>
-          : logro === 'record' ? <><Entra pose={pose} n={5} sobre="naranja" /><div className="logro-record"><p><span>Tu mejor semana hasta hoy</span><i style={{ '--v': r.record![0] / r.record![1] } as any} /><b>{fmt(r.record![0])}</b></p><p><span>Esta</span><i style={{ '--v': 1 } as any} /><b>{fmt(r.record![1])}</b></p></div></>
-          : logro === 'marca' ? <><Entra pose={pose} n={5} sobre="naranja" /><div className="logro-record"><p><span>Tu récord anterior</span><i style={{ '--v': marca.antes / marca.valor } as any} /><b>{dice(marca, marca.antes)}</b></p><p><span>Ahora</span><i style={{ '--v': 1 } as any} /><b>{dice(marca, marca.valor)}</b></p></div></>
-          : logro === 'meta' ? <><Entra pose={pose} n={5} sobre="naranja" />{r.metas.map((m, i) => <Estrellas key={i} n={m.estrellas} />)}</>
+        {logro === 'racha' ? <div className="logro-racha" aria-hidden="true">{Array.from({ length: Math.min(7, r.racha) }, (_, i) => <span key={i} style={{ '--i': i } as any}><Cuadro pose="correr" i={i * 3} sobre="energia" /></span>)}</div>
+          : logro === 'record' ? <><Entra pose={pose} n={5} sobre="energia" /><div className="logro-record"><p><span>Tu mejor semana hasta hoy</span><i style={{ '--v': r.record![0] / r.record![1] } as any} /><b>{fmt(r.record![0])}</b></p><p><span>Esta</span><i style={{ '--v': 1 } as any} /><b>{fmt(r.record![1])}</b></p></div></>
+          : logro === 'marca' ? <><Entra pose={pose} n={5} sobre="energia" /><div className="logro-record"><p><span>Tu récord anterior</span><i style={{ '--v': marca.antes / marca.valor } as any} /><b>{dice(marca, marca.antes)}</b></p><p><span>Ahora</span><i style={{ '--v': 1 } as any} /><b>{dice(marca, marca.valor)}</b></p></div></>
+          : logro === 'meta' ? <><Entra pose={pose} n={5} sobre="energia" />{r.metas.map((m, i) => <Estrellas key={i} n={m.estrellas} />)}</>
           : <div className="logro-insignia"><Insignia id={r.insignias[0].id} /></div>}
         <h2>{titulo}</h2>
         {logro === 'insignia' && <p>{r.insignias[0].detalle}</p>}

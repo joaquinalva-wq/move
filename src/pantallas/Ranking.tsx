@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ArrowRight, ChevronDown, ChevronUp } from 'lucide-react'
 import { useDatos } from '../datos'
 import { A } from '../ruta'
-import { Avatar, Elegir, Esperando, Fallo, fmt, plural, UN, Vacio } from '../comunes'
+import { Avatar, Desplegable, Elegir, Esperando, Fallo, fmt, plural, UN, Vacio } from '../comunes'
 import { Cuadro, Figura, type Look } from '../Figura'
 import { useYo } from '../Adentro'
 import { useNueva } from '../comunidad'
@@ -33,8 +33,8 @@ export function Tabla({ grupo }: { grupo: string | null }) {
   return <div className="tabla">
     <div className="filtros"><Elegir etiqueta="Período" valor={p} cambiar={setP} opciones={[{ id: 'semana', nombre: 'Semana' }, { id: 'mes', nombre: 'Mes' }, { id: 'anio', nombre: 'Año' }, { id: 'siempre', nombre: 'Siempre' }]} />
       <Elegir etiqueta="Ordenar por" clase="chicos" valor={m} cambiar={setM} opciones={[{ id: 'kcal', nombre: 'Calorías' }, { id: 'dias', nombre: 'Días' }, { id: 'minutos', nombre: 'Minutos' }]} /></div>
-    {m === 'kcal' && <p className="nota">Se cuenta como si todos pesaran 70 kg, para que nadie tenga ventaja por su peso. <A href="/metodo#energia">Cómo se calcula</A></p>}
     {!d ? error ? <Fallo error={error} recargar={recargar} /> : <Esperando texto="Contando…" /> : <Lugares d={d} m={m} p={p} />}
+    <div className="desplegables"><Desplegable id="ranking" titulo="Cómo se cuenta" dato="Igual para todos"><p>Las calorías se cuentan como si todos pesaran 70 kg, para que nadie tenga ventaja por su peso. Salir primero no da premio: las estrellas y las insignias son por cumplir objetivos.</p><A href="/metodo#energia" className="b b-suave">Ver el método<ArrowRight /></A></Desplegable></div>
   </div>
 }
 function Lugares({ d, m, p, liga }: { d: Puestos; m: M; p: string; liga?: boolean }) {

@@ -22,7 +22,7 @@ export default function Ideas() {
         <ul className="gratis-lista">
           <li><b>No se paga nada</b><p>Ni para entrar, ni para armar un grupo, ni para ver una rutina. No hay versión paga ni compras adentro.</p></li>
           <li><b>Todo se gana moviéndose</b><p>La ropa, los peinados y los escenarios del atleta se desbloquean con actividad. No se venden.</p></li>
-          <li><b>Sin publicidad</b><p>No mostramos anuncios y no vendemos tus datos. <A href="/privacidad">Qué guardamos y quién lo ve</A>.</p></li>
+          <li><b>Sin publicidad</b><p>No mostramos anuncios y no vendemos tus datos. Las marcas del muro de alimentación las recomiendan las personas: nadie paga por aparecer. <A href="/privacidad">Qué guardamos y quién lo ve</A>.</p></li>
         </ul>
         <section className="buzon"><h2>¿Se te ocurre algo?</h2><p>{MARCA.nombre} se arma con lo que cuenta la gente que la usa. Si tenés una idea para sumar, o algo no te anduvo, mandala.</p>
           <Elegir etiqueta="Qué nos querés contar" valor={tipo} opciones={TIPOS} cambiar={v => { setTipo(v); setAbierto(false) }} />

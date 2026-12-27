@@ -24,6 +24,12 @@ Los límites de velocidad son los más bajos de cada fila del Compendio, pasados
 
 Se usan el deporte, la duración y la distancia, con los mismos escalones de arriba. En los deportes sin distancia, Garmin aporta la intensidad según las pulsaciones: **fuerte** si al menos la mitad del tiempo fue vigoroso, **media** si al menos la mitad fue moderado o vigoroso, **suave** si no. Ese corte es una regla de MOVE sobre los minutos de intensidad que calcula el reloj (si no vienen, zona 3 como moderado y 4 y 5 como vigoroso). Sin pulsaciones se toma la opción habitual; con el archivo, la persona puede cambiarla antes de guardar. Las calorías del reloj no se importan: MOVE calcula las suyas igual para todos.
 
+## Pasos
+
+- **Lo anotado manda:** el número del celular o del reloj, que la persona copia. Una web no puede leer ese contador.
+- **Lo estimado es un piso:** minutos de caminata o senderismo × 100 y de corrida × 130. Son los umbrales de cadencia de Tudor-Locke: 100 pasos por minuto es una caminata moderada y 130, el comienzo de lo vigoroso. No incluye lo que se camina sin cargar.
+- **La referencia, 7.000 por día,** sale de Ding y otros, 2025. Es una comparación entre poblaciones, no una meta obligatoria.
+
 ## Semana según la OMS
 
 Recomendación para adultos: 150 a 300 minutos de actividad aeróbica moderada, o 75 a 150 de vigorosa, más fuerza dos o más días.
@@ -45,6 +51,7 @@ Recomendación para adultos: 150 a 300 minutos de actividad aeróbica moderada, 
 | [OMS, actividad física](https://www.who.int/news-room/fact-sheets/detail/physical-activity) | Recomendaciones semanales |
 | [OMS, alimentación saludable](https://www.who.int/news-room/fact-sheets/detail/healthy-diet) | Frutas y verduras, azúcar, sal, integrales |
 | [Ding y otros, Lancet Public Health 2025](https://pubmed.ncbi.nlm.nih.gov/40713949/) | 7.000 pasos por día frente a 2.000: 47 % menos mortalidad total, 38 % menos demencia, 25 % menos enfermedad cardiovascular, 22 % menos síntomas de depresión, 14 % menos diabetes tipo 2 |
+| [Tudor-Locke y otros, BJSM 2018](https://pmc.ncbi.nlm.nih.gov/articles/PMC6029645/) | 100 pasos por minuto como caminata moderada y 130 como comienzo de lo vigoroso |
 | [Ding y otros, BJSM 2022](https://pubmed.ncbi.nlm.nih.gov/35811091/). 346.627 personas | Actividad y alimentación juntas: una no compensa la otra |
 | [Buffey y otros, Sports Medicine 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9325803/) | Cortar el tiempo sentado con caminatas cortas y la glucosa después de comer |
 | [ISSN, proteína 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5477153/) y [horarios](https://pmc.ncbi.nlm.nih.gov/articles/PMC5596471/) | 20 a 40 g de proteína por comida, cada 3 o 4 horas, en quien entrena |

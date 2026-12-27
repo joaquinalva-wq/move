@@ -147,7 +147,7 @@ function enviar_(p) {
       '<p style="margin:0 0 12px;font-size:22px;font-weight:bold">Hola, ' + limpiar_(p.alias) + '</p>' +
       '<p style="margin:0 0 12px;font-size:17px;line-height:1.5">' + m.texto + '</p>' +
       (racha ? '<p style="margin:0 0 12px;font-size:17px;font-weight:bold">' + racha + '</p>' : '') +
-      '<p style="margin:24px 0 0"><a href="' + CONFIG.SITIO + '/?ir=cargar" style="display:inline-block;background:#FF5200;color:#0B0B0C;padding:15px 28px;border-radius:99px;font-size:17px;font-weight:bold;text-decoration:none">Cargar y sumar calorías</a></p></div>' +
+      '<p style="margin:24px 0 0"><a href="' + CONFIG.SITIO + '/?ir=cargar" style="display:inline-block;background:#6D28FF;color:#FFFFFF;padding:15px 28px;border-radius:99px;font-size:17px;font-weight:bold;text-decoration:none">Cargar y sumar calorías</a></p></div>' +
       '<p style="max-width:440px;margin:16px auto 0;font-size:13px;color:#626266;text-align:center">Calorías activas, contadas con 70 kg como en el ranking.<br>Te avisamos una vez por día, solo si no cargaste nada. <a href="' + CONFIG.SITIO + '/?ir=ajustes" style="color:#0B0B0C">No recibir más</a></p></div>',
   })
 }

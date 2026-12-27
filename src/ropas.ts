@@ -1,3 +1,4 @@
+// Los nombres internos 'naranja' y 'violeta' vienen de la primera paleta y quedaron guardados en la base: hoy se ven violeta y naranja.
 /** Cómo se ve todo lo que el atleta puede tener. Qué existe y cómo se desbloquea lo dice la base (`app.premios`); una prueba controla que
  *  cada cosa de esa lista tenga acá su color o su dibujo. */
 export interface Ropa { id: string; nombre: string; color: string
@@ -6,22 +7,24 @@ export interface Ropa { id: string; nombre: string; color: string
   /** Fondos sobre los que no se despega: ahí se pone una lisa blanca o negra. */
   choca: string[] }
 export const ROPAS: Ropa[] = [
-  { id: 'naranja', nombre: 'Naranja MOVE', color: '#ff5200', choca: ['naranja', 'indigo', 'rosa', 'celeste', 'oro', 'verde'] },
+  { id: 'naranja', nombre: 'Violeta MOVE', color: '#6d28ff', choca: ['energia', 'negro', 'indigo', 'rosa', 'verde'] },
   { id: 'blanca', nombre: 'Blanca', color: '#ffffff', choca: ['celeste', 'oro'] },
-  { id: 'roja', nombre: 'Roja', color: '#d6202a', choca: ['naranja', 'rosa', 'indigo', 'verde', 'negro'] },
+  { id: 'roja', nombre: 'Roja', color: '#d6202a', choca: ['energia', 'rosa', 'indigo', 'verde', 'negro'] },
   { id: 'negra', nombre: 'Negra', color: '#161617', choca: ['negro'] },
-  { id: 'rosa', nombre: 'Rosa', color: '#ff4f9a', choca: ['rosa', 'naranja', 'celeste', 'oro'] },
-  { id: 'azul', nombre: 'Azul', color: '#1746ff', choca: ['indigo', 'negro', 'verde', 'rosa'] },
+  { id: 'rosa', nombre: 'Rosa', color: '#ff4f9a', choca: ['rosa', 'celeste', 'oro'] },
+  { id: 'azul', nombre: 'Azul', color: '#1746ff', choca: ['energia', 'indigo', 'negro', 'verde', 'rosa'] },
   { id: 'lima', nombre: 'Lima', color: '#b8e000', choca: ['oro', 'celeste'] },
-  { id: 'violeta', nombre: 'Violeta', color: '#6b2fd6', choca: ['indigo', 'negro', 'rosa', 'verde'] },
-  { id: 'verde', nombre: 'Verde', color: '#00a35e', choca: ['verde', 'indigo', 'rosa'] },
+  { id: 'violeta', nombre: 'Naranja', color: '#ff5200', choca: ['rosa', 'oro'] },
+  { id: 'cielo', nombre: 'Celeste', color: '#5cc8ff', choca: ['celeste'] },
+  { id: 'verde', nombre: 'Verde', color: '#00a35e', choca: ['energia', 'verde', 'indigo', 'rosa'] },
   { id: 'cebra', nombre: 'Negra y blanca', color: '#161617', otro: '#ffffff', choca: [] },
   { id: 'argentina', nombre: 'Celeste y blanca', color: '#6cc6ff', otro: '#ffffff', choca: ['celeste'] },
   { id: 'tigre', nombre: 'Naranja y negra', color: '#ff5200', otro: '#161617', diagonal: true, choca: [] },
+  { id: 'noche', nombre: 'Violeta y negra', color: '#6d28ff', otro: '#161617', diagonal: true, choca: ['energia', 'negro', 'indigo'] },
   { id: 'oro', nombre: 'Dorada', color: '#ffc800', choca: ['oro'] },
 ]
 export const PIELES = ['#f3cdb0', '#e0ac86', '#c98a62', '#a4683f', '#7a4a2c', '#4c2d1e']
-export const TINTES: Record<string, string> = { negro: '#1a1614', oscuro: '#4a2c1a', castano: '#8a5a2e', rubio: '#d9b06a', colorado: '#b5481f', cano: '#b9b9be', azul: '#2f6bff', rosa: '#ff6fae', verde: '#2fbf71', violeta: '#8a4dff', platino: '#f1ead8' }
+export const TINTES: Record<string, string> = { negro: '#1a1614', oscuro: '#4a2c1a', castano: '#8a5a2e', rubio: '#d9b06a', colorado: '#b5481f', cano: '#b9b9be', azul: '#2f6bff', rosa: '#ff6fae', verde: '#2fbf71', celeste: '#4fc3ff', violeta: '#8a4dff', platino: '#f1ead8' }
 /** En el orden de las imágenes: -x1, -x2… */
 export const ACCESORIOS = ['lentes', 'gorra', 'auriculares', 'medalla'] as const
 export const FONDOS = ['liso', 'pista', 'cancha', 'cerro', 'ciudad', 'playa', 'estadio'] as const
@@ -31,7 +34,9 @@ const lisa = (fondo: string) => fondo === 'celeste' || fondo === 'oro' ? 'negra'
 /** La ropa que corresponde sobre un fondo: la de la persona si se ve bien, o una lisa. */
 export function ropaSobre(ropa = 'naranja', fondo = 'blanco') {
   const r = ROPAS.find(x => x.id === ropa) ?? ROPAS[0]
-  return r.choca.includes(fondo) ? ROPAS.find(x => x.id === lisa(fondo))! : r
+  // La de la casa, sobre violeta o negro, se cambia por la celeste: son los dos colores de MOVE.
+  const otra = r.id === 'naranja' && (fondo === 'energia' || fondo === 'negro') ? 'cielo' : lisa(fondo)
+  return r.choca.includes(fondo) ? ROPAS.find(x => x.id === otra)! : r
 }
 export const ropaDe = (id: string) => ROPAS.find(x => x.id === id) ?? ROPAS[0]
 

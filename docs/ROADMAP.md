@@ -4,6 +4,7 @@
 - [x] Supabase real, ingreso con código y con Google, y recordatorio por mail.
 - [x] Actualizaciones de la base 0005 a 0009.
 - [x] Actualizaciones de la base 0010 (modos de grupo y comunidad) y 0011 (desbloqueos, horario del aviso y gente): instaladas por el dueño el 26 de diciembre de 2026.
+- [ ] Actualización de la base 0012 (pasos, recomendar y muro).
 - [x] Script de Google vuelto a pegar, con el permiso de Drive (parte H): el dueño lo confirmó el 26 de diciembre de 2026.
 - [ ] Confirmar los avisos en un Android y en un iPhone reales.
 - [ ] Que alguien con Garmin lo conecte (parte K): se probó con respuestas simuladas, falta con una clave real.
@@ -22,6 +23,9 @@
 - [x] **Desbloqueos** para el atleta, con aviso, y un dibujo que mejora con cada nivel.
 - [x] **Gente:** alias y atleta de todos.
 - [x] **Entrenar:** ejercicios animados, rutinas y planes para correr.
+- [x] **Pasos**, **recomendar MOVE** por WhatsApp y **muro de alimentación**.
+- [x] Violeta y negro, gráficos nuevos y desplegables.
+- [ ] Avisar al autor cuando comentan lo que publicó.
 - [x] Planes con filtros, al calendario del celular y para cargar con un toque lo que ya hiciste.
 
 ## 3. Después del piloto
@@ -38,6 +42,9 @@
 - El panel permite activar, desactivar y renombrar deportes, pero no crear: cada uno necesita sus valores MET oficiales. Se agregan en una migración.
 - Avisos al celular: hasta 300 cada diez minutos con Apps Script, y pueden demorar ese tiempo en salir. En iPhone, solo con la app fijada en el inicio.
 - La copia de respaldo sale en una sola consulta, y Supabase corta a los 3 segundos las que se hacen sin cuenta. Alcanza de sobra para el piloto; con miles de personas hay que partirla.
+- Los pasos no se leen solos: ni iPhone ni Android se los dan a una web. Hace falta una aplicación de las tiendas.
+- WhatsApp no informa si un mensaje se envió, ni deja que MOVE elija el grupo: lo elige la persona.
+- El muro no admite fotos: guardarlas y moderarlas pide otro servicio.
 - Las frases son 24 y después se repiten.
 - Hasta 100 recordatorios por día con Gmail gratuito. Con más usuarios hace falta un servicio de envío.
 - Sin conexión se puede cargar, pero no ver lo de otros. Lo cargado espera en ese dispositivo: si se borran los datos del navegador antes de que vuelva la señal, se pierde.
