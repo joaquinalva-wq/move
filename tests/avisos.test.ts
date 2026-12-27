@@ -135,7 +135,7 @@ test('Respaldo: exige la clave, incluye cada tabla o dice por qué no, y se pued
   const { db, como, cargar, ana, caro, juli, escribir, plan, hoy } = await lista()
   await cargar(ana, 'correr', 'medio', 40); await cargar(caro, 'yoga', 'suave', 60, -2); await cargar(juli, 'bici', 'suave', 90, -1)
   await como(ana, 'actualizar_perfil', { p_cambios: { peso_kg: 61.5 } })
-  await como(ana, 'fijar_meta', { p_periodo: 'semana', p_inicio: hoy, p_tipo: 'dias', p_objetivo: 3, p_repetir: true })
+  await como(ana, 'fijar_meta', { p_periodo: 'semana', p_inicio: hoy, p_tipo: 'minutos', p_objetivo: 300, p_repetir: true })
   await plan(ana, 600, [caro]); await escribir(caro)
   await assert.rejects(como(null, 'respaldo', { p_clave: 'x'.repeat(64) }), /No autorizado/)
   await assert.rejects(como(ana, 'respaldo', { p_clave: CLAVE }), /permission denied/)

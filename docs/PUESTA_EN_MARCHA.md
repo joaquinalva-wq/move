@@ -135,7 +135,9 @@ En Supabase:
 
 ### Si a alguien no le llega el código
 
-Mirá quién figura como remitente en un mail que sí haya llegado:
+**Lo más común es que esté en Spam**: así pasó el 27 de diciembre de 2026, con el SMTP bien configurado. La casilla de MOVE es nueva y Gmail todavía no la conoce. Marcar **No es spam** lo arregla para esa persona, y la pantalla del código ya lo avisa. La solución de fondo es mandar desde un dominio propio ([parte L](#l-después-del-piloto-repositorio-privado)).
+
+Si tampoco está ahí, mirá quién figura como remitente en un mail que sí haya llegado:
 
 - **Termina en `supabase.io` o `supabase.co`:** el SMTP propio está apagado. Así, Supabase solo le manda mails a quienes son parte de tu proyecto, o sea a vos. Volvé al punto 2, activalo y guardá.
 - **Es la casilla de MOVE:** el SMTP está prendido. Seguí con esta lista, en orden:

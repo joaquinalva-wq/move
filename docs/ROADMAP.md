@@ -4,8 +4,9 @@
 - [x] Supabase real, ingreso con código y con Google, y recordatorio por mail.
 - [x] Actualizaciones de la base 0005 a 0009.
 - [x] Actualizaciones de la base 0010 (modos de grupo y comunidad) y 0011 (desbloqueos, horario del aviso y gente): instaladas por el dueño el 26 de diciembre de 2026.
-- [ ] Actualización de la base 0012 (pasos, recomendar y muro de alimentación) y 0013 (muro de grupo, aliento, deportes y calorías por mes y año).
-- [ ] Que el código por mail le llegue a alguien que nunca entró ([qué revisar](PUESTA_EN_MARCHA.md#si-a-alguien-no-le-llega-el-código)).
+- [x] Actualización de la base 0012 (pasos, recomendar y muro de alimentación) y 0013 (muro de grupo, aliento, deportes y calorías por mes y año): instaladas por el dueño el 27 de diciembre de 2026.
+- [x] El código por mail le llega a alguien que nunca entró, aunque Gmail lo manda a Spam. La pantalla lo avisa ([qué revisar](PUESTA_EN_MARCHA.md#si-a-alguien-no-le-llega-el-código)).
+- [ ] Que no caiga en Spam: mandar los mails desde un dominio propio.
 - [x] Script de Google vuelto a pegar, con el permiso de Drive (parte H): el dueño lo confirmó el 26 de diciembre de 2026.
 - [ ] Confirmar los avisos en un Android y en un iPhone reales.
 - [ ] Que alguien con Garmin lo conecte (parte K): se probó con respuestas simuladas, falta con una clave real.

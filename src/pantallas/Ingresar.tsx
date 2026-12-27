@@ -55,12 +55,13 @@ export function Ingresar({ codigo: invitacion, plan }: { codigo?: string; plan?:
       <QueEs />
     </> : <>
       <h1>Revisá tu mail</h1><p>Mandamos un código a <b>{email.trim()}</b>. El asunto empieza con <b>Tu código para entrar</b>.</p>
+      <div className="aviso-navegador"><p><b>¿No está en Recibidos? Buscalo en Spam</b> o correo no deseado: suele caer ahí la primera vez. Marcalo como <b>No es spam</b> y los próximos te llegan bien.</p></div>
       <form className="apilar" onSubmit={e => e.preventDefault()}>
         <label className="campo"><span>Código</span><input className="codigo" autoFocus inputMode="numeric" autoComplete="one-time-code" maxLength={8} value={codigo} onChange={e => setCodigo(e.target.value.replace(/\D/g, ''))} /></label>
         <Boton type="submit" className="b-grande" disabled={codigo.length < 6} hacer={async () => (await motorDatos()).validarCodigo!(email.trim(), codigo)}>Entrar</Boton>
       </form>
       <div className="fila"><Boton tipo="texto" onClick={() => { setPedido(false); setCodigo('') }}><ArrowLeft />Cambiar mail</Boton><Boton tipo="texto" disabled={espera > 0} hacer={async () => { await pedir(); avisar('Te mandamos otro código') }}>{espera > 0 ? `Mandar otro en ${espera} s` : 'Mandar otro'}</Boton></div>
-      <section className="no-llega"><h2>¿No te llegó?</h2><p>Puede tardar un minuto. Mirá en <b>Spam</b> o correo no deseado{gmail && <>, y en la pestaña <b>Promociones</b></>}. Si pediste más de uno, vale el último.</p>
+      <section className="no-llega"><h2>¿No te llegó?</h2><p>Puede tardar un minuto.{gmail && <> Mirá también en la pestaña <b>Promociones</b>.</>} Si pediste más de uno, vale el último.</p>
         {!encerrada && <Boton tipo="suave" hacer={google}>{gmail ? 'Entrar con Google, sin código' : 'Entrar con Google'}</Boton>}</section>
     </>}
   </Marco>
