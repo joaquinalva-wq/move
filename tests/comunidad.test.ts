@@ -109,7 +109,9 @@ test('mensajes: solo entre conocidos, con bloqueo y sin insistir', async () => {
   assert.equal((await di(a, b)).mensajes[0].mio, true)
   assert.equal((await como(b, 'comunidad')).sin_leer, 1)
   assert.equal((await como(b, 'mensajes')).charlas[0].alias, 'Ana')
-  await assert.rejects(como(x, 'charla', { p_persona: a }), /comparten/)
+  // quien no comparte nada abre la charla solo para alentar: vacía y sin texto libre; y si no quiere aparecer, ni eso
+  const ajena = await como(x, 'charla', { p_persona: a }); assert.deepEqual([ajena.puedo, ajena.aliento, ajena.mensajes.length], [false, true, 0]); await assert.rejects(di(x, a), /No podés escribirle/)
+  await como(a, 'actualizar_perfil', { p_cambios: { visible: false, en_ranking: false } }); await assert.rejects(como(x, 'charla', { p_persona: a }), /comparten/); await como(a, 'actualizar_perfil', { p_cambios: { visible: true, en_ranking: true } })
   assert.equal((await como(b, 'charla', { p_persona: a })).mensajes[0].texto, '¡Vamos!')
   assert.equal((await como(b, 'comunidad')).sin_leer, 0)
   assert.equal((await como(a, 'charla', { p_persona: b })).mensajes[0].leido, true)

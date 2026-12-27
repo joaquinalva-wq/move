@@ -60,7 +60,7 @@ function Entrada({ dentro }: { dentro: boolean }) {
 }
 
 const PASOS = [
-  { pose: 'raqueta', titulo: 'Contás qué hiciste', texto: 'Elegís entre 50 actividades, ponés los minutos y listo. Vale el partido del martes y vale la caminata al súper.' },
+  { pose: 'raqueta', titulo: 'Contás qué hiciste', texto: 'Elegís entre 64 actividades, ponés los minutos y listo. Vale el partido del martes y vale la caminata al súper.' },
   { pose: 'salto', titulo: 'Se convierte en calorías', texto: `5 km en 30 minutos son ${kcalDe(MET_5K, 30)}. Con lo que sumás subís de nivel, y no se pierde.` },
   { pose: 'baile', titulo: 'Con alguien cuesta menos faltar', texto: 'Publicás cuándo y dónde vas a moverte y quien quiera se suma. O armás tu grupo y lo mandás por WhatsApp.' },
   { pose: 'trepar', titulo: 'Te ponés metas', texto: 'Cuanto más exigente la meta, más estrellas cuando la cumplís. Si no llegás, no perdés nada: empezás otra.' },

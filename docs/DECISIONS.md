@@ -97,3 +97,8 @@
 | 93 | Los pasos los ve solo cada uno | No hacen falta para competir y son un dato más de la vida de alguien |
 | 94 | El muro de alimentación se ordena por me gusta, con la opción de ver lo más nuevo | Pedido del dueño. Sin esa opción, lo recién publicado no lo vería nadie |
 | 95 | El muro va sin fotos y se oculta solo con tres avisos | Guardar y revisar fotos pide otro servicio y a alguien mirando todos los días. Tres personas distintas alcanzan para frenar algo hasta que se revise |
+| 96 | Cada grupo tiene su muro con lo que carga su gente, con me gusta y comentarios, y es lo primero que se ve | Pedido del dueño: "para motivarse o festejarse". Lo lee y lo escribe solo quien está en el grupo; en la parte pública no hay comentarios |
+| 97 | Cualquiera puede alentar a cualquiera, pero con frases ya escritas y una por día | Pedido del dueño. Entre desconocidos, el texto libre abre la puerta a molestar. Para escribirse hay que compartir un grupo o un plan, y se apaga en Ajustes |
+| 98 | El Inicio muestra un solo número grande, y se elige: hoy, semana, mes o año | Pedido del dueño: no se entendía qué era de hoy y qué de la semana. El número siempre dice de qué días es |
+| 99 | Quien escribe un Gmail ve primero la entrada con Google | Es la misma cuenta y no depende de que llegue ningún mail |
+| 100 | 14 deportes más y un buscador que entiende otras palabras | Pedido del dueño. El tenis ya estaba y no se encontraba: el problema era la lista larga |

@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
-import { ArrowRight, Check, Flame, Hand, Trash2, Watch, X } from 'lucide-react'
+import { ArrowRight, Check, Flame, Heart, MessageCircle, Trash2, Watch, X } from 'lucide-react'
 import { hacer, useDatos } from '../datos'
 import { useYo, type Perfil } from '../Adentro'
 import { textoDesafio, useComunidad, useNueva, type Desafio, type Resumen, type ResumenMes } from '../comunidad'
 import { momento } from '../momento'
 import { A, ir } from '../ruta'
-import { avisar, Avatar, Boton, cuando, Desplegable, Esperando, Fallo, fecha, fmt, Gigante, guardado, horas, plural, sumarDias, UN } from '../comunes'
-import { Cuadro, Figura, Icono, poseDe, precalentar } from '../Figura'
+import { avisar, Avatar, Boton, cuando, Desplegable, Esperando, Fallo, fecha, fmt, guardado, horas, plural, sumarDias, UN } from '../comunes'
+import { Figura, Icono, poseDe, precalentar } from '../Figura'
 import { Aros, Mosaico, type Aro } from '../graficos'
 import { cargar } from '../pendientes'
 import { kcalDe, type Medible, type Medida, type Reglas } from '../reglas'
@@ -18,6 +18,7 @@ import { Frases } from './Frases'
 import { comoFue, metDe } from './Intensidad'
 import type { TMeta } from './Metas'
 import type { TPrograma } from './Programa'
+import { TusCalorias } from './TusCalorias'
 import { Pendientes } from './Pendientes'
 import { empieza } from '../comunidad'
 import { ArmarPlan, ProximosPlanes } from './PlanFila'
@@ -27,12 +28,14 @@ import { PrimerosPasos } from './PrimerosPasos'
 import { avance, proximos, Siguiente, usePremios } from '../premios'
 
 export interface Actividad { id: string; deporte: string; nombre: string; pose: string; esfuerzo: string; minutos: number; fecha: string; met: number; kcal: number; kcal_brutas: number; xp: number; juntos: boolean; partido: string | null; dato?: number | null; medida?: Medida | null; opcion?: string | null }
-export interface Catalogo { deportes: (Medible & { id: string; nombre: string; categoria: string; pose: string; aerobico: boolean; fuerza: boolean; aproximado: boolean })[]; insignias: { id: string; nombre: string; detalle: string; forma: number }[]; reglas: Reglas; niveles: { orden: number; nombre: string; lema: string; desde: number }[] }
+export interface Catalogo { deportes: (Medible & { id: string; nombre: string; categoria: string; pose: string; aerobico: boolean; fuerza: boolean; aproximado: boolean; /** Otros nombres con los que se la busca, desde la 0013. */ buscar?: string })[]; insignias: { id: string; nombre: string; detalle: string; forma: number }[]; reglas: Reglas; niveles: { orden: number; nombre: string; lema: string; desde: number }[] }
 export interface DatosInicio extends Perfil {
   hoy: string; xp_hoy: number; xp_semana: number; xp_pasada: number; xp_record: number; aplausos: { cantidad: number; de: string | null; personas: number }; grupos: number; semana: { fecha: string; xp: number; minutos: number; pose: string | null }[]
   salud: { equivalentes: number; dias_fuerza: number; minutos: number; kcal: number }; metas: TMeta[]; recientes: Actividad[]
   /** Desde la 0009. */
   programa?: TPrograma | null
+  /** Desde la 0013: lo que comentaron en los últimos siete días de lo que cargó. */
+  comentarios?: { cantidad: number; personas: number; de: string | null; grupo: string | null; actividad: string | null }
   habituales: { deporte: string; esfuerzo: string; minutos: number; dato?: number | null }[]; por_confirmar: { id: string; alias: string; color: string; pose: string; codigo: string; deporte: string; fecha: string; minutos: number }[]
 }
 
@@ -47,8 +50,6 @@ export default function Inicio() {
   const n = d.nivel, prog = n.hasta ? (d.xp - n.desde) / (n.hasta - n.desde) : 1
   const dep = (id: string) => cat.deportes.find(x => x.id === id)!
   const m = momento(d, cat.reglas, com, toca ? resumen : undefined, tocaMes ? delMes : undefined)
-  // El número grande responde "¿cómo vengo?": hoy, o la semana si hoy todavía no se movió. El total queda en la línea del nivel.
-  const [cuanto, que] = d.xp_hoy > 0 ? [d.xp_hoy, 'hoy'] : d.xp_semana > 0 ? [d.xp_semana, 'esta semana'] : [d.xp, d.xp > 0 ? 'en total' : 'por ahora']
   const hayPlanes = !!com?.planes.some(p => empieza(p) > Date.now()), corre = planEnMarcha(), consejo = consejoDeHoy(d, cat, com?.planes), e = d.salud.equivalentes, f = d.salud.dias_fuerza
   const aros: Aro[] = [{ nombre: 'Minutos', va: e, de: 150, valor: `${fmt(e)} de 150`, nota: 'Los que recomienda la OMS por semana', href: '/salud', color: 'var(--xpt)' },
     ...(yo.base ?? 0) >= 12 ? [{ nombre: 'Pasos de hoy', va: yo.pasos ?? 0, de: REFERENCIA, valor: yo.pasos ? fmt(yo.pasos) : 'Anotar', nota: `La referencia son ${fmt(REFERENCIA)} por día`, href: '/pasos', color: 'var(--cielo)' }] : [],
@@ -58,14 +59,7 @@ export default function Inicio() {
     <section className="marcador">
       <div className="marcador-dentro">
         <header><h1>Hola, {d.alias}</h1>{d.racha > 0 && <span className="racha"><Flame />{plural(d.racha, 'día', 'días')} de racha</span>}</header>
-        <div className="marcador-xp">
-          <div className="marcador-num"><Gigante valor={cuanto} /><p><b>{que}</b>{que === 'hoy' && d.xp_semana > d.xp_hoy && <span>{fmt(d.xp_semana)} esta semana</span>}</p></div>
-        </div>
-        <ul className="semana" role="img" aria-label={UN + ' por día: ' + d.semana.map(x => `${fecha(x.fecha, { weekday: 'long' })} ${x.xp}`).join(', ')}>
-          {d.semana.map((x, i) => <li key={x.fecha} className={(x.pose ? 'activo' : '') + (x.fecha === d.hoy ? ' hoy' : '') + (x.fecha > d.hoy ? ' falta' : '')}>
-            {x.fecha === d.hoy ? <Figura pose={x.pose ?? 'caminar'} sobre="energia" ritmo={x.pose ? 0.8 : 0.45} /> : <Cuadro pose={x.pose ?? 'caminar'} i={x.pose ? undefined : i * 3} sobre="energia" className={x.pose ? '' : 'apagado'} />}
-            <b>{x.xp > 0 ? x.xp : ' '}</b><small>{fecha(x.fecha, { weekday: 'narrow' })}</small></li>)}
-        </ul>
+        <TusCalorias d={d} />
         {m.href ? <A href={m.href} className="momento" key={m.texto}><div>{dicho}</div><ArrowRight /></A> : <div className="momento" key={m.texto}><div>{dicho}</div></div>}
         <div className="marcador-accion"><Boton onClick={() => ir('/cargar')}>Cargar actividad<ArrowRight /></Boton>
           <A href="/niveles" className="nivel-linea"><span className="marcador-nivel"><b>{n.nombre}, paso {n.paso} de 5<ArrowRight /></b>{n.hasta && <span>Faltan {fmt(n.hasta - d.xp)} para {n.siguiente}</span>}</span>
@@ -75,9 +69,10 @@ export default function Inicio() {
     <div className="inicio-cuerpo">
       <Pendientes />
       <SeVen />
-      {(!!com?.reloj.length || d.aplausos.cantidad > 0 || d.por_confirmar.length > 0) && <div className="inicio-novedades">
+      {(!!com?.reloj.length || d.aplausos.cantidad > 0 || !!d.comentarios?.cantidad || d.por_confirmar.length > 0) && <div className="inicio-novedades">
         {!!com?.reloj.length && <p className="te-aplauden"><Watch /><span><b>Llegó de tu reloj:</b> {com.reloj.map(a => `${a.nombre.toLowerCase()}, ${horas(a.minutos)} (+${fmt(a.xp)} ${UN})`).join('; ')}.</span></p>}
-        {d.aplausos.cantidad > 0 && <p className="te-aplauden"><Hand /><span><b>{d.aplausos.de}</b>{d.aplausos.personas > 1 && ` y ${plural(d.aplausos.personas - 1, 'persona', 'personas')} más`} {d.aplausos.personas > 1 ? 'aplaudieron' : 'aplaudió'} lo que hiciste esta semana.</span></p>}
+        {d.aplausos.cantidad > 0 && <p className="te-aplauden"><Heart /><span>A <b>{d.aplausos.de}</b>{d.aplausos.personas > 1 && ` y ${plural(d.aplausos.personas - 1, 'persona', 'personas')} más`} {d.aplausos.personas > 1 ? 'les' : 'le'} gustó lo que hiciste esta semana.</span></p>}
+        {!!d.comentarios?.cantidad && <A className="te-aplauden" href={`/grupo/${d.comentarios.grupo}/${d.comentarios.actividad}`}><MessageCircle /><span><b>{d.comentarios.de}</b>{d.comentarios.personas > 1 && ` y ${plural(d.comentarios.personas - 1, 'persona', 'personas')} más`} {d.comentarios.personas > 1 ? 'comentaron' : 'comentó'} lo que hiciste.</span><ArrowRight /></A>}
         {d.por_confirmar.map(p => <div className="confirmar" key={p.id + p.codigo}>
           <Avatar de={p} /><p><b>{p.alias}</b> dice que hizo {dep(p.deporte)?.nombre.toLowerCase()} con vos: {horas(p.minutos)}, {cuando(p.fecha, d.hoy).toLowerCase()}. ¿Estuvo?</p>
           <div><Boton tipo="xp" hacer={async () => { await hacer('responder_partido', { p_codigo: p.codigo, p_usuario: p.id, p_ok: true }); avisar(`Quedó como hecho con ${p.alias}`) }}><Check />Sí, juntos</Boton>
@@ -125,8 +120,8 @@ function PorGanar() {
 }
 /** Lo de la semana en tres renglones: la meta que sigue, el desafío del grupo y su plan de cuatro semanas. Lo de la OMS está en los aros. */
 function TuSemana({ d, desafio }: { d: DatosInicio; desafio?: Desafio }) {
-  const dif = d.xp_semana - d.xp_pasada, mejor = d.xp_record > 0 && d.xp_semana > d.xp_record, meta = d.metas.find(m => !m.cumplida) ?? d.metas[0], p = d.programa, s = p?.semana ?? 0, w = p && s > 0 && s < 5 ? p.semanas[s - 1] : null
-  const titulo = mejor ? 'Es tu mejor semana' : !d.xp_pasada ? 'Tu semana' : dif > 0 ? `+${fmt(dif)} ${UN} contra tu semana pasada` : dif === 0 ? 'Venís igual que la semana pasada' : `A ${fmt(-dif)} ${UN} de tu semana pasada`
+  const mejor = d.xp_record > 0 && d.xp_semana > d.xp_record, meta = d.metas.find(m => !m.cumplida) ?? d.metas[0], p = d.programa, s = p?.semana ?? 0, w = p && s > 0 && s < 5 ? p.semanas[s - 1] : null
+  const titulo = mejor ? 'Es tu mejor semana' : 'Tu semana'
   return <section className="tu-semana"><div className="titulo"><h2>{titulo}</h2>{d.recientes.length > 0 && <A href="/yo">Tu historial</A>}</div>
     <ul>
       {[meta].filter(m => !!m).map(m => <Avance key={m.id} href="/metas" nombre={'Meta ' + { semana: 'de la semana', mes: 'del mes', anio: 'del año' }[m.periodo]} va={m.progreso} de={m.objetivo} valor={m.tipo === 'dias' ? `${m.progreso} de ${m.objetivo} días` : `${horas(m.progreso)} de ${horas(m.objetivo)}`} nota={m.cumplida ? 'Cumplida' : `Vale ${plural(m.estrellas, 'estrella', 'estrellas')}`} />)}

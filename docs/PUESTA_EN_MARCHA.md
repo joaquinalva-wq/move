@@ -47,7 +47,7 @@ Se crea con la casilla nueva, así no toca ninguno de tus proyectos actuales.
 1. Abrí [instalar.sql](../supabase/instalar.sql) en GitHub y tocá el ícono **Copy raw file** (dos hojitas, arriba a la derecha del texto).
 2. En Supabase, menú de la izquierda, **SQL Editor**. Pegalo entero en una consulta nueva y tocá **Run**.
 3. Si avisa que hay operaciones destructivas o tablas sin RLS, confirmá: es esperable, el proyecto está vacío y la protección se activa en ese mismo archivo.
-4. **Comprobación:** abajo tiene que aparecer una fila con `deportes` **50** y `niveles` **7**.
+4. **Comprobación:** abajo tiene que aparecer una fila con `deportes` **64** y `niveles` **7**.
 
 > Es todo o nada: si da error, no queda nada a medio hacer. Copiá el mensaje y pasáselo a Claude.
 > Se corre **una sola vez**. No corras nada de la carpeta `supabase/local`: es solo para el modo prueba.
@@ -66,6 +66,7 @@ Se crea con la casilla nueva, así no toca ninguno de tus proyectos actuales.
 | [actualizar-0010.sql](../supabase/actualizar-0010.sql) | Modos de grupo (competencia, equipo y equipos que compiten) y la comunidad | En **Ranking** aparece **Comunidad** |
 | [actualizar-0011.sql](../supabase/actualizar-0011.sql) | Desbloqueos y etapas del atleta, el aviso del día a la hora que quieras, y la gente de MOVE | En **Juntos** aparece **Gente** |
 | [actualizar-0012.sql](../supabase/actualizar-0012.sql) | Pasos, recomendar MOVE y el muro de alimentación | En el Inicio aparece **Comer bien** |
+| [actualizar-0013.sql](../supabase/actualizar-0013.sql) | El muro de cada grupo, alentar a cualquiera, 14 deportes más y las calorías por mes y por año | Al abrir un grupo, lo primero es **Muro** |
 
 1. Abrí el archivo en GitHub y tocá **Copy raw file**.
 2. En Supabase, **SQL Editor**, consulta nueva: pegalo entero y tocá **Run**. Si avisa que hay operaciones destructivas, confirmá: cambia funciones, no borra ninguna actividad.
@@ -130,7 +131,22 @@ En Supabase:
 4. **Authentication > Sign In / Providers > Email**: que esté activado, y que el largo del código (**Email OTP length**) sea `6`.
 5. **Authentication > Rate Limits**: al activar el SMTP propio queda en 30 mails por hora. Subilo a `100`. Si vas a sumar un curso o una empresa entera a la vez, pediles que entren con Google.
 
-**Comprobación.** Entrá al sitio, pedí un código con un mail tuyo y completá el alias.
+**Comprobación.** Entrá al sitio, pedí un código con un mail tuyo y completá el alias. Después repetilo con un mail **que nunca haya entrado y que no sea el de tu cuenta de Supabase**: es la única prueba que vale para los demás.
+
+### Si a alguien no le llega el código
+
+Mirá quién figura como remitente en un mail que sí haya llegado:
+
+- **Termina en `supabase.io` o `supabase.co`:** el SMTP propio está apagado. Así, Supabase solo le manda mails a quienes son parte de tu proyecto, o sea a vos. Volvé al punto 2, activalo y guardá.
+- **Es la casilla de MOVE:** el SMTP está prendido. Seguí con esta lista, en orden:
+  1. **Authentication > Logs** (o **Logs > Auth**): pedí un código y mirá qué dice en ese minuto.
+     - `Email address not authorized`: el SMTP propio no quedó guardado. Punto 2.
+     - `535` o `Username and Password not accepted`: la contraseña de aplicación ya no sirve. Pasa si se cambió la clave de la casilla. Creá otra (parte A) y pegala en el punto 2.
+     - `rate limit`: se llegó al tope por hora. Punto 5.
+  2. Si no hay ningún error, el mail salió: buscalo en **Spam** y en **Promociones**, y en **Enviados** de la casilla de MOVE.
+  3. Si llega un enlace en vez de un código, falta la plantilla **Confirm sign up**, que es la del primer ingreso. Punto 3.
+
+Mientras tanto, cualquiera con Gmail puede entrar con Google: es la misma cuenta.
 
 ## F. Ingreso con Google
 

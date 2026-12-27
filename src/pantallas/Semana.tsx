@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { ArrowRight, Flame, Hand, Share2 } from 'lucide-react'
+import { ArrowRight, Flame, Heart, Share2 } from 'lucide-react'
 import { useDatos } from '../datos'
 import { useYo } from '../Adentro'
 import { useNueva, type Resumen } from '../comunidad'
@@ -27,7 +27,7 @@ export default function Semana() {
         <ol className="resumen-dias">{r.por_dia.map((m, i) => { const f = sumarDias(r.inicio, i); return <li key={f} className={m && i === mejor ? 'mejor' : ''} style={{ '--v': m / max, '--i': i } as any}><span><b>{m || ''}</b><i /></span><small aria-label={fecha(f, { weekday: 'long' }) + ', ' + plural(m, 'minuto', 'minutos')}>{fecha(f, { weekday: 'narrow' })}</small></li> })}</ol>
         <p className="nota">Minutos por día. En total, {horas(r.minutos)}. El {fecha(sumarDias(r.inicio, mejor), { weekday: 'long' })} fue el más movido.</p></section>
       <section><h2>Lo que hiciste</h2><ul className="lista">{r.deportes.map(d => <li key={d.id}><Icono pose={d.pose} /><span><b>{d.nombre}</b></span><em>{horas(d.minutos)}</em></li>)}</ul>
-        {r.aplausos > 0 && <p className="te-aplauden"><Hand /><span>Recibiste <b>{plural(r.aplausos, 'aplauso', 'aplausos')}</b>.</span></p>}</section>
+        {r.aplausos > 0 && <p className="te-aplauden"><Heart /><span>Recibiste <b>{fmt(r.aplausos)} me gusta</b>.</span></p>}</section>
       <div className="resumen-pie"><Boton tipo="xp" className="b-grande" hacer={() => compartirTarjeta({ numero: fmt(r.xp), unidad: UN, titulo: 'Mi semana en movimiento', detalle: `${plural(r.dias, 'día', 'días')}, ${horas(r.minutos)}`, pose: estrella?.pose ?? yo.pose, de: yo, alias: yo.alias })}><Share2 />Compartir mi semana</Boton>
         <A href="/metas" className="b b-suave b-grande">La meta de esta semana<ArrowRight /></A></div>
     </div>

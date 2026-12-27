@@ -11,7 +11,7 @@ test('los MET del catálogo son exactamente los del Compendio 2024', async () =>
   assert.ok(rows.length > 300)
   for (const r of rows) assert.equal(r.met, oficial[r.codigo]?.met, `${r.deporte} ${r.esfuerzo} ${r.codigo}`)
   const { deportes } = await como(null, 'catalogo')
-  assert.equal(deportes.length, 50)
+  assert.equal(deportes.length, 64)
   for (const d of deportes) {
     assert.ok(d.opciones.length, d.id)
     for (const o of d.opciones) assert.ok(o.texto && (d.opciones.length === 1 || o.detalle !== undefined), d.id)

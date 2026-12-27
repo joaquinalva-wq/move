@@ -5,6 +5,7 @@ import { A } from '../ruta'
 import { Avatar, Boton, cuando, fmt, horas, useContado } from '../comunes'
 import { Cuadro, type Look } from '../Figura'
 import { Destacados, type TDestacados } from '../Marcas'
+import { useYo } from '../Adentro'
 import { textoDesafio, useNueva, type Desafio } from '../comunidad'
 
 interface Novedad extends Look { id: string; alias: string; color: string; pose_deporte: string; actividad: string; deporte: string; minutos: number; fecha: string; soy_yo: boolean; aplausos: number; aplaudi: boolean }
@@ -31,17 +32,18 @@ function DelGrupo({ d }: { d: Desafio }) {
     <p>{d.cumplido ? 'Lo lograron. Queda como insignia de cada persona que aportó.' : 'Si llegan antes del domingo a la noche, cada persona que haya aportado gana la insignia Empuje de grupo.'} El lunes hay uno nuevo.</p>
   </section>
 }
+/** Con la base 13, lo que cargó cada uno está en el muro del grupo y no se repite acá. */
 export function Novedades({ grupo, desafio }: { grupo: string; desafio?: Desafio }) {
-  const nueva = useNueva(), { datos: d } = useDatos<Datos>('novedades', { p_grupo: grupo }), hoy = new Date().toLocaleDateString('sv'), [todas, setTodas] = useState(false)
+  const nueva = useNueva(), trece = (useYo().base ?? 0) >= 13, { datos: d } = useDatos<Datos>('novedades', { p_grupo: grupo }), hoy = new Date().toLocaleDateString('sv'), [todas, setTodas] = useState(false)
   if (!d) return null
   return <>{desafio ? <DelGrupo d={desafio} /> : <Juntos j={d.juntos} />}
     {d.destacados && <Destacados d={d.destacados} />}
-    <section className="novedades"><h2>Lo que pasó en el grupo</h2>
+    {!trece && <section className="novedades"><h2>Lo que pasó en el grupo</h2>
       {d.actividades.length ? <ul className="lista">{d.actividades.slice(0, todas ? undefined : 5).map(a => <li key={a.actividad}><Avatar de={a} pose={a.pose_deporte} />
         <span><b>{a.soy_yo ? 'Vos' : a.alias}</b><small>{a.deporte}, {horas(a.minutos)}. {cuando(a.fecha, hoy)}</small></span>
         {a.soy_yo ? a.aplausos > 0 && <span className="aplausos"><Hand />{a.aplausos}</span>
           : <>{nueva && <A href={'/mensajes/' + a.id} className="b b-texto solo-icono" aria-label={`Escribirle a ${a.alias}`}><MessageCircle /></A>}<Boton tipo="texto" className={'aplaudir' + (a.aplaudi ? ' si' : '')} aria-pressed={a.aplaudi} aria-label={`Aplaudir a ${a.alias}`} hacer={() => hacer('aplaudir', { p_actividad: a.actividad })}><Hand />{a.aplausos > 0 ? a.aplausos : <span className="dice">Aplaudir</span>}</Boton></>}</li>)}</ul>
         : <p>Cuando alguien cargue una actividad la vas a ver acá, y la podés aplaudir. <A href="/cargar">Arrancá vos</A>.</p>}
       {!todas && d.actividades.length > 5 && <Boton tipo="suave" onClick={() => setTodas(true)}>Ver todo lo que pasó</Boton>}
-    </section></>
+    </section>}</>
 }

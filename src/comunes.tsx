@@ -16,6 +16,8 @@ export const fecha = (iso: string, o: Intl.DateTimeFormatOptions = { weekday: 's
 /** Hoy en este dispositivo, AAAA-MM-DD. */
 export const hoyLocal = () => new Date().toLocaleDateString('sv')
 export const sumarDias = (iso: string, n: number) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10) }
+/** Hace cuánto pasó, a partir de la hora exacta. */
+export const hace = (t: string) => { const m = Math.max(0, (Date.now() - Date.parse(t)) / 6e4); return m < 1 ? 'recién' : m < 60 ? `hace ${Math.round(m)} min` : m < 1440 ? `hace ${Math.round(m / 60)} h` : m < 1440 * 7 ? `hace ${plural(Math.round(m / 1440), 'día', 'días')}` : fecha(new Date(t).toLocaleDateString('sv'), { day: 'numeric', month: 'long' }) }
 export const cuando = (iso: string, hoy: string) => iso === hoy ? 'Hoy' : iso === sumarDias(hoy, -1) ? 'Ayer' : fecha(iso, { weekday: 'long', day: 'numeric' })
 export const PERIODOS = { semana: 'Semana', mes: 'Mes', anio: 'Año' } as const
 export type Periodo = keyof typeof PERIODOS

@@ -10,9 +10,8 @@ import { animo, kcalDe } from '../reglas'
 import { claveDe, datoDe, leerReloj, type Traida } from '../reloj'
 import { celebrar } from './Celebracion'
 import { Intensidad, useIntensidad } from './Intensidad'
+import { buscarDeportes } from '../buscar'
 import type { Catalogo, DatosInicio } from './Inicio'
-
-export const pelar = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
 export default function Cargar() {
   const { datos: cat, error, recargar } = useDatos<Catalogo>('catalogo'), yo = useYo(), primera = yo.xp === 0, { consulta } = useRuta(), id = consulta.get('d'), [reloj, setReloj] = useState<DelReloj | null>(null)
@@ -52,16 +51,18 @@ function TraerDelReloj({ cat, traida, alTraer }: { cat: Catalogo; traida: DelRel
 /** Buscador y grilla de actividades, con las que la persona usa siempre arriba. */
 export function ElegirDeporte({ cat, id, alElegir }: { cat: Catalogo; id?: string | null; alElegir: (id: string) => void }) {
   const [q, setQ] = useState(''), [tipo, setTipo] = useState(''), usados = useMemo<string[]>(() => JSON.parse(guardado.leer('usados') ?? '[]'), [id])
-  const hallados = cat.deportes.filter(d => pelar(d.nombre + ' ' + d.categoria).includes(pelar(q.trim())))
+  const hallados = buscarDeportes(cat.deportes, q)
   const tipos = [...new Set(cat.deportes.map(d => d.categoria))]
   const grupos = q.trim() ? [['', hallados] as const] : [
     ...(usados.length && !tipo ? [['Lo tuyo', usados.map(u => cat.deportes.find(d => d.id === u)!).filter(Boolean)] as const] : []),
+    // El catálogo ya viene con las que más se hacen primero.
+    ...(tipo ? [] : [['Las más elegidas', cat.deportes.filter(d => !usados.includes(d.id)).slice(0, 9)] as const]),
     ...tipos.filter(c => !tipo || c === tipo).map(c => [c, cat.deportes.filter(d => d.categoria === c)] as const)]
   return <>
-      <label className="buscar"><Search /><span className="solo-lector">Buscar actividad</span><input type="search" placeholder="Buscar: pádel, escaleras, yoga…" value={q} onChange={e => setQ(e.target.value)} /></label>
+      <label className="buscar"><Search /><span className="solo-lector">Buscar actividad</span><input type="search" placeholder="Buscar: tenis, running, yoga…" value={q} onChange={e => setQ(e.target.value)} /></label>
       {!q.trim() && <Elegir etiqueta="Tipo de actividad" clase="tipos" valor={tipo} cambiar={setTipo} opciones={[{ id: '', nombre: 'Todas' }, ...tipos.map(c => ({ id: c, nombre: c }))]} />}
       {grupos.map(([c, l]) => <div key={c || 'b'}>{c && <h2>{c}</h2>}<div className="deportes">{l.map(d => <button key={d.id} aria-pressed={d.id === id} onClick={() => alElegir(d.id)}><Icono pose={poseDe(d.id, d.pose)} /><span>{d.nombre}</span></button>)}</div></div>)}
-      {!hallados.length && <p>No la tenemos con ese nombre. Elegí la que más se parezca: las calorías van a dar parecido.</p>}
+      {!hallados.length && <p>No la tenemos con ese nombre. Elegí la que más se parezca, que las calorías van a dar parecido, o <A href="/ideas">pedila en el buzón</A> y la sumamos.</p>}
   </>
 }
 

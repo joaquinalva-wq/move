@@ -23,7 +23,7 @@ export function Aros({ l, centro }: { l: Aro[]; centro?: ReactNode }) {
 
 export interface Columna { id: string; /** Lo que va debajo de la barra; vacío si no entra. */ eje?: string; titulo: string; valor: number; nota?: string; /** Un dato estimado se ve más claro. */ suave?: boolean }
 /** Barras que se tocan: arriba se lee la elegida. Una sola escala, y si hay una referencia va como línea. */
-export function Columnas({ l, un, tono = 'energia', guia, vacio = 'Sin datos' }: { l: Columna[]; un: string; tono?: 'energia' | 'cielo' | 'negro'; guia?: { valor: number; nombre: string }; vacio?: string }) {
+export function Columnas({ l, un, tono = 'energia', guia, vacio = 'Sin datos' }: { l: Columna[]; un: string; tono?: 'energia' | 'cielo' | 'negro' | 'claro'; guia?: { valor: number; nombre: string }; vacio?: string }) {
   const ultima = () => { const k = l.findLastIndex(x => x.valor > 0); return k < 0 ? l.length - 1 : k }
   const [i, setI] = useState(ultima), [r, visto] = useVisto<HTMLDivElement>(), max = Math.max(1, ...l.map(x => x.valor), guia?.valor ?? 0) * 1.04, x = l[Math.min(i, l.length - 1)]
   return <div className={'columnas' + (visto ? ' visto' : '')} data-tono={tono} ref={r}>

@@ -47,6 +47,7 @@ function cuando(fecha, hora) {
 function armar(a) {
   const quienes = a?.mas ? a.quien + ' y ' + a.mas + ' más' : a?.quien
   if (a?.tipo === 'mensaje') return { titulo: quienes + (a.mas ? ' te escribieron' : ' te escribió'), texto: 'Tocá para leer y contestar.', ir: a.ir, tag: 'mensaje' }
+  if (a?.tipo === 'muro') return { titulo: quienes + (a.mas ? ' comentaron lo que hiciste' : ' comentó lo que hiciste'), texto: a.deporte + '. Tocá para leer y contestar.', ir: a.ir, tag: a.ir }
   if (a?.tipo === 'plan') return { titulo: quienes + (a.mas ? ' se suman a tu plan' : ' se suma a tu plan'), texto: a.deporte + ', ' + cuando(a.fecha, a.hora), ir: a.ir, tag: a.ir }
   if (a?.tipo === 'hora') return { titulo: 'Tu plan es a las ' + a.hora, texto: a.deporte + (a.zona ? ' en ' + a.zona : '') + (a.van > 1 ? '. Van ' + a.van : ''), ir: a.ir, tag: a.ir }
   if (a?.tipo === 'premio') return { titulo: (a.clase === 'pose' ? 'Tu atleta aprendió: ' : 'Desbloqueaste: ') + a.que.toLowerCase(), texto: (a.mas ? 'Y ' + a.mas + ' más. ' : '') + 'Tocá para usarlo en tu atleta.', ir: a.ir, tag: 'premio' }

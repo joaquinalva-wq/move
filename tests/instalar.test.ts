@@ -16,7 +16,7 @@ test('instalar.sql deja la base lista de una sola vez', async () => {
   const db = new PGlite()
   await db.exec(leer('local/00_supabase_simulado.sql'))
   const r = await db.exec(leer('instalar.sql'))
-  assert.deepEqual(r.at(-1)!.rows, [{ deportes: 50, niveles: 7 }])
+  assert.deepEqual(r.at(-1)!.rows, [{ deportes: 64, niveles: 7 }])
 })
 
 test('la actualización se instala sobre una base en uso, sin tocar lo cargado y con todo pasado a calorías', async () => {

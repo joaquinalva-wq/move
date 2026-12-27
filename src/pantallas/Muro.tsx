@@ -1,11 +1,12 @@
-import { useEffect, useState, type ReactNode } from 'react'
-import { ArrowLeft, ArrowRight, BookOpen, ChefHat, ExternalLink, Flag, Heart, Lightbulb, MessageCircle, Plus, SendHorizontal, ShoppingBasket, Store, Tag, Trash2, UtensilsCrossed } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
+import { ArrowLeft, ArrowRight, BookOpen, ChefHat, ExternalLink, Flag, Lightbulb, MessageCircle, Plus, SendHorizontal, ShoppingBasket, Store, Tag, Trash2, UtensilsCrossed } from 'lucide-react'
 import { useYo } from '../Adentro'
 import { hacer, refrescar, rpc, useDatos } from '../datos'
-import { avisar, Avatar, Boton, Confirmar, Desplegable, Elegir, Esperando, Fallo, fallo, fecha, guardado, Hoja, plural, Vacio } from '../comunes'
+import { avisar, Avatar, Boton, Confirmar, Desplegable, Elegir, Esperando, Fallo, guardado, hace, Hoja, plural, Vacio } from '../comunes'
 import type { Ficha } from '../comunidad'
 import { A, enlace, ir } from '../ruta'
 import { Whatsapp } from '../comunes'
+import { Gusta } from '../Gusta'
 import { FUENTES, PLATO } from '../salud'
 import { Mesa } from './Mesa'
 
@@ -22,7 +23,6 @@ const TIPOS: { id: Tipo; nombre: string; varios: string; icono: ReactNode; titul
   { id: 'idea', nombre: 'Idea', varios: 'Ideas', icono: <Lightbulb />, titulo: 'Fruta cortada en la heladera', texto: 'Eso que te funciona y le puede servir a alguien más.' },
 ]
 const de = (t: Tipo) => TIPOS.find(x => x.id === t)!
-const hace = (t: string) => { const m = Math.max(0, (Date.now() - Date.parse(t)) / 6e4); return m < 1 ? 'recién' : m < 60 ? `hace ${Math.round(m)} min` : m < 1440 ? `hace ${Math.round(m / 60)} h` : m < 1440 * 7 ? `hace ${plural(Math.round(m / 1440), 'día', 'días')}` : fecha(new Date(t).toLocaleDateString('sv'), { day: 'numeric', month: 'long' }) }
 const sitio = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, '') } catch { return u } }
 
 export function Muro() {
@@ -56,16 +56,10 @@ function Pagina({ tipo, orden, desde }: { tipo: Tipo | ''; orden: 'gusta' | 'nue
   if (!d) return <Esperando texto="Poniendo la mesa…" />
   return <>{d.publicaciones.map((p, i) => <article key={p.id} className={'publi' + (orden === 'gusta' && !desde && !i && p.gustan > 0 ? ' primera' : '')} data-t={p.tipo}><Firma p={p} />
     <h2><A href={'/alimentacion/' + p.id}>{p.titulo}</A></h2>{p.texto && <p className="publi-texto">{p.texto}</p>}
-    <footer><Gusta p={p} /><A href={'/alimentacion/' + p.id} className="b b-texto" aria-label={plural(p.comentarios, 'comentario', 'comentarios')}><MessageCircle />{p.comentarios}</A>{p.enlace && <Enlace u={p.enlace} />}</footer></article>)}</>
+    <footer><Gusta si={p.me_gusta} n={p.gustan} mandar={x => rpc('gustar', { p_id: p.id, p_si: x })} /><A href={'/alimentacion/' + p.id} className="b b-texto" aria-label={plural(p.comentarios, 'comentario', 'comentarios')}><MessageCircle />{p.comentarios}</A>{p.enlace && <Enlace u={p.enlace} />}</footer></article>)}</>
 }
 const Firma = ({ p }: { p: Publi }) => <header><Tipito t={p.tipo} /><span><b>{de(p.tipo).nombre}</b><small>{p.mia ? 'La publicaste vos' : <A href={'/persona/' + p.autor.id}>{p.autor.alias}</A>}, {hace(p.creado)}</small></span><Avatar de={p.autor} tam={44} /></header>
 const Enlace = ({ u }: { u: string }) => <a className="b b-texto publi-enlace" href={u} target="_blank" rel="nofollow noopener noreferrer ugc"><ExternalLink /><span>{sitio(u)}</span></a>
-/** Responde al instante y no reordena la lista bajo el dedo. */
-function Gusta({ p }: { p: Publi }) {
-  const [si, setSi] = useState(p.me_gusta), [n, setN] = useState(p.gustan)
-  useEffect(() => { setSi(p.me_gusta); setN(p.gustan) }, [p.me_gusta, p.gustan])
-  return <button className="gusta" aria-pressed={si} aria-label={`Me gusta, ${n}`} onClick={() => { const x = !si; setSi(x); setN(n + (x ? 1 : -1)); rpc('gustar', { p_id: p.id, p_si: x }).then((k: any) => setN(k), e => { setSi(!x); setN(n); fallo(e) }) }}><Heart /><span>{n}</span></button>
-}
 
 export function Publicacion({ id }: { id: string }) {
   const { datos: p, error, recargar } = useDatos<Entera>('ver_publicacion', { p_id: id }), [t, setT] = useState(''), [chau, setChau] = useState<{ comentario: number | null } | null>(null), [mal, setMal] = useState<{ comentario: number | null } | null>(null)
@@ -73,7 +67,7 @@ export function Publicacion({ id }: { id: string }) {
   const x = de(p.tipo)
   return <div className="ancho-app muro publi-una"><button className="b b-texto al-muro" onClick={() => ir('/alimentacion')}><ArrowLeft />Al muro</button>
     <article className="publi entera" data-t={p.tipo}><Firma p={p} /><h1>{p.titulo}</h1>{p.oculta && <p className="problema">Está oculta mientras la revisamos. Solo la ves vos.</p>}{p.texto && <p className="publi-texto">{p.texto}</p>}
-      <footer><Gusta p={p} /><Whatsapp texto={`${x.nombre} que vi en MOVE: ${p.titulo}`} url={enlace('ir=alimentacion/' + p.id)} clase="b-suave">Pasar</Whatsapp>{p.enlace && <Enlace u={p.enlace} />}
+      <footer><Gusta si={p.me_gusta} n={p.gustan} mandar={x => rpc('gustar', { p_id: p.id, p_si: x })} /><Whatsapp texto={`${x.nombre} que vi en MOVE: ${p.titulo}`} url={enlace('ir=alimentacion/' + p.id)} clase="b-suave">Pasar</Whatsapp>{p.enlace && <Enlace u={p.enlace} />}
         {p.mia ? <Boton tipo="texto" onClick={() => setChau({ comentario: null })}><Trash2 />Borrar</Boton> : <Boton tipo="texto" onClick={() => setMal({ comentario: null })}><Flag />Avisar</Boton>}</footer></article>
     <section><h2>{p.charla.length ? plural(p.charla.length, 'comentario', 'comentarios') : 'Comentarios'}</h2>
       {p.charla.length > 0 ? <ul className="comentarios">{p.charla.map(c => <li key={c.id}><Avatar de={c.autor} tam={44} /><div><p><b>{c.autor.alias}</b> <small>{hace(c.creado)}{c.oculto && ', oculto mientras lo revisamos'}</small></p><p className="publi-texto">{c.texto}</p></div>

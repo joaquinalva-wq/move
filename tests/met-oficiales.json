@@ -107,6 +107,10 @@
   "met": 9.3,
   "descripcion": "Basketball, drills, practice"
  },
+ "15092": {
+  "met": 3.8,
+  "descripcion": "Bowling, indoor, bowling alley"
+ },
  "15110": {
   "met": 5.8,
   "descripcion": "Boxing, punching bag"
@@ -130,6 +134,22 @@
  "15195": {
   "met": 7.8,
   "descripcion": "Futsal"
+ },
+ "15200": {
+  "met": 6,
+  "descripcion": "Fencing, general"
+ },
+ "15203": {
+  "met": 9.8,
+  "descripcion": "Fencing, epee, competitive"
+ },
+ "15230": {
+  "met": 8,
+  "descripcion": "Football, touch, flag, general (Taylor Code 510)"
+ },
+ "15232": {
+  "met": 4,
+  "descripcion": "Football, touch, flag, light effort"
  },
  "15240": {
   "met": 3,
@@ -199,9 +219,21 @@
   "met": 7.3,
   "descripcion": "Kickboxing"
  },
+ "15465": {
+  "met": 3.3,
+  "descripcion": "Lawn bowling, bocce ball, outdoor"
+ },
+ "15490": {
+  "met": 10,
+  "descripcion": "Paddleball, competitive"
+ },
  "15500": {
   "met": 6,
   "descripcion": "Paddleball, casual, general (Taylor Code 460)"
+ },
+ "15510": {
+  "met": 8,
+  "descripcion": "Polo, on horseback"
  },
  "15534": {
   "met": 8.8,
@@ -323,6 +355,14 @@
   "met": 5,
   "descripcion": "Tennis, hitting balls, non-game play, moderate effort"
  },
+ "15700": {
+  "met": 6.3,
+  "descripcion": "Trampoline, recreational"
+ },
+ "15702": {
+  "met": 10.3,
+  "descripcion": "Trampoline, competitive"
+ },
  "15710": {
   "met": 4,
   "descripcion": "Volleyball (Taylor Code 400)"
@@ -338,6 +378,18 @@
  "15725": {
   "met": 8,
   "descripcion": "Volleyball, beach, in sand"
+ },
+ "15732": {
+  "met": 4,
+  "descripcion": "Track and field (e.g., shot, discus, hammer throw)"
+ },
+ "15733": {
+  "met": 6,
+  "descripcion": "Track and field (e.g., high jump, long jump, triple jump, javelin, pole vault)"
+ },
+ "15734": {
+  "met": 10,
+  "descripcion": "Track and field (e.g., steeplechase, hurdles)"
  },
  "17012": {
   "met": 7.8,
@@ -439,6 +491,34 @@
   "met": 9,
   "descripcion": "kayaking, slalom, flat water"
  },
+ "18120": {
+  "met": 3,
+  "descripcion": "Sailing, boat and board sailing, windsurfing, ice sailing, general (Taylor Code 235)"
+ },
+ "18130": {
+  "met": 4.5,
+  "descripcion": "Sailing, in competition, general"
+ },
+ "18132": {
+  "met": 9.3,
+  "descripcion": "Sailing, in competition, high effort"
+ },
+ "18150": {
+  "met": 6,
+  "descripcion": "Skiing, water or wake boarding (Taylor Code 220)"
+ },
+ "18202": {
+  "met": 5.3,
+  "descripcion": "Scuba diving, general, light effort"
+ },
+ "18204": {
+  "met": 5.8,
+  "descripcion": "Scuba diving, general, moderate effort"
+ },
+ "18210": {
+  "met": 5,
+  "descripcion": "Snorkeling (Taylor Code 320)"
+ },
  "18220": {
   "met": 3,
   "descripcion": "Surfing, body or board, general"
@@ -494,6 +574,34 @@
  "18358": {
   "met": 7.5,
   "descripcion": "Water aerobics, high intensity"
+ },
+ "18360": {
+  "met": 10,
+  "descripcion": "Water polo"
+ },
+ "18380": {
+  "met": 5,
+  "descripcion": "Windsurfing, not pumping for speed"
+ },
+ "18385": {
+  "met": 11,
+  "descripcion": "Windsurfing or kitesurfing, crossing trial"
+ },
+ "18390": {
+  "met": 14,
+  "descripcion": "Windsurfing, competition, pumping for speed"
+ },
+ "19020": {
+  "met": 5.5,
+  "descripcion": "Skating, ice, 9 mph or less"
+ },
+ "19030": {
+  "met": 7,
+  "descripcion": "Skating, ice, general (Taylor Code 360)"
+ },
+ "19040": {
+  "met": 9,
+  "descripcion": "Skating, ice, rapidly, more than 9 mph but not competitive"
  },
  "19090": {
   "met": 8.5,

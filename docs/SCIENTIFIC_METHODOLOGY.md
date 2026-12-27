@@ -8,7 +8,7 @@ La misma explicación, para usuarios, está en la app en `/metodo`.
 - **Energía activa:** `(MET − 1) × 3,5 × kg × minutos / 200`. Es la que se muestra. Resta el reposo, que se gasta igual sentado; por eso da menos que otras aplicaciones.
 - **Energía total:** `MET × 3,5 × kg × minutos / 200`.
 - **Peso:** el que cargó la persona, opcional; si no, 70 kg. En rankings, niveles y totales, siempre 70 kg: así se compara lo que se hizo y nadie puede deducir el peso de otro.
-- "Aproximada" señala las actividades que no figuran con ese nombre en el Compendio y usan la más parecida.
+- "Aproximada" señala las actividades que no figuran con ese nombre en el Compendio y usan la más parecida. Por ejemplo, el entrenamiento de fútbol combina los códigos de circuito y de fútbol según qué se hizo.
 
 ## Intensidad: de lo más exacto a lo menos
 

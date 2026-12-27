@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ArrowLeft } from 'lucide-react'
 import { MODO_PRUEBA, motorDatos, rpc, refrescar, useDatos } from '../datos'
 import { encerrada, esApp, esIphone } from '../instalacion'
@@ -26,7 +26,8 @@ const QueEs = () => <p className="nota">En {MARCA.nombre} cargás lo que te mov�
 
 const APlan = () => <p className="invita-plan"><b>Te invitaron a un plan.</b> Entrá y lo ves enseguida: qué, cuándo, dónde y quiénes van.</p>
 export function Ingresar({ codigo: invitacion, plan }: { codigo?: string; plan?: boolean }) {
-  const [email, setEmail] = useState(''), [pedido, setPedido] = useState(false), [codigo, setCodigo] = useState('')
+  const [email, setEmail] = useState(''), [pedido, setPedido] = useState(false), [codigo, setCodigo] = useState(''), [espera, setEspera] = useState(0)
+  useEffect(() => { if (!espera) return; const t = setTimeout(() => setEspera(espera - 1), 1000); return () => clearTimeout(t) }, [espera])
   if (MODO_PRUEBA) return <Marco pose="caminar">
     <h1>Entrá a probar {MARCA.nombre}</h1>
     <p>Este es el modo prueba: funciona todo, pero lo que cargues queda solo en este dispositivo y las otras personas son de ejemplo.</p>
@@ -34,9 +35,11 @@ export function Ingresar({ codigo: invitacion, plan }: { codigo?: string; plan?:
     <Boton className="b-grande" hacer={async () => (await motorDatos()).probar!()}>Probar ahora</Boton>
     <QueEs />
   </Marco>
-  const pedir = async () => { await (await motorDatos()).pedirCodigo!(email.trim()); setPedido(true) }
+  const pedir = async () => { await (await motorDatos()).pedirCodigo!(email.trim()); setPedido(true); setEspera(60) }
   // En el iPhone, la app fijada abre a Google en otra ventana y a veces no vuelve: ahí el código por mail va primero.
   const mailPrimero = esIphone && esApp()
+  // Un Gmail entra directo con Google: no depende de que llegue ningún mail, y es la misma cuenta.
+  const gmail = !encerrada && /@(gmail|googlemail)\.com$/i.test(email.trim()), google = async () => (await motorDatos()).google!()
   return <Marco pose="caminar">
     {!pedido ? <>
       <h1>Entrá a {MARCA.nombre}</h1>{invitacion && <Invitacion codigo={invitacion} />}{plan && <APlan />}<p>Si es tu primera vez, la cuenta se crea sola.</p>
@@ -44,18 +47,21 @@ export function Ingresar({ codigo: invitacion, plan }: { codigo?: string; plan?:
         : !mailPrimero && <Boton className="b-grande" hacer={async () => (await motorDatos()).google!()}>Seguir con Google</Boton>}
       <form className="apilar" onSubmit={e => e.preventDefault()}>
         <label className="campo"><span>{mailPrimero ? 'Tu mail' : 'O con tu mail'}</span><input type="email" autoComplete="email" inputMode="email" required placeholder="nombre@correo.com" value={email} onChange={e => setEmail(e.target.value)} /></label>
+        {gmail && <div className="aviso-navegador"><p><b>Es un Gmail:</b> podés entrar directo con Google, sin esperar ningún código.</p><Boton hacer={google}>Entrar con Google</Boton></div>}
         <Boton type="submit" tipo="suave" className="b-grande" disabled={!/^\S+@\S+\.\S+$/.test(email.trim())} hacer={pedir}>Mandame un código</Boton>
       </form>
       <p className="nota">Te llega un código de 6 números, sin contraseña. Es una sola vez: este dispositivo te recuerda.</p>
       {mailPrimero && <Boton tipo="texto" hacer={async () => (await motorDatos()).google!()}>Prefiero entrar con Google</Boton>}
       <QueEs />
     </> : <>
-      <h1>Revisá tu mail</h1><p>Mandamos un código a <b>{email.trim()}</b>. Si no aparece en un minuto, mirá en correo no deseado.</p>
+      <h1>Revisá tu mail</h1><p>Mandamos un código a <b>{email.trim()}</b>. El asunto empieza con <b>Tu código para entrar</b>.</p>
       <form className="apilar" onSubmit={e => e.preventDefault()}>
         <label className="campo"><span>Código</span><input className="codigo" autoFocus inputMode="numeric" autoComplete="one-time-code" maxLength={8} value={codigo} onChange={e => setCodigo(e.target.value.replace(/\D/g, ''))} /></label>
         <Boton type="submit" className="b-grande" disabled={codigo.length < 6} hacer={async () => (await motorDatos()).validarCodigo!(email.trim(), codigo)}>Entrar</Boton>
       </form>
-      <div className="fila"><Boton tipo="texto" onClick={() => { setPedido(false); setCodigo('') }}><ArrowLeft />Cambiar mail</Boton><Boton tipo="texto" hacer={async () => { await pedir(); avisar('Te mandamos otro código') }}>Mandar otro</Boton></div>
+      <div className="fila"><Boton tipo="texto" onClick={() => { setPedido(false); setCodigo('') }}><ArrowLeft />Cambiar mail</Boton><Boton tipo="texto" disabled={espera > 0} hacer={async () => { await pedir(); avisar('Te mandamos otro código') }}>{espera > 0 ? `Mandar otro en ${espera} s` : 'Mandar otro'}</Boton></div>
+      <section className="no-llega"><h2>¿No te llegó?</h2><p>Puede tardar un minuto. Mirá en <b>Spam</b> o correo no deseado{gmail && <>, y en la pestaña <b>Promociones</b></>}. Si pediste más de uno, vale el último.</p>
+        {!encerrada && <Boton tipo="suave" hacer={google}>{gmail ? 'Entrar con Google, sin código' : 'Entrar con Google'}</Boton>}</section>
     </>}
   </Marco>
 }

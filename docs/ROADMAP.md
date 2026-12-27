@@ -4,7 +4,8 @@
 - [x] Supabase real, ingreso con código y con Google, y recordatorio por mail.
 - [x] Actualizaciones de la base 0005 a 0009.
 - [x] Actualizaciones de la base 0010 (modos de grupo y comunidad) y 0011 (desbloqueos, horario del aviso y gente): instaladas por el dueño el 26 de diciembre de 2026.
-- [ ] Actualización de la base 0012 (pasos, recomendar y muro).
+- [ ] Actualización de la base 0012 (pasos, recomendar y muro de alimentación) y 0013 (muro de grupo, aliento, deportes y calorías por mes y año).
+- [ ] Que el código por mail le llegue a alguien que nunca entró ([qué revisar](PUESTA_EN_MARCHA.md#si-a-alguien-no-le-llega-el-código)).
 - [x] Script de Google vuelto a pegar, con el permiso de Drive (parte H): el dueño lo confirmó el 26 de diciembre de 2026.
 - [ ] Confirmar los avisos en un Android y en un iPhone reales.
 - [ ] Que alguien con Garmin lo conecte (parte K): se probó con respuestas simuladas, falta con una clave real.
@@ -25,7 +26,8 @@
 - [x] **Entrenar:** ejercicios animados, rutinas y planes para correr.
 - [x] **Pasos**, **recomendar MOVE** por WhatsApp y **muro de alimentación**.
 - [x] Violeta y negro, gráficos nuevos y desplegables.
-- [ ] Avisar al autor cuando comentan lo que publicó.
+- [x] **Muro de cada grupo** con me gusta y comentarios, y **alentar** a cualquiera.
+- [ ] Avisar al autor cuando comentan lo que publicó en el muro de alimentación. En el de los grupos ya avisa.
 - [x] Planes con filtros, al calendario del celular y para cargar con un toque lo que ya hiciste.
 
 ## 3. Después del piloto

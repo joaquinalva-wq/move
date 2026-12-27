@@ -37,8 +37,14 @@ export const motorServidor: Motor = {
   google: async () => { ok(await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: enlace('ir=inicio') } })) },
   pedirCodigo: async email => {
     const { error } = await sb.auth.signInWithOtp({ email })
-    if (error?.status === 429) throw new Error('Pediste varios códigos seguidos. Esperá un minuto y probá de nuevo.')
-    if (error) throw new Error('No pudimos mandar el código. Revisá el mail o entrá con Google.')
+    if (!error) return
+    // Cada falla dice lo suyo: si el problema es el envío de la app, revisar el mail o esperar un minuto no sirve.
+    console.error('código por mail', error.code, error.status)
+    throw new Error(error.code === 'email_address_invalid' || error.code === 'validation_failed' ? 'Ese mail no parece estar bien escrito. Revisalo.'
+      : error.code === 'over_email_send_rate_limit' && !/after \d+ second/i.test(error.message) ? 'Ahora mismo no podemos mandar más mails. Entrá con Google, o probá de nuevo en una hora.'
+      : error.status === 429 ? 'Pediste varios códigos seguidos. Esperá un minuto y probá de nuevo.'
+      : error.status ? 'El mail no salió: es un problema nuestro, no de tu casilla. Mientras lo arreglamos, entrá con Google.'
+      : 'No pudimos conectarnos. Revisá tu internet y probá de nuevo.')
   },
   validarCodigo: async (email, token) => {
     const { error } = await sb.auth.verifyOtp({ email, token, type: 'email' })

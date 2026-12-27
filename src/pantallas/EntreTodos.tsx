@@ -90,7 +90,7 @@ function Logros({ d, p }: { d: Conjunto; p: string }) {
     <dl className="numeros"><div><dt>{d.metas.cumplidas === 1 ? 'meta personal cumplida' : 'metas personales cumplidas'}</dt><dd>{fmt(d.metas.cumplidas)}</dd></div>
       <div><dt>{semana ? d.ahora.oms === 1 ? 'persona llegó a 150 minutos' : 'personas llegaron a 150 minutos' : 'semanas de 150 minutos, sumando a todos'}</dt><dd>{fmt(d.ahora.oms)}</dd></div>
       <div><dt>{d.juntos === 1 ? 'actividad hecha con otro' : 'actividades hechas con otros'}</dt><dd>{fmt(d.juntos)}</dd></div>
-      <div><dt>{d.aplausos === 1 ? 'aplauso' : 'aplausos'}</dt><dd>{fmt(d.aplausos)}</dd></div></dl>
+      <div><dt>{'me gusta'}</dt><dd>{fmt(d.aplausos)}</dd></div></dl>
     <p className="nota">150 minutos moderados por semana es lo mínimo que recomienda la <Fuente f="oms">OMS</Fuente> para adultos. Un minuto fuerte vale por dos.</p>
   </Desplegable>
 }

@@ -13,7 +13,8 @@
 | Abusar del recordatorio o bajarse la copia de respaldo | Exigen la clave del script, de 64 caracteres. En la base solo está su huella SHA-256 |
 | Incrustar el sitio en otro | Cabeceras en `public/_headers`. **Solo rigen en Cloudflare**: GitHub Pages no permite configurarlas |
 | Espiar los avisos al celular | La señal viaja vacía. El celular le pregunta a MOVE qué mostrar con la dirección que le dio su navegador, que es al azar y no se puede adivinar; se le contesta una sola vez. El aviso dice quién escribió, nunca qué. La base solo acepta direcciones de los servicios de Google, Apple, Mozilla y Microsoft |
-| Mensajes de desconocidos | Solo se escriben quienes comparten un grupo o un plan. 280 letras, 10 seguidos sin respuesta y 200 por día. Se bloquea a una persona o se apagan en Ajustes. Los desconocidos no pueden abrir una charla ni probando identificadores |
+| Mensajes de desconocidos | Texto libre, solo entre quienes comparten un grupo o un plan. A cualquier otra persona visible se le puede mandar una frase ya escrita, una por día; no acepta otro texto. 280 letras, 10 seguidos sin respuesta y 200 por día. Se bloquea a una persona o se apagan en Ajustes. Quien eligió no aparecer no recibe nada, ni probando identificadores |
+| Que alguien de afuera lea o comente lo de un grupo | El servidor controla en cada pedido que las dos personas estén en ese grupo. Al salir, se deja de ver. Un comentario lo borran quien lo escribió, quien hizo la actividad y quien creó el grupo |
 | Saber dónde está alguien | La zona de un plan la escribe la persona. MOVE no pide la ubicación. El plan lo ven sus grupos, salvo que elija mostrarlo a todos, y quien tenga el enlace, que no se puede adivinar |
 | Que una empresa o un colegio vigile a su gente | El panel lo abre solo quien creó el grupo y trae totales, nunca nombres. Promedios, porcentajes y actividades viajan vacíos si salen de menos de 5 personas |
 | Deducir a alguien en los totales de la comunidad | Solo cuentan quienes aparecen en el ranking general, que ya muestra sus calorías, días y minutos. Son totales, sin nombres |
@@ -47,7 +48,7 @@ Si uno se filtra: generar otro en su origen, reemplazarlo y anular el viejo. Par
 
 ## Datos que se guardan
 
-Mail, alias, actividad, metas, grupos, planes, mensajes, pasos, lo que publica en el muro, con el enlace de quién entró y, si la persona quiere, el peso. **No** se piden edad, documento, ubicación ni antecedentes médicos. Cada uno puede exportar o eliminar todo desde Ajustes. Los mensajes no están cifrados de punta a punta: con acceso a la base se podrían leer, y la política de privacidad lo dice. El panel de administración no los muestra.
+Mail, alias, actividad, metas, grupos, planes, mensajes, pasos, lo que publica en el muro, lo que comenta en sus grupos, con el enlace de quién entró y, si la persona quiere, el peso. **No** se piden edad, documento, ubicación ni antecedentes médicos. Cada uno puede exportar o eliminar todo desde Ajustes. Los mensajes no están cifrados de punta a punta: con acceso a la base se podrían leer, y la política de privacidad lo dice. El panel de administración no los muestra.
 
 ## Aspectos legales
 

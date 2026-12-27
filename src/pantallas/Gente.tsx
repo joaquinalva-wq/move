@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowRight, CalendarDays, Search } from 'lucide-react'
+import { ArrowRight, CalendarDays, Megaphone, Search } from 'lucide-react'
 import { rpc, useDatos } from '../datos'
 import { useYo } from '../Adentro'
 import { cuandoPlan, type Ficha } from '../comunidad'
@@ -9,7 +9,7 @@ import { Fondo } from '../premios'
 import { A } from '../ruta'
 import { Juntos } from './Juntos'
 
-interface Uno extends Ficha { soy_yo: boolean; grupo: boolean; nivel: string | null; hace: string[]; plan: { id: string; nombre: string; fecha: string; hora: string } | null }
+interface Uno extends Ficha { soy_yo: boolean; grupo: boolean; /** Desde la 0013. */ alentar?: boolean; nivel: string | null; hace: string[]; plan: { id: string; nombre: string; fecha: string; hora: string } | null }
 interface Hoja { total: number; personas: Uno[] }
 
 /** Todas las personas de MOVE con su atleta. Sin números: es para encontrarse, no para compararse. */
@@ -33,5 +33,6 @@ function Persona({ p, hoy }: { p: Uno; hoy: string }) {
   const { id } = useYo(), hace = p.hace.map((x, i) => i ? x.toLowerCase() : x).join(' y ')
   return <li><A href={p.id === id ? '/yo' : '/persona/' + p.id} className="gente-uno"><span className="gente-cara" data-c={p.color}><Fondo cual={p.fondo ?? undefined} /><Retrato pose={p.pose} de={p} />{(p.soy_yo || p.grupo) && <em>{p.soy_yo ? 'Vos' : 'De tus grupos'}</em>}</span>
     <b>{p.alias}</b><small>{hace || (p.nivel ? 'Nivel ' + p.nivel : 'Recién empieza')}</small></A>
-    {p.plan && <A href={'/plan/' + p.plan.id} className="gente-plan"><CalendarDays /><span><b>{p.plan.nombre}</b>{cuandoPlan(p.plan, hoy)}</span></A>}</li>
+    {p.plan && <A href={'/plan/' + p.plan.id} className="gente-plan"><CalendarDays /><span><b>{p.plan.nombre}</b>{cuandoPlan(p.plan, hoy)}</span></A>}
+    {p.alentar && <A href={'/mensajes/' + p.id} className="b b-suave gente-alentar" aria-label={`Mandarle aliento a ${p.alias}`}><Megaphone />Alentar</A>}</li>
 }

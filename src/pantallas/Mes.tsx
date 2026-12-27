@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { ArrowRight, ChevronLeft, Hand, HeartPulse, Share2, Star, Users, X, type LucideIcon } from 'lucide-react'
+import { ArrowRight, ChevronLeft, Heart, HeartPulse, Share2, Star, Users, X, type LucideIcon } from 'lucide-react'
 import { useDatos } from '../datos'
 import { useYo } from '../Adentro'
 import type { ResumenMes } from '../comunidad'
@@ -31,7 +31,7 @@ function Historia({ r }: { r: ResumenMes }) {
   const sumo: [LucideIcon, string, string][] = []
   if (r.semanas_oms) sumo.push([HeartPulse, plural(r.semanas_oms, 'semana', 'semanas'), 'con 150 minutos moderados o más, lo que recomienda la OMS'])
   if (r.juntos) sumo.push([Users, plural(r.juntos, 'vez', 'veces'), 'te moviste con otra persona'])
-  if (r.aplausos) sumo.push([Hand, plural(r.aplausos, 'aplauso', 'aplausos'), 'de la gente de tus grupos'])
+  if (r.aplausos) sumo.push([Heart, fmt(r.aplausos) + ' me gusta', 'de la gente de tus grupos'])
   if (r.estrellas) sumo.push([Star, plural(r.estrellas, 'estrella', 'estrellas'), 'por metas cumplidas'])
 
   const paginas: { fondo: string; pose?: string; que: ReactNode }[] = [
