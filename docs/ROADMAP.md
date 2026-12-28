@@ -6,6 +6,7 @@
 - [x] Actualizaciones de la base 0010 (modos de grupo y comunidad) y 0011 (desbloqueos, horario del aviso y gente): instaladas por el dueño el 26 de diciembre de 2026.
 - [x] Actualización de la base 0012 (pasos, recomendar y muro de alimentación) y 0013 (muro de grupo, aliento, deportes y calorías por mes y año): instaladas por el dueño el 27 de diciembre de 2026.
 - [x] Actualización de la base 0014 (metas del mes y del año con fecha propia): instalada por el dueño el 27 de diciembre de 2026.
+- [ ] Actualización de la base 0015 (hábitos y pomodoros): falta que el dueño la pegue.
 - [x] El código por mail le llega a alguien que nunca entró, aunque Gmail lo manda a Spam. La pantalla lo avisa ([qué revisar](PUESTA_EN_MARCHA.md#si-a-alguien-no-le-llega-el-código)).
 - [ ] Que no caiga en Spam: mandar los mails desde un dominio propio.
 - [x] Script de Google vuelto a pegar, con el permiso de Drive (parte H): el dueño lo confirmó el 26 de diciembre de 2026.
@@ -28,6 +29,7 @@
 - [x] **Entrenar:** ejercicios animados, rutinas y planes para correr.
 - [x] **Pasos**, **recomendar MOVE** por WhatsApp y **muro de alimentación**.
 - [x] Violeta y negro, gráficos nuevos y desplegables.
+- [x] **Hábitos y pomodoros** con recordatorio, y el reloj en el menú.
 - [x] **Muro de cada grupo** con me gusta y comentarios, y **alentar** a cualquiera.
 - [ ] Avisar al autor cuando comentan lo que publicó en el muro de alimentación. En el de los grupos ya avisa.
 - [x] Planes con filtros, al calendario del celular y para cargar con un toque lo que ya hiciste.

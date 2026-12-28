@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowRight, Check, Flame, Heart, MessageCircle, Trash2, Watch, X } from 'lucide-react'
+import { ArrowRight, Check, Dumbbell, Flame, Footprints, Heart, ListChecks, MessageCircle, Salad, Send, Target, Trash2, Users, Watch, X } from 'lucide-react'
 import { hacer, useDatos } from '../datos'
 import { useYo, type Perfil } from '../Adentro'
 import { textoDesafio, useComunidad, useNueva, type Desafio, type Resumen, type ResumenMes } from '../comunidad'
@@ -7,7 +7,7 @@ import { momento } from '../momento'
 import { A, ir } from '../ruta'
 import { avisar, Avatar, Boton, cuando, Desplegable, Esperando, Fallo, fecha, fmt, guardado, horas, plural, sumarDias, UN } from '../comunes'
 import { Figura, Icono, poseDe, precalentar } from '../Figura'
-import { Aros, Mosaico, type Aro } from '../graficos'
+import { Aros, type Aro } from '../graficos'
 import { cargar } from '../pendientes'
 import { kcalDe, type Medible, type Medida, type Reglas } from '../reglas'
 import { celebrar } from './Celebracion'
@@ -23,7 +23,7 @@ import { Pendientes } from './Pendientes'
 import { empieza } from '../comunidad'
 import { ArmarPlan, ProximosPlanes } from './PlanFila'
 import { REFERENCIA } from '../salud'
-import { Mesa } from './Mesa'
+import { HabitosHoy, InvitaHabitos, TeoriaHabitos, TeoriaPomodoro, type Habitos } from './TusHabitos'
 import { PrimerosPasos } from './PrimerosPasos'
 import { avance, proximos, Siguiente, usePremios } from '../premios'
 
@@ -34,6 +34,8 @@ export interface DatosInicio extends Perfil {
   salud: { equivalentes: number; dias_fuerza: number; minutos: number; kcal: number }; metas: TMeta[]; recientes: Actividad[]
   /** Desde la 0009. */
   programa?: TPrograma | null
+  /** Desde la 0015. */
+  habitos?: Habitos
   /** Desde la 0013: lo que comentaron en los últimos siete días de lo que cargó. */
   comentarios?: { cantidad: number; personas: number; de: string | null; grupo: string | null; actividad: string | null }
   habituales: { deporte: string; esfuerzo: string; minutos: number; dato?: number | null }[]; por_confirmar: { id: string; alias: string; color: string; pose: string; codigo: string; deporte: string; fecha: string; minutos: number }[]
@@ -50,7 +52,7 @@ export default function Inicio() {
   const n = d.nivel, prog = n.hasta ? (d.xp - n.desde) / (n.hasta - n.desde) : 1
   const dep = (id: string) => cat.deportes.find(x => x.id === id)!
   const m = momento(d, cat.reglas, com, toca ? resumen : undefined, tocaMes ? delMes : undefined)
-  const hayPlanes = !!com?.planes.some(p => empieza(p) > Date.now()), corre = planEnMarcha(), consejo = consejoDeHoy(d, cat, com?.planes), e = d.salud.equivalentes, f = d.salud.dias_fuerza
+  const hayPlanes = !!com?.planes.some(p => empieza(p) > Date.now()), consejo = consejoDeHoy(d, cat, com?.planes), e = d.salud.equivalentes, f = d.salud.dias_fuerza
   const aros: Aro[] = [{ nombre: 'Minutos', va: e, de: 150, valor: `${fmt(e)} de 150`, nota: 'Los que recomienda la OMS por semana', href: '/salud', color: 'var(--xpt)' },
     ...(yo.base ?? 0) >= 12 ? [{ nombre: 'Pasos de hoy', va: yo.pasos ?? 0, de: REFERENCIA, valor: yo.pasos ? fmt(yo.pasos) : 'Anotar', nota: `La referencia son ${fmt(REFERENCIA)} por día`, href: '/pasos', color: 'var(--cielo)' }] : [],
     { nombre: 'Días de fuerza', va: f, de: 2, valor: `${f} de 2`, nota: 'Pesas o funcional, por ejemplo', href: '/entrenar', color: 'var(--blanco)' }]
@@ -79,7 +81,10 @@ export default function Inicio() {
             <Boton tipo="suave" hacer={async () => { await hacer('responder_partido', { p_codigo: p.codigo, p_usuario: p.id, p_ok: false }); avisar('Listo, no queda como hecho juntos') }}><X />No</Boton></div>
         </div>)}
       </div>}
+      {!!d.habitos?.lista.length && <HabitosHoy d={d.habitos} />}
+      <Atajos />
       <PrimerosPasos cargo={d.xp > 0} metas={d.metas.length} grupos={d.grupos} />
+      {d.habitos && !d.habitos.lista.length && <InvitaHabitos />}
       <section className="inicio-aros"><h2>Tu salud, esta semana</h2><Aros l={aros} centro={<Figura pose={d.semana.findLast(x => x.pose)?.pose ?? 'caminar'} sobre="negro" />} /></section>
       {d.habituales.length > 0 && <section className="inicio-carga"><h2>Repetir con un toque</h2>
         <div className="repetir">
@@ -90,19 +95,29 @@ export default function Inicio() {
       </section>}
       <TuSemana d={d} desafio={com?.desafios.find(x => !x.cumplido) ?? com?.desafios[0]} />
       {hayPlanes && <ProximosPlanes planes={com!.planes} hoy={d.hoy} />}
-      <nav className="mosaicos" aria-label="Más para hacer">
-        <Mosaico href={corre ? '/entrenar/' + corre.id : '/entrenar'} tono="negro" titulo={corre ? corre.nombre : 'Entrenar'} texto={corre ? enQue(corre) : 'Ejercicios, rutinas y planes para correr'}><Figura pose={corre ? 'correr' : 'fuerza'} sobre="negro" /></Mosaico>
-        <Mosaico href="/alimentacion" tono="cielo" titulo="Comer bien" texto="Recetas, marcas y libros que recomienda la gente"><Mesa /></Mosaico>
-        <Mosaico href="/recomendar" tono="energia" titulo="Sumá a alguien" texto="Mandá MOVE por WhatsApp y ganá estrellas"><Figura pose="baile" sobre="energia" /></Mosaico>
-      </nav>
       <div className="desplegables">
         {com && !hayPlanes && <Desplegable id="planes" titulo="¿Con quién te movés?" dato="Proponé un plan"><ArmarPlan /></Desplegable>}
+        {d.habitos && <><TeoriaHabitos /><TeoriaPomodoro /></>}
         <PorGanar />
         <Desplegable id="consejo" titulo="Consejo de hoy" dato={consejo.titulo}><ConsejoHoy c={consejo} /></Desplegable>
       </div>
       <Frases />
     </div>
   </>
+}
+/** Todo lo que hay en MOVE, a un toque y sin bajar: cada cosa con su nombre. */
+function Atajos() {
+  const yo = useYo(), base = yo.base ?? 0
+  return <nav className="atajos" aria-label="Todo lo que podés hacer">
+    {base >= 15 && <A href="/habitos" className="es-nuevo"><ListChecks />Hábitos</A>}
+    <A href="/metas"><Target />Metas</A>
+    <A href="/entrenar"><Dumbbell />Entrenar</A>
+    <A href="/alimentacion"><Salad />Comer bien</A>
+    {base >= 12 && <A href="/pasos"><Footprints />Pasos</A>}
+    {base >= 10 && <A href="/planes"><Users />Planes</A>}
+    <A href="/garmin"><Watch />{yo.reloj ? 'Tu reloj' : 'Vincular reloj'}</A>
+    <A href="/recomendar"><Send />Invitar</A>
+  </nav>
 }
 /** Se avisa una sola vez: ahora la gente de MOVE se encuentra por alias y atleta. Quien recién crea su cuenta ya lo leyó al entrar. */
 function SeVen() {
@@ -120,7 +135,7 @@ function PorGanar() {
 }
 /** Lo de la semana en tres renglones: la meta que sigue, el desafío del grupo y su plan de cuatro semanas. Lo de la OMS está en los aros. */
 function TuSemana({ d, desafio }: { d: DatosInicio; desafio?: Desafio }) {
-  const mejor = d.xp_record > 0 && d.xp_semana > d.xp_record, meta = d.metas.find(m => !m.cumplida) ?? d.metas[0], p = d.programa, s = p?.semana ?? 0, w = p && s > 0 && s < 5 ? p.semanas[s - 1] : null
+  const mejor = d.xp_record > 0 && d.xp_semana > d.xp_record, meta = d.metas.find(m => !m.cumplida) ?? d.metas[0], p = d.programa, s = p?.semana ?? 0, w = p && s > 0 && s < 5 ? p.semanas[s - 1] : null, corre = planEnMarcha()
   const titulo = mejor ? 'Es tu mejor semana' : 'Tu semana'
   return <section className="tu-semana"><div className="titulo"><h2>{titulo}</h2>{d.recientes.length > 0 && <A href="/yo">Tu historial</A>}</div>
     <ul>
@@ -129,6 +144,7 @@ function TuSemana({ d, desafio }: { d: DatosInicio; desafio?: Desafio }) {
       {desafio && <Avance href={'/grupo/' + desafio.grupo} nombre={`Desafío de ${desafio.nombre}`} va={desafio.valor} de={desafio.objetivo} valor={`${fmt(desafio.valor)} de ${fmt(desafio.objetivo)}`} nota={desafio.cumplido ? 'Logrado entre todos' : textoDesafio(desafio)} />}
       {w ? <Avance salud href="/programa" nombre={`Tu plan: semana ${s} de 4`} va={w.hechos} de={w.minutos} valor={`${fmt(w.hechos)} de ${w.minutos} min`} nota={w.dias_fuerza >= w.fuerza ? 'Y completaste la fuerza de la semana' : `Y ${w.dias_fuerza} de ${plural(w.fuerza, 'día', 'días')} de fuerza: pesas o funcional, por ejemplo`} /> : null}
       {!w && (d.base ?? 0) >= 9 && d.xp > 0 && d.metas.length > 0 && <li><A href="/programa"><b>{s === 5 ? 'Terminaste tus 4 semanas' : p ? 'Tu plan arranca el ' + fecha(p.inicio, { weekday: 'long' }) : 'Armá tu plan de 4 semanas'}</b><ArrowRight /><small>{s === 5 ? 'Mirá cómo te fue y armá el que sigue.' : p ? `La primera semana, ${p.semanas[0].minutos} minutos.` : 'Desde lo que hacés hoy, un poco más cada semana.'}</small></A></li>}
+      {corre && <li><A href={'/entrenar/' + corre.id}><b>{corre.nombre}</b><ArrowRight /><small>{enQue(corre)}</small></A></li>}
     </ul></section>
 }
 function Avance({ href, nombre, va, de, valor, nota, salud }: { href: string; nombre: string; va: number; de: number; valor: string; nota: string; salud?: boolean }) {

@@ -131,7 +131,7 @@ test('tu mes: totales, comparación y semanas sin contar dos veces', async () =>
   assert.deepEqual([e.en_curso, e.minutos], [true, 30])
   assert.equal((await como(a, 'resumen_mes', { p_mes: '2999-01-01' })).inicio, e.inicio, 'un mes que no llegó muestra el actual')
   const i = await como(a, 'mis_insignias')
-  assert.equal(i.length, 19); assert.ok(i[0].ganada); assert.deepEqual([i.find((x: any) => x.id === 'variado5').va, i.find((x: any) => x.id === 'horas10').va], [3, 3])
+  assert.equal(i.length, 21); assert.ok(i[0].ganada); assert.deepEqual([i.find((x: any) => x.id === 'variado5').va, i.find((x: any) => x.id === 'horas10').va], [3, 3])
 })
 
 test('panel de la organización: solo quien la creó, solo totales, nunca de menos de cinco', async () => {
@@ -148,6 +148,10 @@ test('panel de la organización: solo quien la creó, solo totales, nunca de men
   assert.deepEqual([s.activas, s.promedio, s.llegan, p.deportes.map((d: any) => d.nombre)], [5, 144, 4, ['Caminar']], 'pádel lo hizo una sola persona: no se nombra')
   assert.ok(!/Persona|Jefa|kcal|peso/.test(JSON.stringify(p)), 'sin nombres ni datos personales')
   assert.equal(p.dias.reduce((x: number, y: number) => x + y), 720)
+  // Un grupo armado un domingo a la noche cuenta en esa semana, aunque en hora universal ya sea lunes.
+  const noche = `((app.inicio_periodo('semana', app.hoy('${jefa}')) + 6 + time '23:30') at time zone (select zona from app.perfiles where id = '${jefa}'))`
+  await db.exec(`update app.grupos set creado = ${noche} where id = '${g.id}'; update app.grupo_miembros set desde = ${noche} where grupo = '${g.id}'`)
+  assert.deepEqual((await como(jefa, 'panel_grupo', { p_grupo: g.id })).semanas, p.semanas)
   await assert.rejects(como(gente[1], 'panel_grupo', { p_grupo: g.id }), /solo para quien creó/)
   // La copia diaria incluye los planes de cuatro semanas
   await como(jefa, 'empezar_programa', { p_dias: 3 })

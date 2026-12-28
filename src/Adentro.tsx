@@ -1,5 +1,5 @@
 import { createContext, lazy, Suspense, useContext, useEffect, useState } from 'react'
-import { Dumbbell, House, Plus, Salad, Trophy, User, Users } from 'lucide-react'
+import { Dumbbell, House, ListChecks, Plus, Salad, Trophy, User, Users, Watch } from 'lucide-react'
 import { MODO_PRUEBA, motorDatos, recordar, refrescar, useDatos } from './datos'
 import { useComunidad, useNueva } from './comunidad'
 import type { Premio } from './premios'
@@ -39,6 +39,8 @@ const Panel = lazy(() => import('./pantallas/Panel').then(m => ({ default: m.Pan
 const PantallaGrande = lazy(() => import('./pantallas/Tv').then(m => ({ default: m.PantallaGrande })))
 const Programa = lazy(() => import('./pantallas/Programa'))
 const Entrenar = lazy(() => import('./pantallas/Entrenar'))
+const Habitos = lazy(() => import('./pantallas/Habitos'))
+const Foco = lazy(() => import('./pantallas/Habitos').then(m => ({ default: m.Foco })))
 const Pasos = lazy(() => import('./pantallas/Pasos'))
 const Recomendar = lazy(() => import('./pantallas/Recomendar'))
 const Muro = lazy(() => import('./pantallas/Muro').then(m => ({ default: m.Muro })))
@@ -56,11 +58,13 @@ export interface Perfil { id: string; alias: string; color: string; pose: string
   /** Desde la 0009: la versión de la base. Sirve para mostrar solo lo que esa base ya sabe hacer. */
   base?: number; creado: string
   /** Desde la 0011: cómo es el atleta en detalle, lo que se desbloqueó y todavía no vio, y si los demás lo encuentran en la gente de MOVE. */
-  piel?: number | null; tinte?: string; accesorio?: string; fondo?: string; etapa?: number; visible?: boolean; nuevos?: Pick<Premio, 'id' | 'tipo' | 'valor' | 'nombre'>[]
+  piel?: number | null; tinte?: string; accesorio?: string; fondo?: string; etapa?: number; visible?: boolean; nuevos?: (Pick<Premio, 'id' | 'tipo' | 'valor' | 'nombre'> & { /** Desde la 0015. */ regla?: Premio['regla'] })[]
   /** Desde la 0012: su código para recomendar MOVE, cuándo lo contó, cuántos entraron con él, y los pasos que anotó hoy. */
   amigo?: string; compartio?: string | null; trajo?: number; pasos?: number | null }
 export type Aviso = 'dia' | 'mensaje' | 'plan' | 'hora' | 'premio' | 'nuevo' | 'muro'
 export interface Nivel { orden: number; nombre: string; lema: string; desde: number; hasta: number | null; siguiente: string | null; paso: number }
+/** Lo que se ve en el menú de la computadora; en el celular está en el inicio y en Yo. */
+const ANCHOS = ['/habitos', '/entrenar', '/alimentacion', '/garmin']
 const Ctx = createContext<Perfil>(null!)
 export const useYo = () => useContext(Ctx)
 
@@ -101,19 +105,20 @@ function ConSesion() {
   return <Ctx.Provider value={yo}><MiAtleta.Provider value={yo}><Marco camino={camino} /></MiAtleta.Provider></Ctx.Provider>
 }
 function Marco({ camino }: { camino: string }) {
-  const [, s, x, y] = camino.split('/'), nueva = useNueva(), sinLeer = useComunidad()?.sin_leer ?? 0, juntos = nueva ? 'planes' : 'grupos'
-  const NAV = [['/inicio', 'Inicio', House], ['/ranking', 'Ranking', Trophy], ['/cargar', 'Cargar', Plus], ['/' + juntos, nueva ? 'Juntos' : 'Grupos', Users], ['/entrenar', 'Entrenar', Dumbbell], ['/alimentacion', 'Comer bien', Salad], ['/yo', 'Yo', User]] as const
+  const [, s, x, y] = camino.split('/'), nueva = useNueva(), yo = useYo(), sinLeer = useComunidad()?.sin_leer ?? 0, juntos = nueva ? 'planes' : 'grupos'
+  const NAV = [['/inicio', 'Inicio', House], ['/ranking', 'Ranking', Trophy], ['/cargar', 'Cargar', Plus], ['/' + juntos, nueva ? 'Juntos' : 'Grupos', Users], ['/habitos', 'Hábitos', ListChecks], ['/entrenar', 'Entrenar', Dumbbell], ['/alimentacion', 'Comer bien', Salad], ['/garmin', yo.reloj ? 'Tu reloj' : 'Vincular reloj', Watch], ['/yo', 'Yo', User]] as const
   useEnvioPendientes()
   // Al volver a la app se actualiza todo: pudo pasar algo mientras estaba en segundo plano.
   useEffect(() => { const v = () => { if (document.visibilityState === 'visible') refrescar() }; document.addEventListener('visibilitychange', v); addEventListener('online', v); return () => { document.removeEventListener('visibilitychange', v); removeEventListener('online', v) } }, [])
-  const activa = { gente: juntos, grupos: juntos, grupo: juntos, competencia: juntos, i: juntos, plan: juntos, mensajes: juntos, p: 'cargar', persona: 'ranking', metas: 'yo', ajustes: 'yo', admin: 'yo', atleta: 'yo', niveles: 'yo', garmin: 'yo', semana: 'inicio', mes: 'yo', programa: 'inicio', panel: juntos, pasos: 'yo', recomendar: 'yo' }[s] ?? s
+  const activa = { gente: juntos, grupos: juntos, grupo: juntos, competencia: juntos, i: juntos, plan: juntos, mensajes: juntos, p: 'cargar', persona: 'ranking', metas: 'yo', ajustes: 'yo', admin: 'yo', atleta: 'yo', niveles: 'yo', semana: 'inicio', mes: 'yo', programa: 'inicio', panel: juntos, pasos: 'yo', recomendar: 'yo' }[s] ?? s
   const pantalla = s === 'cargar' ? <Cargar /> : s === 'ranking' ? <Ranking /> : s === 'gente' ? <Gente /> : s === 'grupos' ? <Grupos /> : s === 'grupo' ? y ? <ActividadDelGrupo grupo={x} id={y} key={y} /> : <Grupo id={x} key={x} /> : s === 'competencia' ? <Competencia id={x} key={x} />
-    : s === 'i' ? <Invitacion codigo={x} /> : s === 'p' ? <Partido codigo={x} /> : s === 'metas' ? <Metas /> : s === 'mes' ? <Mes mes={x} key={x} /> : s === 'yo' ? <Yo /> : s === 'persona' ? <Persona id={x} key={x} /> : s === 'ajustes' ? <Ajustes /> : s === 'atleta' ? <Atleta /> : s === 'niveles' ? <Niveles /> : s === 'garmin' ? <Garmin /> : s === 'semana' ? <Semana /> : s === 'panel' ? <Panel id={x} key={x} /> : s === 'programa' ? <Programa /> : s === 'entrenar' ? <Entrenar id={x} key={x} /> : s === 'pasos' ? <Pasos /> : s === 'recomendar' ? <Recomendar /> : s === 'alimentacion' ? x ? <Publicacion id={x} key={x} /> : <Muro /> : s === 'planes' ? <Planes /> : s === 'plan' ? x === 'nuevo' ? <PlanNuevo /> : <PlanUno id={x} key={x} /> : s === 'mensajes' ? x ? <ConPersona id={x} key={x} /> : <Mensajes /> : s === 'admin' ? <Admin /> : <Inicio />
+    : s === 'i' ? <Invitacion codigo={x} /> : s === 'p' ? <Partido codigo={x} /> : s === 'metas' ? <Metas /> : s === 'mes' ? <Mes mes={x} key={x} /> : s === 'yo' ? <Yo /> : s === 'persona' ? <Persona id={x} key={x} /> : s === 'ajustes' ? <Ajustes /> : s === 'atleta' ? <Atleta /> : s === 'niveles' ? <Niveles /> : s === 'garmin' ? <Garmin /> : s === 'semana' ? <Semana /> : s === 'panel' ? <Panel id={x} key={x} /> : s === 'programa' ? <Programa /> : s === 'entrenar' ? <Entrenar id={x} key={x} /> : s === 'habitos' ? <Habitos /> : s === 'pasos' ? <Pasos /> : s === 'recomendar' ? <Recomendar /> : s === 'alimentacion' ? x ? <Publicacion id={x} key={x} /> : <Muro /> : s === 'planes' ? <Planes /> : s === 'plan' ? x === 'nuevo' ? <PlanNuevo /> : <PlanUno id={x} key={x} /> : s === 'mensajes' ? x ? <ConPersona id={x} key={x} /> : <Mensajes /> : s === 'admin' ? <Admin /> : <Inicio />
+  if (s === 'habitos' && x === 'foco') return <Suspense fallback={<Esperando />}><Foco id={y} key={y} /></Suspense>
   if (s === 'tv') return <Suspense fallback={<Esperando />}><PantallaGrande id={x} key={x} /></Suspense>
   return <div className="marco">
     <nav className="nav" aria-label="Principal">
       <A href="/inicio" className="nav-marca"><Marca /></A>
-      {NAV.map(([h, n, I]) => <A key={h} href={h} className={h === '/cargar' ? 'nav-cargar' : h === '/entrenar' || h === '/alimentacion' ? 'nav-ancho' : ''} aria-current={'/' + activa === h ? 'page' : undefined}><span><I />{h === '/planes' && sinLeer > 0 && <i className="cuenta">{sinLeer}<span className="solo-lector"> mensajes sin leer</span></i>}</span><b>{n}</b></A>)}
+      {NAV.filter(([h]) => h !== '/habitos' || (yo.base ?? 0) >= 15).map(([h, n, I]) => <A key={h} href={h} className={h === '/cargar' ? 'nav-cargar' : ANCHOS.includes(h) ? 'nav-ancho' : ''} aria-current={'/' + activa === h ? 'page' : undefined}><span><I />{h === '/planes' && sinLeer > 0 && <i className="cuenta">{sinLeer}<span className="solo-lector"> mensajes sin leer</span></i>}</span><b>{n}</b></A>)}
       {MODO_PRUEBA && <p className="nav-prueba">Modo prueba. Se guarda solo en este dispositivo y las otras personas son de ejemplo.</p>}
     </nav>
     <main className="pagina" key={s}>

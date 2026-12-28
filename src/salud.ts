@@ -22,6 +22,9 @@ export const FUENTES = {
   aral: { cita: 'Aral y Nicolaides, Nature Communications, 2017', url: 'https://www.nature.com/articles/ncomms14753', muestra: '1,1 millones de personas durante cinco años' },
   stepup: { cita: 'Patel y otros, JAMA Internal Medicine, 2019', url: 'https://jamanetwork.com/journals/jamainternalmedicine/fullarticle/2749761', muestra: '602 adultos con sobrepeso u obesidad' },
   caminata: { cita: 'Hanson y Jones, British Journal of Sports Medicine, 2015', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4453623/', muestra: '42 estudios con 1.843 personas' },
+  habitos: { cita: 'Lally y otros, European Journal of Social Psychology, 2010', url: 'https://onlinelibrary.wiley.com/doi/10.1002/ejsp.674', muestra: '96 personas durante 12 semanas' },
+  dicho: { cita: 'Quote Investigator, 2013', url: 'https://quoteinvestigator.com/2013/01/10/watch-your-thoughts/', muestra: '' },
+  pomodoro: { cita: 'Técnica Pomodoro, Wikipedia', url: 'https://en.wikipedia.org/wiki/Pomodoro_Technique', muestra: '' },
   compendio: { cita: 'Compendio de Actividades Físicas para Adultos, 2024', url: 'https://pubmed.ncbi.nlm.nih.gov/38242596/', muestra: '' },
 }
 /** Garcia 2023: dosis semanal en mMET-h y diferencia en el riesgo de MORIR (no de enfermar) contra no hacer nada, en %. */

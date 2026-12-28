@@ -26,8 +26,8 @@ export default function Garmin() {
   if (error && !r) return <Fallo error={error} recargar={recargar} />
   return <div className="garmin">
     <header className="g-tapa"><div>
-      <h1>{dias >= 2 ? 'Reconectá tu Garmin' : conectado ? 'Tu Garmin suma solo' : 'Conectá tu Garmin'}</h1>
-      <p>{dias >= 2 ? 'Lo que grabaste mientras tanto no se pierde: se suma al volver la señal.' : conectado ? `Grabás en el reloj y aparece en ${MARCA.nombre} en el transcurso de la hora.` : `Es opcional y se hace una sola vez. Desde ahí, lo que grabes en el reloj suma en ${MARCA.nombre} sin que toques nada.`}</p>
+      <h1>{dias >= 2 ? 'Reconectá tu Garmin' : conectado ? 'Tu Garmin suma solo' : 'Vinculá tu reloj'}</h1>
+      <p>{dias >= 2 ? 'Lo que grabaste mientras tanto no se pierde: se suma al volver la señal.' : conectado ? `Grabás en el reloj y aparece en ${MARCA.nombre} en el transcurso de la hora.` : `Con un Garmin se hace una sola vez y después suma solo. Con otro reloj, subís el archivo de cada actividad: está más abajo.`}</p>
     </div><Figura pose="correr" rastro={4} sobre="negro" /></header>
     <div className="ancho-app">
       {r && conectado && <Conectado r={r} dias={dias} />}
@@ -73,7 +73,7 @@ function Pasos({ esperando }: { esperando: boolean }) {
     try { await navigator.clipboard.writeText(t); avisar('Conector copiado. Ahora, el paso 2.') } catch { avisar('Tu conector está listo. Tocá el botón otra vez para copiarlo.') }
   }
   return <section><h2>Paso a paso</h2>
-    <p className="g-compu"><Monitor /><span><b>Hacelo en una computadora.</b> Entrá a {MARCA.nombre} con el mismo mail y volvé a esta pantalla: Yo, Ajustes, Tu reloj. Vas a necesitar tu cuenta de Garmin y una de Google, mejor si es personal: las del trabajo o la escuela a veces no lo permiten.</span></p>
+    <p className="g-compu"><Monitor /><span><b>Hacelo en una computadora.</b> Entrá a {MARCA.nombre} con el mismo mail y volvé a esta pantalla: Yo, Vincular tu reloj inteligente. Vas a necesitar tu cuenta de Garmin y una de Google, mejor si es personal: las del trabajo o la escuela a veces no lo permiten.</span></p>
     {MODO_PRUEBA && <p className="nota">Estás en modo prueba: podés recorrer los pasos, pero la conexión funciona solo en la app publicada.</p>}
     <ol className="g-pasos">
       <li><h3>Copiá tu conector</h3><p>Es un programa chico, hecho para vos. Va a correr en tu cuenta de Google y le pregunta a Garmin, cada hora, si hay algo nuevo.</p>

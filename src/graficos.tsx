@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { ArrowRight, Check } from 'lucide-react'
+import { Check } from 'lucide-react'
 import { fmt } from './comunes'
 import { A } from './ruta'
 
@@ -49,6 +49,3 @@ export function Reparto({ l, centro, ver }: { l: Porcion[]; centro: (p?: Porcion
   </div>
 }
 
-/** Un dato grande que lleva a su detalle. */
-export const Mosaico = ({ href, titulo, texto, tono, children }: { href: string; titulo: string; texto: string; tono: 'energia' | 'cielo' | 'negro'; children?: ReactNode }) =>
-  <A href={href} className="mosaico" data-tono={tono}><span><b>{titulo}</b><small>{texto}</small></span>{children}<ArrowRight /></A>

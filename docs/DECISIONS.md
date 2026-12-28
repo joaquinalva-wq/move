@@ -105,3 +105,9 @@
 | 101 | La meta del mes y la del año arrancan el día en que cada uno se la pone | Pedido del dueño: "cada uno ve y cumple sus objetivos en diferente fecha". El ranking y las estadísticas siguen por calendario, porque ahí se comparan los mismos días |
 | 102 | La semana sigue de lunes a domingo | El ranking, las ligas y la recomendación de la OMS se miran por semana. Con otra semana para la meta habría dos "esta semana" distintas en la misma pantalla |
 | 103 | Con la meta cumplida, la siguiente arranca cuando esa termina | Si no, se podrían poner varias metas de un mes en los mismos días y juntar estrellas de más |
+| 104 | Hábitos y pomodoros, sin calorías ni ranking | Pedido del dueño: "no deben incidir en la cantidad de calorías". Son privados porque dicen mucho de cada uno |
+| 105 | La meta son 21 días y la app aclara que no es una ley | Pedido del dueño. Los 21 salen de un libro de 1960; el estudio de Lally encontró 66 en la mitad de los casos. Por eso hay una segunda insignia a los 66 |
+| 106 | Se cuentan días hechos, no seguidos | Saltear una vez no frenó el hábito en el estudio, y volver a cero invita a abandonar |
+| 107 | Los hábitos ganan fondos propios | Pedido del dueño: algo distinto de lo que dan las calorías |
+| 108 | El reloj sale de Ajustes y va al menú | Pedido del dueño: se lo preguntaron varias veces |
+| 109 | Accesos directos en el inicio y marcador más bajo en el celular | Pedido del dueño: la gente casi no desplaza. Los accesos asoman en la primera pantalla, con Hábitos primero |

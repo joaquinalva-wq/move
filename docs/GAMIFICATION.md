@@ -115,7 +115,7 @@ Cada uno se divide en cinco pasos, para que siempre haya algo cerca.
 
 ## Lo que se desbloquea
 
-El atleta se arma con 82 cosas. 26 vienen desde el principio: dos ropas, seis peinados, seis tintes, un fondo, diez gestos y el atleta sin accesorios. El resto se gana. Es solo estética: no cambia las calorías ni se compra.
+El atleta se arma con 86 cosas. 26 vienen desde el principio: dos ropas, seis peinados, seis tintes, un fondo, diez gestos y el atleta sin accesorios. El resto se gana. Es solo estética: no cambia las calorías ni se compra.
 
 | Camino | Qué se gana |
 |---|---|
@@ -125,11 +125,22 @@ El atleta se arma con 82 cosas. 26 vienen desde el principio: dos ropas, seis pe
 | Moverse con alguien | Cancha (1 día) · ropa rosa (2) · tinte rosa (4) |
 | Probar deportes | Cerro (3) · ropa lima (5) · tinte verde (7) |
 | Recomendar MOVE | Ropa celeste (contarlo) · tinte celeste (entra 1) · ropa violeta y negra (entran 3) |
+| Cumplir 21 días con un hábito | Fondos que no salen por ningún otro lado: jacarandá (1 hábito), amanecer (2), biblioteca (3), noche estrellada (5) |
 | Hacer un deporte por primera vez | Su gesto: 25 en total |
 
 **Cuándo se avisa:** al terminar de cargar, al entrar a la app y, si no entra, con un aviso en el celular. Si la carga se deshace antes de verlo, no se ganó. Lo ya anunciado no se quita nunca.
 
 **El dibujo también avanza.** Con la primera actividad gana volumen y relieve, y en cada nivel suma algo: sombra en el piso, luz, músculos marcados, estela. Cambia el dibujo, no el cuerpo: la contextura, la piel y el pelo son los que cada uno eligió.
+
+## Hábitos
+
+Un camino aparte: no suma calorías, no entra en rankings y no lo ve nadie más. Quien no pone hábitos no pierde nada.
+
+- **Cuenta días hechos, no días seguidos.** Saltear uno no borra el avance: es lo que encontró el estudio de Lally.
+- **21 días** es la primera meta: florece el jacarandá, se gana la insignia y un fondo. **66 días**, la segunda insignia.
+- Después de los 21 sigue apareciendo hasta que la persona lo deja. Lo que ganó le queda.
+- **Pomodoro:** un hábito con minutos. El cronómetro lo tilda solo al terminar.
+- **Recordatorio:** opcional, a la hora elegida, y solo si ese día no lo tildó.
 
 ## Racha
 
@@ -137,7 +148,7 @@ Días activos seguidos. Un día de descanso por semana no la corta y el día de 
 
 ## Insignias
 
-Arrancaste · Tres en la semana · Semana entera (racha 7) · Ya es costumbre (racha 30) · De a dos · Siempre hay equipo (10 compartidas) · Curioso (5 deportes) · Todoterreno (10) · Diez, cincuenta y cien horas · Semana recomendada (150 minutos equivalentes) · Lo dijiste, lo hiciste (primera meta) · Diamante (meta de 5 estrellas) · Empuje de grupo (desafío de la semana) · Cuatro semanas (tu plan) · Boca en boca, Uno más y Buena compañía (recomendar MOVE). Una vez ganadas, no se pierden. Las que faltan muestran cuánto falta.
+Arrancaste · Tres en la semana · Semana entera (racha 7) · Ya es costumbre (racha 30) · De a dos · Siempre hay equipo (10 compartidas) · Curioso (5 deportes) · Todoterreno (10) · Diez, cincuenta y cien horas · Semana recomendada (150 minutos equivalentes) · Lo dijiste, lo hiciste (primera meta) · Diamante (meta de 5 estrellas) · Empuje de grupo (desafío de la semana) · Cuatro semanas (tu plan) · Boca en boca, Uno más y Buena compañía (recomendar MOVE) · En flor (21 días con un hábito) y Ya es parte tuya (66). Una vez ganadas, no se pierden. Las que faltan muestran cuánto falta.
 
 ## Desafío de la semana
 

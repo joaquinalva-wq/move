@@ -59,6 +59,10 @@ Recomendación para adultos: 150 a 300 minutos de actividad aeróbica moderada, 
 | [Guías Alimentarias para la Población Argentina](https://www.argentina.gob.ar/sites/default/files/bancos/2020-08/guias-alimentarias-para-la-poblacion-argentina.pdf) | Medio plato de verduras, ocho vasos de agua |
 | [Plato de Harvard](https://nutritionsource.hsph.harvard.edu/healthy-eating-plate/) | Reparto del resto del plato |
 | [FoodData Central](https://fdc.nal.usda.gov/) | Proteína y azúcar de cada alimento |
+| [Lally y otros, European Journal of Social Psychology 2010](https://doi.org/10.1002/ejsp.674). 96 personas, 12 semanas | Un hábito tardó entre 18 y 254 días en salir solo; la mitad, 66 o menos. Saltear una vez no lo frenó |
+| Maxwell Maltz, *Psycho-Cybernetics*, 1960 | De ahí viene la idea de los 21 días. Es la observación de un cirujano, no un estudio, y la app lo dice |
+| Francesco Cirillo, técnica Pomodoro, años 80 | 25 minutos de foco y 5 de pausa; una pausa larga cada cuatro. Es un método, no un resultado de salud |
+| [Quote Investigator](https://quoteinvestigator.com/2013/01/10/watch-your-thoughts/) | La frase «tus pensamientos serán tus palabras…» no tiene autor comprobado: se muestra sin firma |
 | [Compendio 2024](https://pubmed.ncbi.nlm.nih.gov/38242596/) | Valores MET |
 
 ## Entrenar

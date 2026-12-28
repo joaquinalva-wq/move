@@ -44,7 +44,7 @@ Si cambia una migración, la base de prueba se rearma sola y se pierden sus dato
 | `supabase/plantillas/` | Mail con el código |
 | `supabase/local/` | Solo para pruebas. Nunca en Supabase |
 | `supabase/instalar.sql` | Las migraciones en un solo archivo. Se genera con `npm run sql` |
-| `supabase/actualizar-0005.sql` a `actualizar-0014.sql` | Lo mismo, para una base que ya está andando. Uno por cada migración posterior a la instalación |
+| `supabase/actualizar-0005.sql` a `actualizar-0015.sql` | Lo mismo, para una base que ya está andando. Uno por cada migración posterior a la instalación |
 | `src/frases.json` | 24 frases textuales de deportistas argentinos, con medio y enlace. Las usan el inicio y el aviso |
 | `src/comunidad.ts` | Mensajes sin leer, planes próximos, desafío y lo que llegó del reloj, en una sola consulta |
 | `src/reloj.ts` | Lee archivos FIT, TCX, GPX y ZIP en el dispositivo |
@@ -62,7 +62,7 @@ Si cambia una migración, la base de prueba se rearma sola y se pierden sus dato
 ## Rutas
 
 Públicas: `/`, `/bases`, `/privacidad`, `/metodo`, `/salud`, `/ideas`, `/i/código` (invitación a grupo o competencia), `/p/código` (actividad compartida), `/plan/id` (plan compartido: muestra el ingreso y vuelve al plan).
-Con cuenta: `/inicio`, `/cargar`, `/ranking`, `/metas`, `/grupos`, `/grupo/id`, `/grupo/id/actividad`, `/competencia/id`, `/planes`, `/plan/nuevo`, `/mensajes`, `/mensajes/id`, `/semana`, `/yo`, `/atleta`, `/gente`, `/entrenar`, `/entrenar/id`, `/pasos`, `/recomendar`, `/alimentacion`, `/alimentacion/id`, `/niveles`, `/persona/id`, `/ajustes`, `/garmin` (tutorial y estado de la conexión), `/admin`.
+Con cuenta: `/inicio`, `/cargar`, `/ranking`, `/metas`, `/grupos`, `/grupo/id`, `/grupo/id/actividad`, `/competencia/id`, `/planes`, `/plan/nuevo`, `/mensajes`, `/mensajes/id`, `/semana`, `/yo`, `/atleta`, `/gente`, `/entrenar`, `/entrenar/id`, `/pasos`, `/habitos`, `/habitos/foco/id` (el pomodoro), `/recomendar`, `/alimentacion`, `/alimentacion/id`, `/niveles`, `/persona/id`, `/ajustes`, `/garmin` (tutorial y estado de la conexión), `/admin`.
 
 Los enlaces que se comparten van siempre por la raíz (`/?i=`, `/?p=`, `/?plan=`, `/?de=`, `/?ir=`) y `src/ruta.tsx` los traduce. La carpeta de publicación se define con `BASE` y la dirección pública con `SITIO`.
 

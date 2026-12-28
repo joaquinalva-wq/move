@@ -24,11 +24,12 @@ De quien camina diez minutos a quien entrena todos los días. Primero personas s
 | Reloj | Archivo FIT, TCX o GPX de cualquier reloj, para todos. Garmin automático, opcional, con tutorial en la app: deporte, tiempo e intensidad, cada hora y desde la inscripción |
 | Hecho juntos | Quien cargó comparte código, enlace o QR; la otra persona carga lo suyo; quien creó confirma. Si estaba en un plan, alcanza con cargarlo desde ahí. Queda la marca y cuenta para insignias |
 | Metas | Semana, mes y año, por días o por minutos. Una a cinco estrellas según exigencia. El mes y el año arrancan el día en que cada uno se la pone. Opción de repetirla |
-| Progreso | 7 niveles de 5 pasos con su camino, racha con descanso semanal, 19 insignias que muestran cuánto falta |
+| Progreso | 7 niveles de 5 pasos con su camino, racha con descanso semanal, 21 insignias que muestran cuánto falta |
 | Tu plan de 4 semanas | Minutos y fuerza por semana, a partir de lo que cada uno viene haciendo, hacia lo que recomienda la OMS |
+| Hábitos | Hasta que cada uno quiera: se ponen, se tildan cada día, se cambian o se dejan. Recordatorio opcional a la hora elegida. Con cronómetro (pomodoro) o sin él. A los 21 días florece un jacarandá y se gana un fondo; sigue apareciendo hasta que se deja. No suma calorías y no lo ve nadie más |
 | Récords propios | Por deporte: tiempo, distancia, ritmo, potencia y calorías. Se festejan al cargar |
 | Tu mes | El mes contado de a una idea por pantalla, con imagen para compartir |
-| Atleta propio | Tres contexturas, seis tonos de piel y 35 gestos. Ropa, peinados, tintes, accesorios, fondos y gestos que se desbloquean: 82 cosas, por siete caminos. El dibujo mejora con cada nivel |
+| Atleta propio | Tres contexturas, seis tonos de piel y 35 gestos. Ropa, peinados, tintes, accesorios, fondos y gestos que se desbloquean: 86 cosas, por ocho caminos. El dibujo mejora con cada nivel |
 | Desbloqueos | Se festejan al cargar, al entrar y con un aviso. Siempre se ve qué falta para lo próximo |
 | Estadísticas | Calorías, tiempo, días, deportes, minutos equivalentes de la OMS y fuerza. Las de otros, si comparten |
 | Ranking | Público, por grupo y tu liga de la semana (hasta 12 personas de ritmo parecido); semana, mes, año o total; por calorías, minutos o días. Muestra quién subió y cuánto falta para pasar al de arriba |

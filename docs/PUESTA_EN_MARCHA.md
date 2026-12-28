@@ -60,7 +60,7 @@ Se crea con la casilla nueva, así no toca ninguno de tus proyectos actuales.
 |---|---|---|
 | [actualizar-0005.sql](../supabase/actualizar-0005.sql) | Planes, mensajes, desafío de la semana, ligas, ropa del atleta y reloj | En el menú, **Grupos** pasa a llamarse **Juntos** |
 | [actualizar-0006.sql](../supabase/actualizar-0006.sql) | Calorías en lugar de XP, e intensidad por distancia, vatios o qué hiciste | El número grande del inicio dice **kcal** |
-| [actualizar-0007.sql](../supabase/actualizar-0007.sql) | Garmin automático para quien lo conecte | En **Yo > Ajustes > Tu reloj**, el botón muestra el paso a paso |
+| [actualizar-0007.sql](../supabase/actualizar-0007.sql) | Garmin automático para quien lo conecte | En el Inicio, **Vincular reloj**: el botón muestra el paso a paso |
 | [actualizar-0008.sql](../supabase/actualizar-0008.sql) | Avisos de mensajes y de planes, y copia de respaldo. Después hay que [volver a pegar el script](#si-el-script-ya-estaba-andando-actualizarlo) | En **Yo > Ajustes** aparece **Avisos en el celular**, con cuatro llaves |
 | [actualizar-0009.sql](../supabase/actualizar-0009.sql) | Tu plan de 4 semanas, récords, tu mes, planes que se cargan juntos, tercera contextura, y panel y pantalla grande para empresas y colegios | En **Yo** aparece **Tu plan de 4 semanas** |
 | [actualizar-0010.sql](../supabase/actualizar-0010.sql) | Modos de grupo (competencia, equipo y equipos que compiten) y la comunidad | En **Ranking** aparece **Comunidad** |
@@ -68,6 +68,7 @@ Se crea con la casilla nueva, así no toca ninguno de tus proyectos actuales.
 | [actualizar-0012.sql](../supabase/actualizar-0012.sql) | Pasos, recomendar MOVE y el muro de alimentación | En el Inicio aparece **Comer bien** |
 | [actualizar-0013.sql](../supabase/actualizar-0013.sql) | El muro de cada grupo, alentar a cualquiera, 14 deportes más y las calorías por mes y por año | Al abrir un grupo, lo primero es **Muro** |
 | [actualizar-0014.sql](../supabase/actualizar-0014.sql) | La meta del mes y la del año arrancan el día en que cada uno se la pone | En **Metas**, al tocar **Año**, dice "Arranca hoy y termina el…" |
+| [actualizar-0015.sql](../supabase/actualizar-0015.sql) | Hábitos y pomodoros con recordatorio, cuatro fondos nuevos y el arreglo del panel de empresas los domingos a la noche. El script de Google no cambia | En el Inicio aparece **Hábitos** |
 
 1. Abrí el archivo en GitHub y tocá **Copy raw file**.
 2. En Supabase, **SQL Editor**, consulta nueva: pegalo entero y tocá **Run**. Si avisa que hay operaciones destructivas, confirmá: cambia funciones, no borra ninguna actividad.
@@ -258,7 +259,7 @@ Un mensaje posible:
 
 ## K. Garmin, para quien tenga uno
 
-Es opcional. **Vos no tenés que configurar nada ni tener un Garmin:** alcanza con pegar la `actualizar-0007.sql` (parte C). El tutorial está dentro de MOVE, en **Yo > Ajustes > Tu reloj**, y también desde **Cargar**.
+Es opcional. **Vos no tenés que configurar nada ni tener un Garmin:** alcanza con pegar la `actualizar-0007.sql` (parte C). El tutorial está dentro de MOVE, en el Inicio y en el menú, **Vincular reloj**, y también desde **Cargar**.
 
 Cada persona lo hace una vez, en una computadora: copia su conector, lo pega en Google Apps Script con su propia cuenta, crea una clave gratis en Garmin y lo ejecuta. La pantalla cambia sola cuando llega la primera señal.
 

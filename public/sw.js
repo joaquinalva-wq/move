@@ -51,6 +51,8 @@ function armar(a) {
   if (a?.tipo === 'plan') return { titulo: quienes + (a.mas ? ' se suman a tu plan' : ' se suma a tu plan'), texto: a.deporte + ', ' + cuando(a.fecha, a.hora), ir: a.ir, tag: a.ir }
   if (a?.tipo === 'hora') return { titulo: 'Tu plan es a las ' + a.hora, texto: a.deporte + (a.zona ? ' en ' + a.zona : '') + (a.van > 1 ? '. Van ' + a.van : ''), ir: a.ir, tag: a.ir }
   if (a?.tipo === 'premio') return { titulo: (a.clase === 'pose' ? 'Tu atleta aprendió: ' : 'Desbloqueaste: ') + a.que.toLowerCase(), texto: (a.mas ? 'Y ' + a.mas + ' más. ' : '') + 'Tocá para usarlo en tu atleta.', ir: a.ir, tag: 'premio' }
+  if (a?.tipo === 'habito') return a.que.length > 1 ? { titulo: 'Tus hábitos de hoy', texto: a.que.join(', ') + '. ¿Ya los hiciste? Tocá para tildarlos.', ir: a.ir, tag: 'habito' }
+    : { titulo: a.que[0], texto: '¿Ya lo hiciste hoy? Tocá para tildarlo.' + (a.dias > 0 && a.dias < 21 ? ' Llevás ' + a.dias + ' de 21 días.' : ''), ir: a.ir, tag: 'habito' }
   if (a?.tipo === 'nuevo') return { titulo: a.quien + ' busca con quién: ' + a.deporte.toLowerCase(), texto: cuando(a.fecha, a.hora).replace(/^./, x => x.toUpperCase()) + (a.zona ? ', en ' + a.zona : '') + '. ¿Te sumás?', ir: a.ir, tag: a.ir }
   const m = MENSAJES[Math.floor((Date.now() - 3 * 36e5) / 864e5) % MENSAJES.length] ?? { q: 'MOVE', t: 'Hoy también suma. ¿Qué vas a hacer?' }
   return { titulo: m.q, texto: m.t, ir: 'inicio', tag: 'dia' }

@@ -7,6 +7,7 @@ Todo está en el esquema privado `app`, que la API no expone. La web llama funci
 | Tabla | Guarda |
 |---|---|
 | `pasos` | Pasos de cada día que la persona anotó. Lo estimado no se guarda: se calcula al mirar |
+| `habitos`, `habito_dias` | Lo que cada uno quiere hacer todos los días, con su recordatorio, y los días que lo tildó. Solo lo ve su dueño |
 | `recomendados` | Quién entró con el enlace de quién. En `perfiles`, `amigo` es el código de cada uno y `compartio`, cuándo lo recomendó por primera vez |
 | `publicaciones`, `publi_gusta`, `publi_comentarios` | El muro de alimentación |
 | `denuncias` | Avisos sobre una publicación o un comentario, uno por persona |
@@ -60,6 +61,7 @@ El total de una persona es la suma de sus líneas. Corregir es agregar una líne
 | Actividad | `catalogo`, `cargar_actividad`, `borrar_actividad`, `historial`, `inicio`, `estadisticas`, `marcas`, `mis_insignias`, `resumen_semana`, `resumen_mes` |
 | Hecho juntos | `crear_partido`, `ver_partido`, `sumarse_partido`, `responder_partido` |
 | Pasos | `mis_pasos`, `cargar_pasos` |
+| Hábitos | `mis_habitos`, `guardar_habito`, `tildar_habito`, `dejar_habito` |
 | Recomendar | `recomendar`, `vengo_de` |
 | Muro | `muro`, `ver_publicacion`, `publicar`, `gustar`, `comentar`, `borrar_del_muro`, `denunciar` |
 | Metas | `mis_metas`, `simular_meta`, `fijar_meta` |
@@ -79,17 +81,17 @@ Sin cuenta solo se pueden llamar `catalogo`, `invitacion`, `recordatorios`, `avi
 
 ## Copia de respaldo
 
-`respaldo` devuelve en un solo texto lo que no se puede rehacer: cuentas con su mail, perfiles, actividades, el libro, metas, el plan de 4 semanas, insignias, desbloqueos, grupos, competencias, aplausos, ligas, planes, pasos, recomendados, el muro, bloqueos y lo del reloj. **Quedan afuera** los mensajes, las direcciones de los avisos, las claves (`ajustes`) y la auditoría. Los catálogos vuelven con `instalar.sql`. Una tabla nueva se suma en `app.del_respaldo()`, después de las que necesita.
+`respaldo` devuelve en un solo texto lo que no se puede rehacer: cuentas con su mail, perfiles, actividades, el libro, metas, el plan de 4 semanas, insignias, desbloqueos, hábitos, grupos, competencias, aplausos, ligas, planes, pasos, recomendados, el muro, bloqueos y lo del reloj. **Quedan afuera** los mensajes, las direcciones de los avisos, las claves (`ajustes`) y la auditoría. Los catálogos vuelven con `instalar.sql`. Una tabla nueva se suma en `app.del_respaldo()`, después de las que necesita.
 
 `app.restaurar(copia)` vuelve a poner lo que falte. Solo se puede correr desde el SQL Editor. No pisa ni borra lo que ya está y devuelve cuántas filas agregó en cada tabla. **Cuidado:** quien eliminó su cuenta después de esa copia volvería a aparecer; hay que eliminarla de nuevo. El paso a paso está en [PUESTA_EN_MARCHA](PUESTA_EN_MARCHA.md#recuperar-una-copia).
 
 ## Cambiar la base
 
-Las migraciones `0001` a `0004` están instaladas en el Supabase real desde el 25 de diciembre de 2026 y no se editan. De la `0005` a la `0014` tampoco, porque ya se publicaron. Cada cambio es un archivo nuevo:
+Las migraciones `0001` a `0004` están instaladas en el Supabase real desde el 25 de diciembre de 2026 y no se editan. De la `0005` a la `0015` tampoco, porque ya se publicaron. Cada cambio es un archivo nuevo:
 
-1. Crear `supabase/migrations/0015_que_hace.sql`.
+1. Crear `supabase/migrations/0016_que_hace.sql`.
 2. Correr `npm test`; el modo prueba lo toma solo.
-3. Correr `npm run sql`: rehace `instalar.sql` (base vacía) y crea `actualizar-0015.sql` (base andando).
+3. Correr `npm run sql`: rehace `instalar.sql` (base vacía) y crea `actualizar-0016.sql` (base andando).
 4. Pegar ese último, una vez, en el SQL Editor.
 5. Anotar el motivo en [DECISIONS](DECISIONS.md) si cambia el producto.
 

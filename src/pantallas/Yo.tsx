@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Dumbbell, ArrowRight, Flame, Footprints, Salad, Send, HeartPulse, LogOut, MessageCircle, Lightbulb, Settings, ShieldCheck, Shirt, Smartphone, Target } from 'lucide-react'
+import { Dumbbell, ArrowRight, Flame, Footprints, Salad, Send, HeartPulse, LogOut, MessageCircle, Lightbulb, Settings, ShieldCheck, Shirt, Smartphone, Target, ListChecks, Watch } from 'lucide-react'
 import { motorDatos, useDatos } from '../datos'
 import { useYo, type Nivel } from '../Adentro'
 import { A } from '../ruta'
@@ -20,7 +20,7 @@ interface Est { privado: boolean; /** Sin número ni nivel cuando esa persona no
 export function Yo() {
   const yo = useYo(), { datos: h } = useDatos<Actividad[]>('historial', { p_antes: null, p_limite: 60 }), [todo, setTodo] = useState(false), instalada = useInstalacion() === 'fijada', [guia, setGuia] = useState(false)
   return <Perfil id={yo.id} propio historial={d => <Desplegable id="historial" titulo="Historial" dato={h?.length ? `Lo último: ${h[0].nombre.toLowerCase()}` : 'Todavía vacío'}>{h?.length ? <><Lista l={todo ? h : h.slice(0, 8)} hoy={d.hoy} />{h.length > 8 && !todo && <Boton tipo="suave" onClick={() => setTodo(true)}>Ver más</Boton>}</> : <p>Todavía no cargaste nada.</p>}</Desplegable>}
-    pie={<><nav className="opciones" aria-label="Opciones"><A href="/metas"><Target />Metas</A>{(yo.base ?? 0) >= 12 && <A href="/pasos"><Footprints />Pasos</A>}<A href="/recomendar"><Send />Recomendar MOVE</A><A href="/alimentacion"><Salad />Comer bien, entre todos</A><A href="/entrenar"><Dumbbell />Ejercicios, rutinas y carreras</A><A href="/salud"><HeartPulse />Moverse y comer bien</A><A href="/ideas"><Lightbulb />Mandar una idea</A><A href="/ajustes"><Settings />Ajustes y privacidad</A>{!instalada && <button onClick={() => setGuia(true)}><Smartphone />Fijar en el inicio</button>}{yo.es_admin && <A href="/admin"><ShieldCheck />Administración</A>}<button onClick={async () => (await motorDatos()).salir()}><LogOut />Salir</button></nav>{guia && <Instalar alCerrar={() => setGuia(false)} />}</>} />
+    pie={<><nav className="opciones" aria-label="Opciones"><A href="/garmin"><Watch />{yo.reloj ? 'Tu reloj, conectado' : 'Vincular tu reloj inteligente'}</A>{(yo.base ?? 0) >= 15 && <A href="/habitos"><ListChecks />Hábitos</A>}<A href="/metas"><Target />Metas</A>{(yo.base ?? 0) >= 12 && <A href="/pasos"><Footprints />Pasos</A>}<A href="/recomendar"><Send />Recomendar MOVE</A><A href="/alimentacion"><Salad />Comer bien, entre todos</A><A href="/entrenar"><Dumbbell />Ejercicios, rutinas y carreras</A><A href="/salud"><HeartPulse />Moverse y comer bien</A><A href="/ideas"><Lightbulb />Mandar una idea</A><A href="/ajustes"><Settings />Ajustes y privacidad</A>{!instalada && <button onClick={() => setGuia(true)}><Smartphone />Fijar en el inicio</button>}{yo.es_admin && <A href="/admin"><ShieldCheck />Administración</A>}<button onClick={async () => (await motorDatos()).salir()}><LogOut />Salir</button></nav>{guia && <Instalar alCerrar={() => setGuia(false)} />}</>} />
 }
 export const Persona = ({ id }: { id: string }) => <Perfil id={id} />
 

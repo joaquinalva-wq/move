@@ -27,7 +27,7 @@ export const PIELES = ['#f3cdb0', '#e0ac86', '#c98a62', '#a4683f', '#7a4a2c', '#
 export const TINTES: Record<string, string> = { negro: '#1a1614', oscuro: '#4a2c1a', castano: '#8a5a2e', rubio: '#d9b06a', colorado: '#b5481f', cano: '#b9b9be', azul: '#2f6bff', rosa: '#ff6fae', verde: '#2fbf71', celeste: '#4fc3ff', violeta: '#8a4dff', platino: '#f1ead8' }
 /** En el orden de las imágenes: -x1, -x2… */
 export const ACCESORIOS = ['lentes', 'gorra', 'auriculares', 'medalla'] as const
-export const FONDOS = ['liso', 'pista', 'cancha', 'cerro', 'ciudad', 'playa', 'estadio'] as const
+export const FONDOS = ['liso', 'pista', 'cancha', 'cerro', 'ciudad', 'playa', 'estadio', 'jacaranda', 'amanecer', 'biblioteca', 'estrellas'] as const
 /** Qué gana el atleta en cada nivel. El 0 es antes de la primera actividad. */
 export const ETAPAS = ['Un dibujo simple, con tus colores', 'Gana volumen y relieve', 'Pisa el suelo, con su sombra', 'Le da la luz', 'Se le marcan los músculos', 'Deja una estela al moverse', 'Lo rodea un halo', 'Brilla en dorado']
 const lisa = (fondo: string) => fondo === 'celeste' || fondo === 'oro' ? 'negra' : 'blanca'

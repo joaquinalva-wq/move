@@ -6,6 +6,7 @@ import { A } from '../ruta'
 import { Desplegable, Elegir, Estrellas, fmt, guardado, Marca } from '../comunes'
 import { animo, kcalDe, MET_5K, MET_CAMINATA, PORTADA } from '../reglas'
 import { DOSIS, FUENTES, PLATO } from '../salud'
+import { FLOR, Jacaranda } from '../Jacaranda'
 import { Pie } from './Pie'
 
 export function Landing() {
@@ -15,6 +16,7 @@ export function Landing() {
     <main>
       <ComoFunciona />
       <Constancia />
+      <Habitos />
       <Salud />
       <Comida />
       <Juntos />
@@ -95,6 +97,12 @@ function Constancia() {
     </div>
   </div></section>
 }
+
+/** Los hábitos, con el mismo jacarandá que se ve adentro. */
+const Habitos = () => <section className="p-habitos"><div className="ancho">
+  <div className="texto"><h2>Y un hábito, en flor.</h2><p>Veintisiete flexiones, dos páginas, lo que quieras hacer todos los días. Te lo recordamos a la hora que elijas y cada día cumplido abre una flor. Es opcional y lo ves solo vos.</p></div>
+  <ol>{[4, 12, FLOR].map(n => <li key={n}><Jacaranda dias={n} /><b>Día {n}</b></li>)}</ol>
+</div></section>
 
 function Salud() {
   const [d, setD] = useState(2), q = DOSIS[d]

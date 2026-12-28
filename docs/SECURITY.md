@@ -48,7 +48,7 @@ Si uno se filtra: generar otro en su origen, reemplazarlo y anular el viejo. Par
 
 ## Datos que se guardan
 
-Mail, alias, actividad, metas, grupos, planes, mensajes, pasos, lo que publica en el muro, lo que comenta en sus grupos, con el enlace de quién entró y, si la persona quiere, el peso. **No** se piden edad, documento, ubicación ni antecedentes médicos. Cada uno puede exportar o eliminar todo desde Ajustes. Los mensajes no están cifrados de punta a punta: con acceso a la base se podrían leer, y la política de privacidad lo dice. El panel de administración no los muestra.
+Mail, alias, actividad, metas, grupos, planes, mensajes, pasos, hábitos (los ve solo su dueño), lo que publica en el muro, lo que comenta en sus grupos, con el enlace de quién entró y, si la persona quiere, el peso. **No** se piden edad, documento, ubicación ni antecedentes médicos. Cada uno puede exportar o eliminar todo desde Ajustes. Los mensajes no están cifrados de punta a punta: con acceso a la base se podrían leer, y la política de privacidad lo dice. El panel de administración no los muestra.
 
 ## Aspectos legales
 

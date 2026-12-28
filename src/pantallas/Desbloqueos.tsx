@@ -20,7 +20,7 @@ export function Desbloqueos() {
     <div className="fiesta-dentro">
       <div className="desbloqueo-escena" data-c={yo.color}><Fondo cual={look.fondo} /><Figura key={p.id} pose={p.tipo === 'pose' ? p.valor : 'correr'} de={look} sobre={yo.color} ropa={p.tipo === 'ropa' ? p.valor : undefined} className="entra-salto" /></div>
       <p className="fiesta-num">{n.length > 1 ? `Desbloqueaste ${plural(n.length, 'cosa', 'cosas')}` : 'Desbloqueaste'}</p>
-      <h2 key={p.nombre}>{p.nombre}</h2><p>{QUE[p.tipo]} para tu atleta. Te lo ganaste moviéndote.</p>
+      <h2 key={p.nombre}>{p.nombre}</h2><p>{QUE[p.tipo]} para tu atleta. {p.regla === 'habitos' ? 'Te lo ganaste con 21 días de constancia.' : 'Te lo ganaste moviéndote.'}</p>
       {n.length > 1 && <ul className="desbloqueo-todas">{n.map((x, i) => <li key={x.id}><button aria-pressed={x.id === p.id} aria-label={x.nombre} onClick={() => setCual(i)}><Muestra p={x} de={base} color={yo.color} /></button></li>)}</ul>}
       <div className="fiesta-pie"><Boton className="b-grande" hacer={usar}>{p.tipo === 'pose' ? 'Que haga esto' : 'Usarlo ahora'}</Boton>
         <div className="fila"><Boton tipo="suave" hacer={async () => { await listo(); ir('/atleta') }}>Ver todo<ArrowRight /></Boton><Boton tipo="suave" hacer={listo}>Seguir</Boton></div></div>

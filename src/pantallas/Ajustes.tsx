@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowRight, Download, Watch } from 'lucide-react'
+import { ArrowRight, Download } from 'lucide-react'
 import { hacer, motorDatos, rpc } from '../datos'
 import { useYo, type Aviso } from '../Adentro'
 import { olvidarPendientes } from '../pendientes'
@@ -39,8 +39,6 @@ export default function Ajustes() {
         : AVISOS.filter(a => a.id !== 'muro' || (yo.base ?? 0) >= 13).filter(a => (yo.base ?? 0) >= 11 || (a.id !== 'premio' && a.id !== 'nuevo')).map(a => <Llave key={a.id} valor={yo.avisa!.includes(a.id)} cambiar={v => cambia({ avisa: v ? [...yo.avisa!, a.id] : yo.avisa!.filter(x => x !== a.id) })} ayuda={a.ayuda}>{a.nombre}</Llave>)}
       <AvisoDiario /></section>
       : <section><h2>Aviso diario</h2><p>Cada día, una frase real de un deportista argentino.</p><AvisoDiario /></section>)}
-    <section><h2>Tu reloj</h2><p>{yo.reloj ? 'Tu Garmin está conectado: lo que grabás se suma solo.' : '¿Usás Garmin? Conectalo una vez y lo que grabes se suma solo. Es opcional.'}</p>
-      <div><A href="/garmin" className="b b-suave"><Watch />{yo.reloj ? 'Ver mi Garmin' : 'Conectar mi Garmin'}</A></div></section>
     <section><h2>Peso</h2><p>Es opcional. Sirve para ver en tu perfil las calorías según tu peso, de lo que cargues desde ahora. El ranking no cambia: ahí todos cuentan con 70 kg.</p>
       <form className="unirse" onSubmit={e => e.preventDefault()}><label className="campo"><span>Peso en kg</span><input inputMode="decimal" value={peso} onChange={e => setPeso(e.target.value.replace(/[^\d.,]/g, ''))} placeholder="Sin cargar" /></label><Boton type="submit" tipo="suave" disabled={kg === yo.peso_kg || Number.isNaN(kg)} hacer={() => guardar({ peso_kg: kg }, kg ? 'Peso guardado' : 'Peso borrado')}>Guardar</Boton></form></section>
     <section><h2>Tus datos</h2><div className="fila"><Boton tipo="suave" hacer={async () => { const u = URL.createObjectURL(new Blob([JSON.stringify(await rpc('exportar_datos'), null, 2)], { type: 'application/json' })), a = document.createElement('a'); a.href = u; a.download = `${MARCA.nombre.toLowerCase()}-${yo.alias}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000) }}><Download />Descargar todo</Boton><Boton tipo="texto" className="peligro" onClick={() => setBorrar(true)}>Eliminar mi cuenta</Boton></div>

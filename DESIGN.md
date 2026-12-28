@@ -111,6 +111,16 @@ Los filtros van en una sola fila que se desliza y solo aparecen si hay algo que 
 
 Cada cosa se muestra puesta en el atleta propio, no como ícono suelto. Lo que falta lleva candado, qué hacer y una barra de avance. Siempre se ve lo más cercano.
 
+## Hábitos
+
+Cada hábito es un jacarandá que se llena con los días: 21 flores y la copa está completa. Es el único adorno; el resto es el nombre, el día y un botón grande para tildar. El pomodoro es una pantalla negra con el tiempo gigante y nada más.
+
+En el inicio, lo de hoy se tilda sin salir. Sin hábitos hay una sola invitación, que se puede cerrar.
+
+## Accesos directos
+
+Debajo del marcador, una grilla de íconos con nombre lleva a todo. En el celular el marcador es más bajo para que se vean sin desplazar.
+
 ## Entrenar
 
 Una sección aparte: tapa negra, el movimiento animado con botón de pausa y el músculo que trabaja marcado. Pasos numerados cortos. El violeta queda para la acción principal.
@@ -137,7 +147,6 @@ Todo en `src/graficos.tsx`. Se animan al aparecer, se tocan para ver el número 
 | `Aros` | Hoy o la semana contra lo buscado |
 | `Columnas` | Días o semanas. Violeta para calorías y minutos, celeste para pasos. Lo estimado va más claro y se dice |
 | `Reparto` | Cuánto fue de cada deporte. Es el único que usa la paleta `--g1` a `--g5`, siempre con nombre y porcentaje al lado; si hay más de cinco, cuatro y «Otras» en gris |
-| `Mosaico` | Cuatro números grandes sobre bloques de color |
 
 Los textos van en negro o gris, nunca en el color del dato. Un solo eje por gráfico. Todo número de salud lleva su fuente al lado.
 
