@@ -12,7 +12,7 @@
 - [ ] Que no caiga en Spam: mandar los mails desde un dominio propio.
 - [x] Script de Google vuelto a pegar, con el permiso de Drive (parte H): el dueño lo confirmó el 26 de diciembre de 2026.
 - [ ] Confirmar los avisos en un Android y en un iPhone reales.
-- [ ] Publicar el conector de Garmin (parte K, una sola vez) y poner su dirección en `src/marca.ts`: hasta entonces hace falta una computadora.
+- [x] Publicar el conector de Garmin y poner su dirección en `src/marca.ts` (29 de diciembre de 2026): se conecta desde el celular en dos pasos.
 - [ ] Que alguien con Garmin lo conecte (parte K): se probó con respuestas simuladas, falta con una clave real.
 - [x] Completar el mail de contacto.
 - [x] Copia de respaldo diaria en el Drive de MOVE.

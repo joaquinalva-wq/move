@@ -91,11 +91,13 @@ function DesdeElCelular({ esperando }: { esperando: boolean }) {
         <div><Afuera a={CLAVES}><KeyRound />Crear mi clave</Afuera></div></li>
       <li><h3>Pegala en Google</h3><p>Elegí tu cuenta. Google va a avisar que no verificó la aplicación: tocá <b>Configuración avanzada</b> y después <b>Ir a {MARCA.nombre}</b>. Marcá las dos casillas, permití y pegá la clave.</p>
         <div><Afuera a={MARCA.garmin + '?codigo=' + codigo} clase="b-xp">Conectar con Google</Afuera></div>
+        <p>¿Diste los permisos y quedó en <b>Waiting for authorization</b>? Cerrá esa página, volvé acá y tocá otra vez <b>Conectar con Google</b>.</p>
         <p className="nota">La clave queda guardada en tu cuenta de Google. A {MARCA.nombre} no llega, y no se la mandes a nadie.</p></li>
     </ol>
     <Estado va>Cuando termines, volvé a esta pantalla: cambia sola.</Estado>
     <details className="g-ayuda"><summary>Algo no salió</summary><dl>
       <dt>En vez de la página de Garmin se abrió su app</dt><dd>Volvé acá, mantené apretado «Crear mi clave» y elegí abrirlo en una pestaña nueva.</dd>
+      <dt>Queda en «Waiting for authorization» y nunca me pidió permisos</dt><dd>Google los pide en otra ventana: buscala entre las pestañas abiertas. Si no está, el navegador la bloqueó: permití las ventanas emergentes y tocá de nuevo «Conectar con Google».</dd>
       <dt>Google dice que no se puede abrir el archivo</dt><dd>Pasa cuando hay varias cuentas de Google abiertas. Mantené apretado «Conectar con Google», abrilo en una ventana privada y entrá con una sola.</dd>
       <dt>Google no me deja autorizarlo</dt><dd>Pasa con algunas cuentas del trabajo o la escuela. Usá una personal: no hace falta que sea la misma de {MARCA.nombre}.</dd>
       <dt>Dice que Garmin no aceptó la clave</dt><dd>Se copió incompleta. Si ya no la tenés, creá otra: la anterior se puede borrar ahí mismo.</dd>

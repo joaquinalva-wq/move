@@ -9,7 +9,7 @@ export const MARCA = {
   /** Código y guías de quien administra. */
   repo: 'https://github.com/joaquinalva-wq/move',
   /** Página que conecta los Garmin, publicada desde la cuenta de Google de MOVE (termina en /exec). Vacía, queda solo el camino con computadora. Ver la parte K de la guía. */
-  garmin: '',
+  garmin: 'https://script.google.com/macros/s/AKfycbykJO6hpbk-SG1PkNrmqd0VB6a_zWQUv35N8Yg-SUKLgsB6p-Kq8inYP3HXy-07XZlz/exec',
   /** Fecha de la última versión de las bases y la política de privacidad. */
   legales: '26 de diciembre de 2026',
 }

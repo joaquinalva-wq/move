@@ -271,7 +271,7 @@ Lo hacés vos una sola vez, en la computadora. Después, cada persona lo conecta
 2. En una ventana privada, entrá solo con la cuenta de Google de MOVE y abrí <https://script.new>. Borrá lo que trae, pegá, poné **MOVE** como nombre del proyecto y guardá.
 3. **Compartir** > en acceso general, **Cualquier persona con el enlace** y **Lector**. Sin esto conecta, pero después no se actualiza solo. No agregues editores.
 4. **Implementar > Nueva implementación > Aplicación web**. En **Ejecutar como**, **Usuario que accede a la aplicación web**. En **Quién tiene acceso**, **Cualquier usuario con cuenta de Google**. Tocá **Implementar** y copiá la dirección que termina en `/exec`.
-5. Abrí esa dirección y autorizá: **Configuración avanzada > Ir a MOVE**, con todas las casillas marcadas. Tiene que decir **Entrá desde MOVE**.
+5. Abrí esa dirección y autorizá: **Configuración avanzada > Ir a MOVE**, con todas las casillas marcadas. Tiene que decir **Entrá desde MOVE**. Google pide los permisos en otra ventana: si la primera queda en *Waiting for authorization*, buscala detrás; si ya los diste, recargá la página.
 6. Pasale la dirección al asistente: va en `garmin`, en `src/marca.ts`, y al publicar aparece el camino corto.
 
 Google avisa que no verificó la aplicación. Es normal en un programa propio, y admite unas 100 personas. Para más hace falta la verificación de Google o el acceso de Garmin de más abajo.
