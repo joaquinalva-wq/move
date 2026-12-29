@@ -1,5 +1,5 @@
 import { createPortal } from 'react-dom'
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from 'react'
 import { ChevronDown, X } from 'lucide-react'
 import { Cuadro, Figura, Retrato, type Look } from './Figura'
 import { MARCA } from './marca'
@@ -62,8 +62,9 @@ export function Boton({ hacer, tipo, className = '', children, disabled, falta, 
     {children}{va && <i className="girando" />}
   </button>
 }
+/** La cara de cada persona. En los tamaños donde se distingue, el anillo se completa con el nivel: siete tramos, y dorado al llegar. */
 export const Avatar = ({ de, pose = de.pose ?? 'correr', tam = 44 }: { de: Look & { color: string; pose?: string }; pose?: string; tam?: number }) =>
-  <span className="avatar" data-c={de.color} style={{ width: tam, height: tam }}><Retrato pose={pose} de={de} /></span>
+  <span className="avatar" data-c={de.color} data-nivel={tam >= 40 && de.etapa ? de.etapa : undefined} style={{ width: tam, height: tam, '--n': de.etapa } as CSSProperties}><Retrato pose={pose} de={de} /></span>
 
 export function Elegir<T extends string | number>({ etiqueta, valor, opciones, cambiar, clase = '' }: { etiqueta: string; valor: T; opciones: { id: T; nombre: ReactNode; ayuda?: string }[]; cambiar: (v: T) => void; clase?: string }) {
   const nombre = 'e' + etiqueta.replace(/\W/g, '')

@@ -2,7 +2,7 @@
 <script type="module">
 const FRAG = `#version 300 es
 precision highp float; precision highp int;
-uniform vec3 J[20]; uniform vec3 B[14]; uniform vec4 V; uniform vec2 T; uniform float yaw, pit; uniform int modo, extra, peinado, acc; uniform vec4 X[6]; uniform float fase,ella;
+uniform vec3 J[20]; uniform vec3 B[14]; uniform vec4 V; uniform vec2 T; uniform float yaw, pit; uniform int modo, extra, peinado, acc, corte, barba; uniform vec4 X[6]; uniform float fase,ella;
 out vec4 col;
 // J: 0 cadera 1 hombros 2 cabeza 3 hipF 4 hipB 5 rodF 6 rodB 7 pieF 8 pieB 9 homF 10 homB 11 codF 12 codB 13 manF 14 manB 15 puntaF 16 puntaB 17 dedosF 18 dedosB
 // B: 0 arriba 1 frente pecho 2 lado pecho 3 frente cadera 4 lado cadera 5 arriba cabeza 6 frente cabeza
@@ -104,6 +104,22 @@ vec2 cabeza(vec3 p){
  // accesorio 3: auriculares
  if(acc==3){float ar=length(vec2(length(vec2(q.y-1.,q.z))-11.2,q.x+1.2))-.95;ar=max(ar,-q.y+.2);r=mn(r,vec2(ar,21.));
   vec3 k=q-vec3(-1.3,-.6,8.9);float al=max(length(k.xy*vec2(1.,.82))-4.1,abs(k.z)-1.5)-.5;r=mn(r,vec2(al,k.z>1.2&&length(k.xy)<2.6?22.:21.));}
+ // accesorio 5: corona, un poco ladeada
+ if(acc==5){vec3 cq=vec3(q.x+1.4,q.y-6.9,dot(p-c,l)),e2=normalize(vec3(-.16,1.,.14)),e1=normalize(cross(e2,vec3(0,0,1))),e3=cross(e1,e2);vec3 k=vec3(dot(cq,e1),dot(cq,e2),dot(cq,e3));float an=atan(k.z,k.x),pi=abs(fract(an*7./6.2832)-.5)*2.;
+  float co=max(abs(length(k.xz)-8.6-k.y*.12)-.5,max(-k.y-1.2,k.y-1.6-4.4*pi))*.62;r=mn(r,vec2(co-.12,k.y<.5?24.:23.));
+  float a7=floor(an*7./6.2832+.5)*.8976;vec3 pu=vec3(cos(a7)*9.2,5.5,sin(a7)*9.2);r=mn(r,vec2(length(k-pu)-1.,24.));r=mn(r,vec2(length((k-vec3(8.9,.3,0.))*vec3(1.4,1.,.8))-1.25,22.));}
+ // accesorio 6: corona de laurel, abierta adelante
+ if(acc==6){vec3 cq=vec3(q.x+.6,q.y-4.6,dot(p-c,l)),e2=normalize(vec3(-.2,1.,0.)),e1=normalize(cross(e2,vec3(0,0,1))),e3=vec3(0,0,1);vec3 k=vec3(dot(cq,e1),dot(cq,e2),dot(cq,e3));if(abs(length(k.xz)-10.6)<5.&&abs(k.y)<6.){float an=atan(k.z,k.x),z=abs(an),R=10.1;
+  float ar=length(vec2(length(k.xz)-R,k.y))-.42;r=mn(r,vec2(max(ar,(.2-z)*8.),26.));
+  for(int j=0;j<3;j++){float f=j==1?0.:.5,id=clamp(floor(z/.36-f+.5),f<.1?1.:0.,8.)+f,az=id*.36,s=j==0?1.:j==1?.15:-1.;vec2 o=vec2(cos(az),sin(az));vec2 h2=vec2(dot(k.xz*vec2(1.,sign(k.z)),o),dot(k.xz*vec2(1.,sign(k.z)),vec2(o.y,-o.x)));
+   vec3 x=vec3(h2.x-R-.7-(j==1?.7:0.),k.y-s*1.55,h2.y-.5);vec2 di=normalize(vec2(1.,s*.75));float u=dot(x.zy,di),w=dot(x.zy,vec2(-di.y,di.x));
+   r=mn(r,vec2((length(vec3(u/2.7,w/1.25,x.x/.6))-1.)*.55,26.));}}}
+ // barba: 1 corta, 2 candado, 3 larga
+ if(barba>0){float bi=rc(q,vec3(8.2,-3.35,.1),vec3(7.,-4.35,2.5),.85,.5),b;
+  if(barba==2)b=smin(bi,el(q,vec3(6.1,-7.7,0.),vec3(1,0,0),vec3(0,1,0),vec3(0,0,1),vec3(2.1,2.3,2.2)),.7);
+  else{float lin=q.y-mix(-4.6,1.6,smoothstep(5.6,1.2,q.x));b=smax(d-.62,max(lin,-1.2-q.x),.5);b=smax(b,-(length((q-vec3(7.9,-5.1,0.))*vec3(.8,1.,.5))-1.),.3);b=smin(b,bi,.6);
+   if(barba==3)b=smin(b,el(q,vec3(4.3,-9.6,0.),normalize(vec3(1.,.25,0.)),normalize(vec3(-.25,1.,0.)),vec3(0,0,1),vec3(4.,5.6,4.4))+.16*sin(atan(q.z,q.x-4.)*9.),1.6);}
+  r=mn(r,vec2(b,2.));}
  if(peinado<0)return r;
  float pelo=el(q,vec3(-1.7,2.8,0.),vec3(1,0,0),vec3(0,1,0),vec3(0,0,1),vec3(9.5,9.3,7.8));
  float borde=dot(q-vec3(5.6,5.4,0.),normalize(vec3(.75,-.66,0.)));borde=max(borde,min(dot(q-vec3(-1.6,.4,0.),normalize(vec3(.95,-.3,0.))),6.));borde=max(borde,-q.y-3.4-.0*q.x);
@@ -174,6 +190,47 @@ vec2 cosas(vec3 p){vec2 r=vec2(1e3,0.);
   if(X[3].w>0.){vec3 q=p-X[3].xyz;q.z=abs(q.z);r=mn(r,vec2(max(length(q.xy)-1.1,q.z-X[3].w),10.));float y=(X[3].y+68.)*.5;r=mn(r,vec2(caja(q-vec3(0.,-y,X[3].w),vec3(1.7,y+1.5,1.7),.6),9.));r=mn(r,vec2(caja(q-vec3(0.,-2.*y+1.2,X[3].w),vec3(17.,1.3,2.2),.6),9.));}}
  return r;}
 float seg(vec3 p,vec3 a,vec3 b){vec3 q=p-a,d=b-a;return length(q-d*clamp(dot(q,d)/dot(d,d),0.,1.));}
+/** Prendas sueltas, una por corte: van encima del cuerpo ya vestido y salen en una capa aparte. 1 remera, 2 musculosa ancha, 3 camiseta de equipo, 4 manga larga, 5 buzo con jogging, 6 campera. */
+float gG;
+float seg(vec3 p,vec3 a,vec3 b);
+vec2 prenda(vec3 p,float t,float bF,float bB,float cu,float cin,float pF,float pB){
+ vec3 U=B[0],F=B[1],Z=B[2],c=J[0],h=J[1];float L=length(h-c),alt=dot(p-c,U),ho=dot(p-h,U),ya=clamp(alt/L,0.,1.);
+ vec3 Fm=normalize(mix(B[3],F,ya)),Zm=normalize(mix(B[4],Z,ya)),q=p-mix(c,h,ya);float lz=dot(q,Zm),lf=dot(q,Fm);
+ bool larga=corte>=4;float baj=corte==1?-5.5:corte==2?-7.5:corte==3?-7.:corte==4?-3.:corte==5?-3.6:-2.4,gr=corte>=5?2.1:1.25;
+ // el molde: cae derecho desde el pecho, no marca la cintura
+ vec2 ra=vec2(ella>.5?10.2:ella<0.?12.6:11.2,ella>.5?13.4:ella<0.?15.6:14.6)+(corte==4?-.7:corte>=5?1.:corte==2?.5:.2)+(corte==4?0.:.9*(1.-ya));
+ float tubo=(length(vec2(lf+.2,lz)/ra)-1.)*ra.x*.86;tubo+=.16*sin(lz*1.1+alt*.12+1.)*smoothstep(.5,0.,ya);
+ float m=smin(smin(t,cu,4.)-gr,smax(tubo,alt-L*.74,3.),5.);
+ if(corte>=5&&ya<.3){m+=(.8*smoothstep(baj+4.6,baj+1.5,alt));}
+ // por fuera del short, no metida adentro
+ m=smin(m,smax(smax(cin-(corte==4||corte==6?.55:.8),alt-9.,1.5),abs(lf)-ra.x-2.4,4.),2.);
+ m=smax(m,baj-alt,.7);float mt=16.;
+ if(alt<baj+(corte==5?3.4:corte==6?2.6:corte==2?1.4:-9.))mt=17.;
+ if(corte==2&&abs(lf+.4)<1.5&&ho<-9.)mt=17.;
+ if(corte==3&&abs(lf+.4)<1.7&&ho<-10.)mt=17.;
+ // mangas: la piel del brazo, un poco más grande, cortada donde termina la tela
+ for(int i=0;i<2;i++){vec3 s=J[9+i],e=J[11+i],w=J[13+i],af=i==0?Z:-Z,d=normalize(e-s),g=normalize(w-e);
+  if(corte==2){vec3 x=p-s-af*7.2;x-=U*dot(p-s,U)*.45;float si=length(x)-8.6;m=smax(m,-si,.9);if(si<1.35)mt=17.;continue;}
+  float a=(i==0?bF:bB)-gr,su=seg(p,s,e),sf=seg(p,e,w);
+  if(!larga){vec3 k=mix(s,e,corte==3?.68:.62);float ab=sf<su?3.:dot(p-k,d);a=smin(a,rc(p,s+d*3.,k,7.2,7.)-(ella<0.?.9:0.),2.);a=smax(a,ab,.6);if(a<m+.02)mt=corte==3&&ab>-1.9?17.:16.;m=smin(m,a,2.6);}
+  else{float lar=length(w-e)-1.4,k=su<sf?-1.:dot(p-e,g);
+   if(corte>=5)a+=.16*sin(k*1.25+1.)*smoothstep(-1.,3.,k)-1.1*smoothstep(lar-2.8,lar-5.,k)*smoothstep(0.,4.,k);
+   a=max(a*.9,k-lar);if(a<m+.02)mt=k>lar-(corte==4?1.7:3.2)?17.:16.;m=smin(m,a,2.6);}}
+ // cuello: el agujero va alrededor del cuello, no por encima de los hombros
+ {vec3 nc=normalize(U+F*(corte==2?.55:.40)),ax=normalize(J[2]-B[5]*4.-h),pc=p-h;float rad=length(pc-ax*dot(pc,ax)),R=corte==2?9.6:corte==1?8.6:8.2,al=corte==1?6.6:corte==2?3.6:corte==3?6.8:corte==4?8.4:corte==5?7.4:12.2,y=dot(pc,nc)-al,ab=y;
+  if(corte==3)ab=max(y,-max(abs(lz)*1.2-(ho+2.4),1.-lf)*.62);
+  float hu=corte==3?min(ab,R-rad):smin(ab,R-rad,4.5);m=smax(m,hu,.5);if(hu>-(corte==3?1.4:corte==6?.0:corte==2?1.4:1.15))mt=17.;}
+ if(corte==5&&abs(alt-(5.6-baj*0.))<4.4&&lf>2.&&abs(abs(lz)-(6.4+(alt-5.6)*-.32))<.28)m+=.35; // bolsillo canguro
+ if(corte==5){vec3 k=p-(h+U*5.4-F*6.2);float ca=el(k,vec3(0.),normalize(F+U*.5),normalize(U-F*.5),Z,vec3(6.4,4.6,9.6));m=smin(m,smax(ca,-(length(p-(h+U*11.+F*1.4))-8.4),1.),1.8);
+  if(lf>0.&&abs(abs(lz)-2.3-.05*ho)<.36&&ho<1.&&ho>-10.5)mt=17.;}
+ if(corte==6){if(ho>-11.5+abs(lz)*.22)mt=17.;if(lf>0.&&abs(lz)<.42)mt=17.;}
+ vec2 r=vec2(m,mt);
+ // jogging
+ if(corte==5){float s=cin-.8,ma=18.;for(int i=0;i<2;i++){vec3 a=J[3+i],b=J[5+i],w=J[7+i],d=normalize(b-a),g=normalize(w-b),k=mix(a,b,.46);float x=dot(p-w,g);
+   float e=smin(rc(p,k,b,10.9,7.7),(i==0?pF:pB)-1.3,1.5);float z=max(rc(p,b,w,7.7,5.7)+.16*sin(dot(p-b,g)*.9)+.8*smoothstep(-5.6,-3.8,x),x+1.8);e=max(e,dot(p-(b+d*7.),d));e=smin(e,z,1.4);
+   s=smin(s,e,2.);vec3 ej=dot(p-b,d)<0.?a+d*dot(p-a,d):b+g*dot(p-b,g);float si=i==0?1.:-1.;vec3 fr=dot(p-b,d)<0.?frente(d):frente(g);if(abs(dot(p-ej,fr)+.6)<1.5&&dot(p-ej,B[4])*si>1.&&x<-5.4)ma=16.;}
+  s=smax(s,alt-8.,.5);r=mn(r,vec2(s,ma));}
+ r.x*=.9;return r;}
 #define PARTE(v,lim,full) float v=lim;if(v<9.)v=full;
 vec2 mapa(vec3 p){
  vec3 U=B[0],Z=B[2],Zp=B[4];
@@ -187,7 +244,7 @@ vec2 mapa(vec3 p){
  PARTE(pF,lPF,pierna(p,J[3],J[5],J[7],Zp)) PARTE(pB,lPB,pierna(p,J[4],J[6],J[8],-Zp))
  float cu=rc(p,J[1]+U*3.-B[1]*1.,J[2]-B[5]*4.-B[6]*2.2,5.6-ella*1.1,4.7-ella*.9);
  float piel=smin(smin(t,cu,4.),min(bF,bB),3.4);piel=smin(piel,min(pF,pB),3.);
- vec2 r=vec2(piel,1.);
+ vec2 r=vec2(piel,1.);float cinP=1e3;
  // musculosa y short, solo cerca del tronco
  if(min(lT,min(lPF,lPB))<4.){
  vec3 c=J[0],h=J[1];float m=smin(smin(t,cu,4.),min(bF,bB)+.25+max(t-.5,0.)*.9,2.)-.75;m=smax(m,dot(p-h,U)-7.6,.8);float si=8.7-1.4*max(ella,0.);float alt=dot(p-c,U);
@@ -199,16 +256,19 @@ vec2 mapa(vec3 p){
  float s=1e3;for(int i=0;i<2;i++){vec3 a=J[3+i],b=J[5+i],d=normalize(b-a);vec3 q=mix(a,b,.52);float sg=i==0?1.:-1.;
   float e=rc(p,a+U*1.,q,10.6,9.9);e=smin(e,(i==0?pF:pB)-1.1,2.);float pl=sin(atan(dot(p-a,frente(d)),dot(p-a,Zp))*7.)*.28*smoothstep(4.,17.,dot(p-a,d));e+=pl;
   e=max(e,dot(p-q,d));e=max(e,-max((i==0?pF:pB)-.35-0.,-dot(p-q,d)-6.));s=smin(s,e,2.4);}
- float cin=smax(smin(t-1.25,s,2.),alt-9.6,.6);cin=min(cin,s);cin=smax(cin,alt-9.6,.6);
+ float cin=smax(smin(t-1.25,s,2.),alt-9.6,.6);cin=min(cin,s);cin=smax(cin,alt-9.6,.6);cinP=cin;
  r=mn(r,vec2(cin,(abs(dot(p-c,Zp))>9.5&&abs(dot(p-c,B[3])+1.)<2.4+max(0.,-alt)*.0)?7.:4.));}
  if(acc==4){vec3 F=B[1],h=J[1],k=mix(J[0],h,.62)+F*11.6;vec3 q=p-k;float me=max(length(vec2(dot(q,Z),dot(q,U)))-3.9,abs(dot(q,F))-.6)-.3;r=mn(r,vec2(me,length(vec2(dot(q,Z),dot(q,U)))<2.6?23.:24.));
   vec3 t=k+U*3.6;vec2 w=vec2(abs(dot(p-t,Z)),dot(p-t,U)),fin=vec2(5.6,dot(h-t,U)+5.);float ci=length(w-fin*clamp(dot(w,fin)/dot(fin,fin),0.,1.))-1.05;ci=max(ci,max(r.x-.55,-dot(p-h,F)));r=mn(r,vec2(ci*.8,22.));}
+ gG=1e3;
+ if(corte>0){float cG=min(min(lT,min(lPF,lPB)),min(lBF,lBB));if(cG<5.){vec2 g=prenda(p,t,bF,bB,cu,cinP,pF,pB);gG=g.x;r=mn(r,g);}}
  // medias y zapatillas
  if(lZ<6.)for(int i=0;i<2;i++){vec3 a=J[7+i],d=normalize(a-J[5+i]);float me=max(rc(p,a-d*8.,a,3.7,3.6)-.1,-dot(p-(a-d*7.6),d));r=mn(r,vec2(me,6.));r=mn(r,zapato(p,a,J[15+i],d));}
  if(lC<6.)r=mn(r,cabeza(p));
  r=mn(r,co);
  return r;}
-vec3 nor(vec3 p){vec2 e=vec2(.09,-.09);return normalize(e.xyy*mapa(p+e.xyy).x+e.yyx*mapa(p+e.yyx).x+e.yxy*mapa(p+e.yxy).x+e.xxx*mapa(p+e.xxx).x);}
+// en un ciclo y no en cuatro llamadas: así la placa compila el dibujo una vez y no cuatro
+vec3 nor(vec3 p){vec3 n=vec3(0.);for(int i=min(modo,0);i<4;i++){vec3 e=.5773*(2.*vec3(float(((i+3)>>1)&1),float((i>>1)&1),float(i&1))-1.);n+=e*mapa(p+e*.156).x;}return normalize(n);}
 float sombra(vec3 p,vec3 l){float r=1.,t=1.2;for(int i=0;i<26;i++){float h=mapa(p+l*t).x;r=min(r,9.*h/t);t+=clamp(h,.8,7.);if(r<.01||t>70.)break;}return smoothstep(0.,1.,clamp(r,0.,1.));}
 float oclu(vec3 p,vec3 n){float o=0.,s=1.;for(int i=0;i<5;i++){float h=.6+2.2*float(i);o+=(h-mapa(p+n*h).x)*s;s*=.72;}return clamp(1.-.055*o,0.,1.);}
 void main(){
@@ -219,15 +279,20 @@ void main(){
  float t=480.;vec2 h;bool ok=false;float cerca=9.;
  for(int i=0;i<130;i++){h=mapa(ro+rd*t);if(h.x<.035){ok=true;break;}t+=h.x*.82;if(t>790.)break;}
  if(!ok){col=vec4(0.);return;}
+ float gc=gG;
  vec3 p=ro+rd*t,n=nor(p);int m=int(h.y+.5);
  // nadar: lo que queda debajo del agua no se dibuja (si no, manos y pies aparecen sueltos más allá del borde)
  if(extra==5&&m!=11&&p.y<-11.+sin((p.x+6.)*.11+fase*6.28)*1.6+sin(p.z*.2+(p.x+6.)*.07-fase*6.28)*1.1){col=vec4(0.);return;}
  if(modo==2&&m!=2){col=vec4(0.);return;}
  if(modo==4&&m<20){col=vec4(0.);return;}
+ // si adentro del cuello asoma la musculosa de abajo, es la tela oscura de la prenda
+ if(modo==5&&m==3&&dot(p-J[0],B[0])>3.)m=17;
+ // la prenda sola, con la sombra que deja al borde sobre la piel y el short
+ if(modo==5&&(m<16||m>18)){col=vec4(0.,0.,0.,m==1||m==3||m==4||m==7?.34*smoothstep(2.6,0.,gc)*(m==1?smoothstep(-4.,-13.,dot(p-J[2],B[5])):1.):0.);return;}
  if(modo==1||modo==3){float k=modo==3?(m==1?1.:0.):(m==3||m==5||m==7||m==8)?1.:0.;col=vec4(k,k,k,1.);return;}
  vec3 hq;{vec3 l=cross(B[6],B[5]),z=p-J[2];hq=vec3(dot(z,B[6]),dot(z,B[5]),dot(z,l));}
  // pliegues de la tela y mechones del pelo: solo cambian cómo pega la luz
- if(m==3||m==4){vec3 z=p-J[0];float a=dot(z,B[0]),l=dot(z,B[2]),k=dot(z,B[1]);n=normalize(n+.13*B[0]*sin(a*.62+l*.34+2.*sin(l*.21+k*.2))*smoothstep(26.,4.,a)+.09*B[2]*sin(l*.8+a*.33+1.5*sin(a*.17)));}
+ if(m==3||m==4||m==16||m==18||m==17){vec3 z=p-J[0];float a=dot(z,B[0]),l=dot(z,B[2]),k=dot(z,B[1]);n=normalize(n+.13*B[0]*sin(a*.62+l*.34+2.*sin(l*.21+k*.2))*smoothstep(26.,4.,a)+.09*B[2]*sin(l*.8+a*.33+1.5*sin(a*.17)));}
  if(m==2){n=normalize(n+.20*vec3(sin(hq.z*4.+hq.y*1.3+sin(hq.x)),sin(hq.x*3.1+hq.z*2.),sin(hq.y*3.7+hq.x*2.2)));}
  vec3 a=vec3(.18);float es=.5,br=28.;
  if(m==1){a=vec3(.60,.585,.575);es=.34;br=20.;
@@ -241,7 +306,11 @@ void main(){
  if(m==23){a=vec3(1.,.62,.08);es=1.5;br=26.;}
  if(m==24){a=vec3(.86,.45,.03);es=1.6;br=40.;}
  if(m==3||m==8){a=vec3(.93);es=.16;br=14.;}
- if(m==4){a=vec3(.045,.046,.05);es=.3;br=10.;}
+ if(m==16){a=vec3(.93);es=.14;br=12.;}
+ if(m==17){a=vec3(.05,.05,.055);es=.1;br=12.;}
+ if(m==18){a=vec3(.05,.051,.056);es=.16;br=10.;}
+ if(m==26){a=vec3(.035,.20,.055);es=.16;br=16.;}
+  if(m==4){a=vec3(.045,.046,.05);es=.3;br=10.;}
  if(m==5){a=vec3(.9);es=.25;br=20.;}
  if(m==6){a=vec3(.82);es=.12;br=8.;}
  if(m==7){a=vec3(.95);es=.3;br=20.;}
@@ -277,7 +346,7 @@ const U = n => g.getUniformLocation(pr, n)
  *  Primero un boceto ocho veces más chico dice qué celdas de 32 px tienen algo; se dibujan esas y sus vecinas. El fondo vacío es lo que más tarda. */
 window.cuadro = async (f, w, h, ss, modo) => {
   const W = w * ss, H = h * ss, K = 256, grande = new OffscreenCanvas(W, H), x = grande.getContext('2d')
-  g.uniform3fv(U('J'), f.J.flat()); g.uniform3fv(U('B'), f.B.flat()); g.uniform4fv(U('X'), f.X.flat()); g.uniform1f(U('yaw'), f.yaw); g.uniform1f(U('pit'), f.pit); g.uniform1f(U('fase'), f.fase); g.uniform1f(U('ella'),f.ella);g.uniform1i(U('extra'), f.extra); g.uniform1i(U('modo'), modo); g.uniform1i(U('peinado'), f.peinado ?? -1); g.uniform1i(U('acc'), f.acc ?? 0)
+  g.uniform3fv(U('J'), f.J.flat()); g.uniform3fv(U('B'), f.B.flat()); g.uniform4fv(U('X'), f.X.flat()); g.uniform1f(U('yaw'), f.yaw); g.uniform1f(U('pit'), f.pit); g.uniform1f(U('fase'), f.fase); g.uniform1f(U('ella'),f.ella);g.uniform1i(U('extra'), f.extra); g.uniform1i(U('modo'), modo); g.uniform1i(U('peinado'), f.peinado ?? -1); g.uniform1i(U('acc'), f.acc ?? 0); g.uniform1i(U('corte'), f.corte ?? 0); g.uniform1i(U('barba'), f.barba ?? 0)
   const C = 32, nx = Math.ceil(W / C), ny = Math.ceil(H / C), hay = new Uint8Array(nx * ny)
   if (cv.width !== K) { cv.width = K; cv.height = K } g.viewport(0, 0, K, K); g.disable(g.SCISSOR_TEST); g.clearColor(0, 0, 0, 0)
   if (W * H < 2e5 || f.entero) hay.fill(1); else {
@@ -310,9 +379,13 @@ window.ropa = async (f, w, h, ss, modo = 1) => { const c = await cuadro(f, w, h,
 window.entero = async (f, w, h, ss, { ropa: ro = '#ff5200', piel = '#c98a62', tinte = '#1a1614', acc = 0 } = {}) => {
   const c = new OffscreenCanvas(w, h), x = c.getContext('2d'), une = async (m, color) => { const y = m.getContext('2d'); y.globalCompositeOperation = 'source-in'; y.fillStyle = color; y.fillRect(0, 0, w, h); x.drawImage(m, 0, 0) }
   const g = { ...f, peinado: -1 }
-  await une(await ropa(g, w, h, ss, 1), ro); await une(await ropa(g, w, h, ss, 3), piel); x.globalCompositeOperation = 'multiply'; x.drawImage(await cuadro(g, w, h, ss, 0), 0, 0)
+  const b = { ...g, corte: 0, barba: 0, acc: 0 }; await une(await ropa(b, w, h, ss, 1), ro); await une(await ropa(b, w, h, ss, 3), piel); x.globalCompositeOperation = 'multiply'; x.drawImage(await cuadro(b, w, h, ss, 0), 0, 0); x.globalCompositeOperation = 'source-over'
+  const tenir = async (m, color) => { const y = m.getContext('2d'), forma = new OffscreenCanvas(w, h), z = forma.getContext('2d'); z.drawImage(m, 0, 0); z.globalCompositeOperation = 'source-in'; z.fillStyle = color; z.fillRect(0, 0, w, h); y.globalCompositeOperation = 'multiply'; y.drawImage(forma, 0, 0); x.drawImage(m, 0, 0) }
+  if (f.corte) await tenir(await cuadro({ ...b, corte: f.corte }, w, h, ss, 5), ro)
+  if (f.barba) await tenir(await cuadro({ ...b, barba: f.barba }, w, h, ss, 2), tinte)
+  
   const p = await cuadro(f, w, h, ss, 2), y = p.getContext('2d'), forma = new OffscreenCanvas(w, h), z = forma.getContext('2d'); z.drawImage(p, 0, 0); z.globalCompositeOperation = 'source-in'; z.fillStyle = tinte; z.fillRect(0, 0, w, h); y.globalCompositeOperation = 'multiply'; y.drawImage(forma, 0, 0)
-  x.globalCompositeOperation = 'source-over'; x.drawImage(p, 0, 0); if (acc) x.drawImage(await cuadro({ ...f, acc }, w, h, ss, 4), 0, 0); return c }
+  x.globalCompositeOperation = 'source-over'; x.drawImage(p, 0, 0); if (acc) x.drawImage(await cuadro({ ...b, acc }, w, h, ss, 4), 0, 0); return c }
 /** Tiñe la ropa blanca con un color. */
 window.vestir = async (f, w, h, ss, color) => { const c = await cuadro(f, w, h, ss, 0); if (!color) return c; const m = await ropa(f, w, h, ss), y = m.getContext('2d'); y.globalCompositeOperation = 'source-in'; y.fillStyle = color; y.fillRect(0, 0, w, h); const x = c.getContext('2d'); x.globalCompositeOperation = 'multiply'; x.drawImage(m, 0, 0); return c }
 /** Las capas de un retrato, una por celda. */

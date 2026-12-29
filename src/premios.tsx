@@ -7,7 +7,7 @@ import { Cuadro, Icono, Retrato, type Look } from './Figura'
 import { FIGURAS, PEINADOS, ROPAS } from './ropas'
 
 /** Lo que se desbloquea: qué hay, cómo se gana cada cosa y cuánto falta. La lista y quién ganó qué los dice la base (`premios`). */
-export type Tipo = 'ropa' | 'pelo' | 'tinte' | 'accesorio' | 'fondo' | 'pose'
+export type Tipo = 'corte' | 'barba' | 'ropa' | 'pelo' | 'tinte' | 'accesorio' | 'fondo' | 'pose'
 export type Regla = 'inicio' | 'nivel' | 'metas' | 'dias' | 'juntos' | 'deportes' | 'hacer' | 'comparte' | 'trajo' | 'habitos'
 export interface Premio { id: string; tipo: Tipo; valor: string; nombre: string; regla: Regla; cuanto: number; tengo: boolean; nuevo?: boolean }
 export interface Premios { cuenta: Record<string, number>; xp: number; niveles: number[]; lista: Premio[] }
@@ -50,7 +50,7 @@ export const puesto = (l: Look, p: Pick<Premio, 'tipo' | 'valor'>): Look => p.ti
 
 export const Muestra = ({ p, de, color }: { p: Pick<Premio, 'tipo' | 'valor'>; de: Look; color: string }) => {
   const l = { ...puesto(de, p), etapa: Math.max(1, de.etapa ?? 4) }
-  return p.tipo === 'ropa' ? <Cuadro pose="correr" de={l} ropa={p.valor} /> : p.tipo === 'pose' ? <Icono pose={p.valor} /> : p.tipo === 'fondo' ? <span className="mini-fondo" data-c={color}><Fondo cual={p.valor} /></span>
+  return p.tipo === 'ropa' ? <Cuadro pose="correr" de={l} ropa={p.valor} /> : p.tipo === 'corte' ? <Cuadro pose="correr" de={l} /> : p.tipo === 'pose' ? <Icono pose={p.valor} /> : p.tipo === 'fondo' ? <span className="mini-fondo" data-c={color}><Fondo cual={p.valor} /></span>
     : <span className="mini-cara"><Retrato pose="correr" de={p.tipo === 'accesorio' ? l : { ...l, accesorio: 'nada' }} /></span>
 }
 export const Barra = ({ v }: { v: number }) => <span className="barrita" aria-hidden="true"><i style={{ '--v': Math.min(1, v) } as CSSProperties} /></span>

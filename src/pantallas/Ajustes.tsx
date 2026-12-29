@@ -11,6 +11,7 @@ import { MARCA } from '../marca'
 const AVISOS: { id: Aviso; nombre: string; ayuda: string }[] = [
   { id: 'mensaje', nombre: 'Te escribieron', ayuda: 'Dice quién, nunca qué. No suena de 22 a 8.' },
   { id: 'muro', nombre: 'Comentaron lo que hiciste', ayuda: 'En el muro de tus grupos. Dice quién, no qué.' },
+  { id: 'grupo', nombre: 'Novedades de los grupos que llevás', ayuda: 'Cuando alguien se suma, y cuando otro grupo los desafía o acepta.' },
   { id: 'plan', nombre: 'Alguien se suma a tu plan', ayuda: 'Junto con los mensajes, tres por día como máximo.' },
   { id: 'hora', nombre: 'Tu plan empieza en una hora', ayuda: 'De los que armaste y de los que te sumaste.' },
   { id: 'nuevo', nombre: 'Hay un plan nuevo', ayuda: 'De alguien de tus grupos, o abierto a todos y de algo que ya hiciste. Uno por día como máximo.' },
@@ -36,7 +37,7 @@ export default function Ajustes() {
     <section><h2>Recordatorio por mail</h2><Llave valor={yo.recordatorio} cambiar={v => cambia({ recordatorio: v })} ayuda="Un mail cerca de las 18, solo si ese día no cargaste nada.">Avisarme si me olvido</Llave></section>
     {yo.avisos.clave && (yo.avisa ? <section><h2>Avisos en el celular</h2>
       {yo.avisos.hora === null ? <p>Cuando te escriben, cuando alguien se suma a tu plan, una hora antes de empezar y una frase por día. Después elegís cuáles.</p>
-        : AVISOS.filter(a => a.id !== 'muro' || (yo.base ?? 0) >= 13).filter(a => (yo.base ?? 0) >= 11 || (a.id !== 'premio' && a.id !== 'nuevo')).map(a => <Llave key={a.id} valor={yo.avisa!.includes(a.id)} cambiar={v => cambia({ avisa: v ? [...yo.avisa!, a.id] : yo.avisa!.filter(x => x !== a.id) })} ayuda={a.ayuda}>{a.nombre}</Llave>)}
+        : AVISOS.filter(a => a.id !== 'muro' || (yo.base ?? 0) >= 13).filter(a => a.id !== 'grupo' || (yo.base ?? 0) >= 16).filter(a => (yo.base ?? 0) >= 11 || (a.id !== 'premio' && a.id !== 'nuevo')).map(a => <Llave key={a.id} valor={yo.avisa!.includes(a.id)} cambiar={v => cambia({ avisa: v ? [...yo.avisa!, a.id] : yo.avisa!.filter(x => x !== a.id) })} ayuda={a.ayuda}>{a.nombre}</Llave>)}
       <AvisoDiario /></section>
       : <section><h2>Aviso diario</h2><p>Cada día, una frase real de un deportista argentino.</p><AvisoDiario /></section>)}
     <section><h2>Peso</h2><p>Es opcional. Sirve para ver en tu perfil las calorías según tu peso, de lo que cargues desde ahora. El ranking no cambia: ahí todos cuentan con 70 kg.</p>

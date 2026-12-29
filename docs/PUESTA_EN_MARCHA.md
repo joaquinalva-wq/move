@@ -69,6 +69,7 @@ Se crea con la casilla nueva, así no toca ninguno de tus proyectos actuales.
 | [actualizar-0013.sql](../supabase/actualizar-0013.sql) | El muro de cada grupo, alentar a cualquiera, 14 deportes más y las calorías por mes y por año | Al abrir un grupo, lo primero es **Muro** |
 | [actualizar-0014.sql](../supabase/actualizar-0014.sql) | La meta del mes y la del año arrancan el día en que cada uno se la pone | En **Metas**, al tocar **Año**, dice "Arranca hoy y termina el…" |
 | [actualizar-0015.sql](../supabase/actualizar-0015.sql) | Hábitos y pomodoros con recordatorio, cuatro fondos nuevos y el arreglo del panel de empresas los domingos a la noche. El script de Google no cambia | En el Inicio aparece **Hábitos** |
+| [actualizar-0016.sql](../supabase/actualizar-0016.sql) | Bienvenida a quien se suma, varias personas a cargo de un grupo, planes que se repiten, desafío entre dos grupos, hábitos de a dos y ropa nueva para el atleta. El script de Google no cambia | En **Yo > Cambiar mi atleta > Ropa** se pueden tocar las prendas |
 
 1. Abrí el archivo en GitHub y tocá **Copy raw file**.
 2. En Supabase, **SQL Editor**, consulta nueva: pegalo entero y tocá **Run**. Si avisa que hay operaciones destructivas, confirmá: cambia funciones, no borra ninguna actividad.

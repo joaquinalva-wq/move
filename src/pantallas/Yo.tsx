@@ -29,7 +29,7 @@ function Perfil({ id, propio, historial, pie }: { id: string; propio?: boolean; 
   if (!d || !cat) return error ? <Vacio pose="yoga" titulo="No pudimos abrir este perfil"><p>{error}</p><Boton onClick={recargar}>Probar de nuevo</Boton></Vacio> : <Esperando />
   const n: Nivel | undefined = d.nivel, prog = n?.hasta ? (d.xp - n.desde) / (n.hasta - n.desde) : 1
   // Al propio se lo cambia desde acá: se toca el atleta o el botón.
-  const figura = <Figura pose={d.persona.pose} de={d.persona} sobre={d.persona.color} />
+  const figura = <Figura pose={d.persona.pose} de={d.persona} sobre={d.persona.color} nivel={!!d.persona.etapa} />
   const tapa = <header className="tapa-yo" data-c={d.persona.color}><Fondo cual={d.persona.fondo ?? undefined} /><div><h1>{d.persona.alias}</h1>{n && <p>{n.nombre}, paso {n.paso} de 5{!d.privado && d.racha > 0 && <span className="racha"><Flame />{plural(d.racha, 'día', 'días')}</span>}</p>}{n && <><div className="placa-grande"><Gigante valor={d.xp} max={120} /></div><div className="nivel-linea"><div className="nivel-barra"><i style={{ '--v': prog } as any} /></div></div></>}{propio && <A href="/atleta" className="b b-papel"><Shirt />Cambiar mi atleta</A>}{escribir && <A href={'/mensajes/' + id} className="b b-papel"><MessageCircle />Mandar aliento</A>}</div>{propio ? <A href="/atleta" className="tapa-atleta" aria-label="Cambiar mi atleta">{figura}</A> : figura}</header>
   if (d.privado) return <>{tapa}<div className="ancho-app"><p>{d.persona.alias} comparte solo su alias{n ? ', su atleta y su total' : ' y su atleta'}.</p></div></>
   const fav = d.deportes[0], mejor = d.dia_semana.indexOf(Math.max(...d.dia_semana)), DIAS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo']

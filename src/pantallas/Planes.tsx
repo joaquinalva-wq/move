@@ -2,10 +2,10 @@ import { useMemo, useState } from 'react'
 import { ArrowLeft, ArrowRight, CalendarPlus, Check, MapPin, ChevronDown, MessageCircle, Plus, Repeat, Share2, Smartphone, Trash2 } from 'lucide-react'
 import { hacer, useDatos } from '../datos'
 import { A, enlace, ir, useRuta } from '../ruta'
-import { avisar, Avatar, Boton, compartir, Confirmar, Elegir, Esperando, Fallo, fecha, fmt, guardado, Hoja, horas, plural, sumarDias, Vacio, UN } from '../comunes'
+import { avisar, Avatar, Boton, compartir, Confirmar, Elegir, Esperando, Fallo, fecha, fmt, guardado, Hoja, horas, Llave, plural, sumarDias, Vacio, UN } from '../comunes'
 import { Cuadro, Figura, poseDe } from '../Figura'
 import { aGoogle, bajar } from '../calendario'
-import { cargarPlan, cuandoPlan, empieza, lleno, termina, van, type Ficha, type Plan } from '../comunidad'
+import { cargarPlan, cuandoPlan, empieza, lleno, termina, todosLos, unaPorSerie, van, type Ficha, type Plan } from '../comunidad'
 import { useYo } from '../Adentro'
 import { kcalDe, opcionesDe } from '../reglas'
 import { ElegirDeporte } from './Cargar'
@@ -27,8 +27,9 @@ export function Planes() {
   const { datos: d, error, recargar } = useDatos<{ hoy: string; planes: Plan[] }>('planes'), yo = useYo(), [vista, setVista] = useState<'dias' | 'personas'>('dias'), [dia, setDia] = useState<string | null>(null), [filtro, setFiltro] = useState(LIBRE), filtra = filtro !== LIBRE
   if (!d) return error ? <Fallo error={error} recargar={recargar} /> : <Esperando />
   const vistos = d.planes.filter(p => pasa(p, filtro)), hayPlanes = d.planes.some(p => p.fecha >= d.hoy), sinCargar = d.planes.filter(p => p.voy && p.cargue === false && termina(p) < Date.now())
-  const porVenir = vistos.filter(p => p.fecha >= d.hoy), lista = dia ? vistos.filter(p => p.fecha === dia) : porVenir, fechas = [...new Set(lista.map(p => p.fecha))]
-  const abiertos = d.planes.filter(puedoSumarme).slice(0, 8)
+  const porVenir = vistos.filter(p => p.fecha >= d.hoy), lista = dia ? vistos.filter(p => p.fecha === dia) : unaPorSerie(porVenir), fechas = [...new Set(lista.map(p => p.fecha))]
+  const voy = new Set(d.planes.filter(p => p.serie && (p.voy || p.serie.siempre)).map(p => p.serie!.id))
+  const abiertos = unaPorSerie(d.planes.filter(p => puedoSumarme(p) && !(p.serie && voy.has(p.serie.id)))).slice(0, 8)
   return <div className="ancho-app calendario-planes">
     <Juntos en="planes" />
     <div className="titulo"><h1>Planes</h1><A href="/plan/nuevo" className="b b-xp"><Plus />Armar un plan</A></div>
@@ -108,6 +109,7 @@ function Formulario({ d, dia: pedido, antes }: { d: Catalogo['deportes'][number]
   // Sin grupos, "mis grupos" es nadie: ahí el plan se abre a todos, y se ve en la opción marcada.
   const solo = mios?.mios.length === 0, alcance = solo ? 'todos' : elegido ?? 'grupos'
   const dias = Array.from({ length: 14 }, (_, i) => sumarDias(hoy, i)), zonas = [...new Set((otros?.planes ?? []).map(p => p.zona))].filter(z => z !== zona).slice(0, 5)
+  const repite = (useYo().base ?? 0) >= 16, [siempre, setSiempre] = useState(false)
   const tarde = new Date(`${dia}T${h || '00:00'}`).getTime() < Date.now()
   return <form className="apilar" onSubmit={e => e.preventDefault()}>
     <header className="plan-tapa"><Figura pose={poseDe(d.id, d.pose)} rastro={2} /><div><h1>{d.nombre}</h1><Boton tipo="suave" onClick={() => ir('/plan/nuevo', true)}>Cambiar actividad</Boton></div></header>
@@ -116,6 +118,7 @@ function Formulario({ d, dia: pedido, antes }: { d: Catalogo['deportes'][number]
         : <div className="dias-tira"><Elegir etiqueta="Día del plan" valor={dia} cambiar={setDia} opciones={dias.map(x => ({ id: x, nombre: Number(x.slice(8)), ayuda: x === hoy ? 'hoy' : fecha(x, { weekday: 'short' }).replace('.', '') }))} /><Boton tipo="texto" onClick={() => setMas(true)}>Más adelante</Boton></div>}
       <div className="fila"><label className="campo"><span>Hora</span><input type="time" value={h} onChange={e => setH(e.target.value)} /></label></div>
       <h3>¿Cuánto dura?</h3><Elegir etiqueta="Duración" clase="chicos" valor={min} cambiar={setMin} opciones={[30, 45, 60, 90, 120, 180].map(m => ({ id: m, nombre: m < 120 ? `${m}'` : `${m / 60} h` }))} />
+      {repite && <Llave valor={siempre} cambiar={setSiempre} ayuda={`Queda en el calendario ${todosLos(dia)}, sin cargarlo de nuevo. Lo cortás cuando quieras.`}>Todas las semanas</Llave>}
     </section>
     <section><h2>¿Dónde?</h2>
       <label className="campo"><span>Zona</span><input id="zona" value={zona} maxLength={60} onChange={e => setZona(e.target.value)} placeholder="Parque Centenario, Palermo" /></label>
@@ -128,50 +131,64 @@ function Formulario({ d, dia: pedido, antes }: { d: Catalogo['deportes'][number]
       <Elegir etiqueta="Cupo" clase="chicos" valor={cupo} cambiar={setCupo} opciones={[0, ...new Set([2, 4, 6, 10, ...(CUPO[d.id] ? [CUPO[d.id]] : [])])].sort((a, b) => a - b).map(n => ({ id: n, nombre: n || 'Sin límite' }))} />
       <label className="campo"><span>Algo que sumar (opcional)</span><input value={nota} maxLength={140} onChange={e => setNota(e.target.value)} placeholder="Ritmo tranquilo, unos 5 km" /></label>
     </section>
-    <div className="plan-publicar"><p>{diaLargo(dia, hoy)} a las {hora(h || '--:--')}{zona.trim() && `, ${zona.trim()}`}.{UN === 'kcal' && <> Al hacerlo sumás unas <b className="ancha-chica">{fmt(kcalDe(opcionesDe(d).find(o => o.defecto)!.met, min))} kcal</b>.</>}</p>
+    <div className="plan-publicar"><p>{siempre ? `${mayus(todosLos(dia))} desde ${diaLargo(dia, hoy).replace(/^./, x => x.toLowerCase()).replace(/^(?!hoy|mañana)/, 'el ')},` : diaLargo(dia, hoy)} a las {hora(h || '--:--')}{zona.trim() && `, ${zona.trim()}`}.{UN === 'kcal' && <> {siempre ? 'Cada vez' : 'Al hacerlo'} sumás unas <b className="ancha-chica">{fmt(kcalDe(opcionesDe(d).find(o => o.defecto)!.met, min))} kcal</b>.</>}</p>
       {zona.trim().length < 2 && <p>Falta la zona. <button type="button" className="enlace" onClick={() => document.getElementById('zona')?.focus()}>Completarla</button></p>}
       {tarde && h && <p className="mal-texto" role="alert">Esa hora ya pasó. Elegí una más adelante.</p>}
       <Boton type="submit" tipo="xp" className="b-grande" falta={!h ? 'Elegí la hora.' : tarde ? 'Esa hora ya pasó. Elegí una más adelante.' : zona.trim().length < 2 && 'Falta la zona: un barrio, una plaza o un club.'} hacer={async () => {
         const p = await hacer<Plan>('crear_plan', { p_deporte: d.id, p_fecha: dia, p_hora: h.slice(0, 5), p_minutos: min, p_zona: zona, p_nota: nota, p_cupo: cupo || null, p_alcance: alcance })
-        guardado.poner('zona', zona.trim()); ir('/plan/' + p.id, true); avisar('Ya está en el calendario. Invitá a alguien.')
+        guardado.poner('zona', zona.trim())
+        // el plan ya está: si lo semanal falla, se ve el plan suelto y se vuelve a pedir desde ahí
+        const s = siempre ? await hacer('repetir_plan', { p_id: p.id }).then(() => null, (e: Error) => e.message) : null
+        ir('/plan/' + p.id, true); avisar(s ? `El plan quedó solo por esta vez. ${s}` : siempre ? `Listo: ${todosLos(dia)}. Invitá a alguien.` : 'Ya está en el calendario. Invitá a alguien.', { mal: !!s })
       }}>Ponerlo en el calendario</Boton></div>
   </form>
 }
 
 // ───────────── Uno solo ─────────────
-const invitar = (p: Plan, hoy: string) => compartir(`${p.es_mio ? 'Armé' : 'Voy a'} un plan en MOVE: ${p.nombre.toLowerCase()} ${cuandoPlan(p, hoy)}, en ${p.zona}. ¿Te sumás?`, enlace('plan=' + p.id))
-const cita = (p: Plan) => [p, `${p.nombre} con ${p.es_mio ? 'MOVE' : p.creador.alias}`, enlace('plan=' + p.id)] as const
+const invitar = (p: Plan, hoy: string) => compartir(`${p.es_mio ? 'Armé' : 'Voy a'} un plan en MOVE: ${p.nombre.toLowerCase()} ${cuandoPlan(p, hoy)}, en ${p.zona}.${p.serie?.sigue ? ` Se repite ${todosLos(p.fecha)}.` : ''} ¿Te sumás?`, enlace('plan=' + p.id))
+const vaSiempre = (p: Plan) => !!p.serie?.sigue && (p.es_mio || p.serie.siempre)
+const cita = (p: Plan) => [{ ...p, hasta: vaSiempre(p) ? p.serie!.hasta : undefined }, `${p.nombre} con ${p.es_mio ? 'MOVE' : p.creador.alias}`, enlace('plan=' + p.id)] as const
 export function PlanUno({ id }: { id: string }) {
   const { datos: p, error, recargar } = useDatos<Plan>('ver_plan', { p_id: id }), yo = useYo(), [borrar, setBorrar] = useState(false), [agendar, setAgendar] = useState(false), hoy = hoyLocal()
   if (!p) return !error ? <Esperando /> : /ya no está|uuid/.test(error) ? <Vacio pose="caminar" titulo="Ese plan ya no está"><p>Puede que quien lo armó lo haya borrado.</p><A className="b" href="/planes">Ver el calendario</A></Vacio> : <Fallo error={error} recargar={recargar} />
+  const semanal = !!p.serie?.sigue, siempre = (voy: boolean) => hacer('ir_siempre', { p_id: p.id, p_voy: voy })
   const paso = empezo(p), todos: Ficha[] = van(p), libres = p.cupo ? p.cupo - todos.length : null, sumar = (voy: boolean) => hacer('sumarse_plan', { p_id: p.id, p_voy: voy })
   return <div className="ancho-app plan-uno">
     <header className="tapa-grupo" data-c={p.creador.color}><div>
-      <h1>{p.nombre}</h1><p className="plan-cuando">{diaLargo(p.fecha, hoy)}, {hora(p.hora)}</p><p>{p.zona}. {horas(p.minutos)}.</p></div>
+      <h1>{p.nombre}</h1><p className="plan-cuando">{diaLargo(p.fecha, hoy)}, {hora(p.hora)}</p><p>{p.zona}. {horas(p.minutos)}.</p>{semanal && <p className="plan-serie"><Repeat />{mayus(todosLos(p.fecha))}</p>}</div>
       <Figura pose={poseDe(p.deporte, p.pose)} de={p.creador} sobre={p.creador.color} rastro={innerWidth < 600 ? 1 : 2} /></header>
     {p.nota && <p className="plan-nota">{p.nota}{!p.es_mio && <small>{p.creador.alias}</small>}</p>}
     <div className="plan-acciones">
       {paso && p.voy && p.cargue ? <p className="plan-voy"><Check />Ya lo cargaste</p>
         : paso && p.voy && p.fecha >= sumarDias(hoy, -7) ? <A href={cargarPlan(p)} className="b b-xp b-grande">Ya lo hice, cargarlo<ArrowRight /></A>
         : paso ? <p>Este plan ya {termina(p) < Date.now() ? 'terminó' : 'empezó'}.</p>
-        : !p.voy ? lleno(p) ? <p><b>El cupo está completo.</b> Podés armar otro parecido.</p> : <Boton tipo="xp" className="b-grande" hacer={async () => { await sumar(true); avisar(`Te sumaste. ${p.creador.alias} ya lo ve.`) }}>Me sumo</Boton>
+        : !p.voy ? lleno(p) ? <p><b>El cupo está completo.</b> Podés armar otro parecido.</p> : <Boton tipo="xp" className="b-grande" hacer={async () => { await sumar(true); avisar(`Te sumaste. ${p.creador.alias} ya lo ve.`) }}>{semanal ? 'Me sumo esta vez' : 'Me sumo'}</Boton>
         : <Boton className="b-grande" hacer={() => invitar(p, hoy)}><Share2 />Invitar</Boton>}
+      {!paso && !p.es_mio && semanal && !p.serie!.siempre && <Boton tipo="suave" hacer={async () => { await siempre(true); avisar(`Vas ${todosLos(p.fecha)}. Si alguna vez no podés, te bajás de esa sola.`) }}><Repeat />Voy {todosLos(p.fecha)}</Boton>}
       {!paso && !p.voy && lleno(p) && <A className="b" href={'/plan/nuevo?d=' + p.deporte}>Armar otro</A>}
       {!paso && <Boton tipo="suave" onClick={() => setAgendar(true)}><CalendarPlus />A mi calendario</Boton>}
+      {!paso && p.es_mio && !semanal && (yo.base ?? 0) >= 16 && <Boton tipo="suave" hacer={async () => { await hacer('repetir_plan', { p_id: p.id }); avisar(`Listo: queda en el calendario ${todosLos(p.fecha)}.`) }}><Repeat />Que sea {todosLos(p.fecha)}</Boton>}
       {paso && p.voy && <A className="b b-suave" href={'/plan/nuevo?' + new URLSearchParams({ d: p.deporte, f: proximo(p.fecha, hoy), h: p.hora, m: String(p.minutos), z: p.zona })}><Repeat />Repetirlo</A>}
     </div>
     <section><div className="titulo"><h2>{todos.length === 1 && !paso ? 'Por ahora va' : paso ? `Iban ${todos.length}` : `Van ${todos.length}`}</h2>{paso && !!p.hicieron && <p>{p.hicieron === 1 ? 'Una persona ya lo cargó' : `${p.hicieron} ya lo cargaron`}</p>}{libres !== null && !paso && <p>{libres ? `Queda${libres > 1 ? 'n' : ''} ${plural(libres, 'lugar', 'lugares')}` : 'Completo'}</p>}</div>
       <ul className="lista">{todos.map(g => <li key={g.id}><A href={g.id === yo.id ? '/yo' : '/persona/' + g.id} className="lista-persona"><Avatar de={g} /><span><b>{g.id === yo.id ? 'Vos' : g.alias}</b>{g.id === p.creador.id && <small>Lo armó</small>}</span></A>{g.id !== yo.id && p.voy && <A href={'/mensajes/' + g.id} className="b b-texto"><MessageCircle />Escribirle</A>}</li>)}</ul>
       {p.es_mio && todos.length === 1 && !paso && <p>Mandale el enlace a quien quieras: quien lo abra ve el plan y se suma, aunque todavía no use MOVE.</p>}
     </section>
-    {p.voy && !p.es_mio && !paso && <p className="plan-pie"><span className="plan-voy"><Check />Vas</span><Boton tipo="texto" hacer={async () => { await sumar(false); avisar('Listo, ya no figurás en el plan') }}>Al final no puedo</Boton></p>}
-    {p.es_mio && <p className="plan-pie"><Boton tipo="texto" onClick={() => setBorrar(true)}><Trash2 />Borrar el plan</Boton></p>}
+    {p.voy && !p.es_mio && !paso && <p className="plan-pie"><span className="plan-voy"><Check />Vas{p.serie?.siempre && semanal && ' ' + todosLos(p.fecha)}</span><Boton tipo="texto" hacer={async () => { await sumar(false); avisar(p.serie?.siempre ? 'Listo, te bajaste de este. Los que siguen quedan.' : 'Listo, ya no figurás en el plan') }}>{p.serie?.siempre && semanal ? 'Este no puedo' : 'Al final no puedo'}</Boton></p>}
+    {!p.es_mio && !paso && p.serie?.siempre && <p className="plan-pie"><Boton tipo="texto" hacer={async () => { await siempre(false); avisar('Listo, ya no vas a ninguna fecha') }}>Dejar de ir {todosLos(p.fecha)}</Boton></p>}
+    {p.es_mio && <p className="plan-pie"><Boton tipo="texto" onClick={() => setBorrar(true)}><Trash2 />{semanal ? 'Borrarlo o que no se repita más' : 'Borrar el plan'}</Boton></p>}
     {agendar && <Hoja titulo="A mi calendario" clase="agendar" alCerrar={() => setAgendar(false)}>
-      <p>{mayus(cuandoPlan(p, hoy))}, en {p.zona}. Te avisa una hora antes.</p>
+      <p>{mayus(cuandoPlan(p, hoy))}, en {p.zona}. {vaSiempre(p) && `Queda anotado ${todosLos(p.fecha)}. `}Te avisa una hora antes.</p>
       <Boton onClick={() => { bajar(...cita(p)); setAgendar(false); avisar('Abrí el archivo que se descargó y guardá la cita') }}><Smartphone />El del teléfono o la compu</Boton>
       <a className="b b-suave" href={aGoogle(...cita(p))} target="_blank" rel="noreferrer" onClick={() => setAgendar(false)}><CalendarPlus />Google Calendar</a>
       <p className="nota">El primero sirve para el calendario del iPhone, Samsung, Outlook y Mac.</p>
     </Hoja>}
-    {borrar && <Confirmar titulo="¿Borrar el plan?" texto={p.gente.length ? `Sale del calendario de todos. ${p.gente.length === 1 ? `Avisale a ${p.gente[0].alias}, que se había sumado` : `Avisales a las ${p.gente.length} personas que se habían sumado`}.` : 'Sale del calendario.'} si="Borrar" hacer={async () => { ir('/planes', true); await hacer('borrar_plan', { p_id: p.id }); avisar('Plan borrado') }} alCerrar={() => setBorrar(false)} />}
+    {borrar && semanal && <Hoja titulo={`${p.nombre}, ${todosLos(p.fecha)}`} alCerrar={() => setBorrar(false)}>
+      <p>{p.gente.length ? `Avisale a la gente que se había sumado: ${p.gente.map(g => g.alias).join(', ')}.` : 'Todavía no se había sumado nadie.'} Lo que ya cargaste no cambia.</p>
+      <div className="apilar-botones"><Boton tipo="suave" hacer={async () => { ir('/planes', true); await hacer('borrar_plan', { p_id: p.id }); avisar('Borrado solo el ' + fecha(p.fecha, { weekday: 'long', day: 'numeric' })) }}>Borrar solo este</Boton>
+        <Boton tipo="suave" hacer={async () => { await hacer('cortar_plan', { p_id: p.id, p_este: false }); setBorrar(false); avisar('Este queda y no se repite más') }}>Dejar este y que no se repita más</Boton>
+        <Boton hacer={async () => { ir('/planes', true); await hacer('cortar_plan', { p_id: p.id, p_este: true }); avisar('Borrados este y los que seguían') }}><Trash2 />Borrar este y los que siguen</Boton></div>
+    </Hoja>}
+    {borrar && !semanal && <Confirmar titulo="¿Borrar el plan?" texto={p.gente.length ? `Sale del calendario de todos. ${p.gente.length === 1 ? `Avisale a ${p.gente[0].alias}, que se había sumado` : `Avisales a las ${p.gente.length} personas que se habían sumado`}.` : 'Sale del calendario.'} si="Borrar" hacer={async () => { ir('/planes', true); await hacer('borrar_plan', { p_id: p.id }); avisar('Plan borrado') }} alCerrar={() => setBorrar(false)} />}
   </div>
 }

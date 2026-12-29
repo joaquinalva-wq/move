@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { Bell, BellOff, Check, Pause, Pencil, Play, Plus, RotateCcw, Timer, X } from 'lucide-react'
+import { Bell, BellOff, Check, Pause, Pencil, Play, Plus, RotateCcw, Timer, Users, X } from 'lucide-react'
 import { hacer, useDatos } from '../datos'
 import { useYo } from '../Adentro'
 import { avisar, Boton, Desplegable, Esperando, Fallo, fallo, fecha, guardado, plural, sumarDias, Vacio } from '../comunes'
 import { FIRME, FLOR, Jacaranda } from '../Jacaranda'
 import { comoSeGana, Fondo, usePremios } from '../premios'
 import { A, ir } from '../ruta'
+import { DeADos, Pareja } from './HabitoDeADos'
 import { comoVa, EditarHabito, MAXIMO, TeoriaHabitos, TeoriaPomodoro, Tilde, tildar, useHayHabitos, type Habito, type Habitos as Datos } from './TusHabitos'
 
 export default function Habitos() {
@@ -24,13 +25,13 @@ export default function Habitos() {
       {d.dejados.length > 0 && <Desplegable id="habitos-dejados" titulo="Los que dejaste" dato={plural(d.dejados.length, 'hábito', 'hábitos')}>
         <ul className="habitos-dejados">{d.dejados.map(h => <li key={h.id}><Jacaranda dias={h.dias} /><span><b>{h.nombre}</b><small>{plural(h.dias, 'día', 'días')}</small></span><Boton tipo="suave" hacer={async () => { await hacer('dejar_habito', { p_id: h.id, p_dejar: false }); avisar('Volvió, con sus días') }}><RotateCcw />Retomar</Boton></li>)}</ul></Desplegable>}
     </div>
-    <p className="nota">Tus hábitos los ves solo vos y no suman calorías: son otro camino, con sus propios premios.</p>
+    <p className="nota">Tus hábitos los ves solo vos, salvo el que elijas hacer de a dos. No suman calorías: son otro camino, con sus propios premios.</p>
     {edita && <EditarHabito h={edita} alCerrar={() => setEdita(null)} />}
   </div>
 }
 
 function Uno({ h, hoy, editar }: { h: Habito; hoy: string; editar: () => void }) {
-  const [va, setVa] = useState(false), ayer = sumarDias(hoy, -1), dias = Array.from({ length: 7 }, (_, i) => sumarDias(hoy, i - 6))
+  const [va, setVa] = useState(false), [invita, setInvita] = useState(false), ayer = sumarDias(hoy, -1), dias = Array.from({ length: 7 }, (_, i) => sumarDias(hoy, i - 6))
   const cambiar = async (f: string, si: boolean) => { setVa(true); try { await tildar(h, si, f) } catch (e) { fallo(e) } finally { setVa(false) } }
   return <li className={'habito' + (h.hoy ? ' si' : '')}>
     <Jacaranda dias={h.dias} />
@@ -38,9 +39,12 @@ function Uno({ h, hoy, editar }: { h: Habito; hoy: string; editar: () => void })
     <Tilde h={h} />
     <ol className="habito-dias" aria-label="Últimos siete días">{dias.map(f => { const si = h.ultimos.includes(f), toca = (f === hoy || f === ayer) && f >= h.desde, letra = fecha(f, { weekday: 'narrow' }), dice = `${f === hoy ? 'Hoy' : f === ayer ? 'Ayer' : fecha(f, { weekday: 'long' })}: ${si ? 'cumplido' : f < h.desde ? 'antes de empezar' : 'sin tildar'}`
       return <li key={f} data-hoy={f === hoy || undefined}>{toca ? <button type="button" disabled={va} aria-pressed={si} aria-label={dice} onClick={() => cambiar(f, !si)}>{si && <Check />}</button> : <i className={si ? 'si' : f < h.desde ? 'antes' : ''} role="img" aria-label={dice}>{si && <Check />}</i>}<small aria-hidden="true">{f === hoy ? 'Hoy' : letra}</small></li> })}</ol>
+    {h.con && <Pareja h={h} c={h.con} hoy={hoy} />}
     <div className="habito-pie">{h.minutos ? <A href={'/habitos/foco/' + h.id} className="b b-suave"><Timer />{h.minutos} min</A> : null}
       <button type="button" className="habito-hora" onClick={editar}>{h.hora ? <><Bell />{h.hora}</> : <><BellOff />Sin aviso</>}</button>
+      {h.con === null && <button type="button" className="habito-hora" onClick={() => setInvita(true)}><Users />{h.codigo ? 'Falta que acepte' : 'De a dos'}</button>}
       <Boton tipo="texto" onClick={editar} aria-label={'Cambiar ' + h.nombre}><Pencil /><span>Cambiar</span></Boton></div>
+    {invita && <DeADos h={h} alCerrar={() => setInvita(false)} />}
   </li>
 }
 

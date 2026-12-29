@@ -26,14 +26,14 @@ De quien camina diez minutos a quien entrena todos los días. Primero personas s
 | Metas | Semana, mes y año, por días o por minutos. Una a cinco estrellas según exigencia. El mes y el año arrancan el día en que cada uno se la pone. Opción de repetirla |
 | Progreso | 7 niveles de 5 pasos con su camino, racha con descanso semanal, 21 insignias que muestran cuánto falta |
 | Tu plan de 4 semanas | Minutos y fuerza por semana, a partir de lo que cada uno viene haciendo, hacia lo que recomienda la OMS |
-| Hábitos | Hasta que cada uno quiera: se ponen, se tildan cada día, se cambian o se dejan. Recordatorio opcional a la hora elegida. Con cronómetro (pomodoro) o sin él. A los 21 días florece un jacarandá y se gana un fondo; sigue apareciendo hasta que se deja. No suma calorías y no lo ve nadie más |
+| Hábitos | Hasta que cada uno quiera: se ponen, se tildan cada día, se cambian o se dejan. Recordatorio opcional a la hora elegida. Con cronómetro (pomodoro) o sin él. A los 21 días florece un jacarandá y se gana un fondo; sigue apareciendo hasta que se deja. No suma calorías y no lo ve nadie más, salvo que se haga de a dos |
 | Récords propios | Por deporte: tiempo, distancia, ritmo, potencia y calorías. Se festejan al cargar |
 | Tu mes | El mes contado de a una idea por pantalla, con imagen para compartir |
-| Atleta propio | Tres contexturas, seis tonos de piel y 35 gestos. Ropa, peinados, tintes, accesorios, fondos y gestos que se desbloquean: 86 cosas, por ocho caminos. El dibujo mejora con cada nivel |
+| Atleta propio | Tres contexturas, seis tonos de piel y 35 gestos. Siete prendas, barbas, ropa, peinados, tintes, accesorios, fondos y gestos: 99 cosas, 65 para desbloquear por ocho caminos. El dibujo mejora con cada nivel y la base donde está parado lo muestra |
 | Desbloqueos | Se festejan al cargar, al entrar y con un aviso. Siempre se ve qué falta para lo próximo |
 | Estadísticas | Calorías, tiempo, días, deportes, minutos equivalentes de la OMS y fuerza. Las de otros, si comparten |
 | Ranking | Público, por grupo y tu liga de la semana (hasta 12 personas de ritmo parecido); semana, mes, año o total; por calorías, minutos o días. Muestra quién subió y cuánto falta para pasar al de arriba |
-| Planes | Qué vas a hacer, qué día, a qué hora y en qué zona. Calendario por día y por persona, con filtros, botón para sumarse, enlace para compartir y para llevarlo al calendario del celular. Al terminar se carga con un toque. En el inicio, los de la comunidad con el atleta de quien propone y quiénes van |
+| Planes | Qué vas a hacer, qué día, a qué hora y en qué zona. Calendario por día y por persona, con filtros, botón para sumarse, enlace para compartir y para llevarlo al calendario del celular. Al terminar se carga con un toque. Se puede repetir cada semana. En el inicio, los de la comunidad con el atleta de quien propone y quiénes van |
 | Gente | Alias y atleta de todos, con buscador, qué deporte hacen y su próximo plan. Cada uno puede no figurar |
 | Entrenar | Biblioteca aparte: 22 ejercicios animados por músculo, con pasos, series, peso para empezar y cuándo subirlo; 5 rutinas con cronómetro de descanso; planes para correr 5 km, 10 km, media maratón y maratón. No suma al ranking |
 | Pasos | Se anotan los del celular o el reloj, o se estiman con las caminatas cargadas. Cuatro semanas en un gráfico, promedio y mejor día |
@@ -43,7 +43,8 @@ De quien camina diez minutos a quien entrena todos los días. Primero personas s
 | Gratis e ideas | La portada y el pie dicen que no se cobra nada. Las ideas llegan por mail a la casilla de MOVE |
 | Mensajes | Aliento uno a uno entre quienes comparten grupo o plan. Se bloquea y se apaga |
 | Desafío de la semana | Un objetivo que el grupo cumple entre todos, distinto cada semana |
-| Grupos | Públicos o privados. Al crearlo se manda la invitación por WhatsApp: se elige el grupo o la persona y entran con el enlace. También con QR. Tipo grupo, empresa o colegio. Novedades, aplausos, total entre todos y quiénes se destacaron en la semana |
+| Grupos | Públicos o privados. Al crearlo se manda la invitación por WhatsApp: se elige el grupo o la persona y entran con el enlace. También con QR. Tipo grupo, empresa o colegio. Novedades, aplausos, total entre todos y quiénes se destacaron en la semana. Hasta 5 personas a cargo, que reciben a quien se suma |
+| Desafío entre grupos | Una semana, por promedio de calorías por persona. El otro grupo tiene que aceptar. Sin premio por ganar |
 | Empresas y colegios | Para quien creó el grupo: panel con totales desde 5 personas, informe de dos hojas, mensaje listo y afiche con QR. Para todos: pantalla grande que se actualiza sola |
 | Modos de un grupo | Competencia, equipo (todo se suma, sin puestos) o equipos que compiten (2 a 4, por promedio por persona). Total, promedio, objetivos cumplidos y qué dicen los estudios de moverse con otros |
 | Comunidad | Al lado del ranking público: lo que suman todos y el promedio por persona |

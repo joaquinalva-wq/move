@@ -19,7 +19,7 @@ export const nombreModo = (m?: Modo) => m === 'equipo' ? 'modo equipo' : m === '
 
 export interface Suma { activas: number; actividades: number; minutos: number; kcal: number; dias: number; oms: number }
 export interface Bando { id: string; nombre: string; orden: number; personas: number; promedio: number; kcal: number; minutos: number; dias: number; activas: number; puesto: number; mio: boolean }
-export type Integrante = Ficha & { soy_yo: boolean; equipo: string | null; dias: number }
+export type Integrante = Ficha & { soy_yo: boolean; equipo: string | null; dias: number; /** Desde la 0016. */ cargo?: 'creo' | 'ayuda' | null }
 export interface Conjunto {
   periodo: string; personas: number; ahora: Suma; antes: Suma | null; ritmo: number | null
   metas: { puestas: number; cumplidas: number; personas: number }; juntos: number; aplausos: number; semanas: { inicio: string; minutos: number }[]

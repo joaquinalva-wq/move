@@ -19,7 +19,7 @@ test('un grupo sin modo sigue siendo de competencia, como los de antes', async (
   const g = await como(a, 'crear_grupo', nuevo())
   assert.equal(g.modo, 'competencia')
   assert.equal((await como(a, 'mis_grupos')).mios[0].modo, 'competencia')
-  await assert.rejects(como(b, 'cambiar_modo', { p_grupo: g.id, p_modo: 'equipo' }), /Solo quien creó/)
+  await assert.rejects(como(b, 'cambiar_modo', { p_grupo: g.id, p_modo: 'equipo' }), /Solo quien está a cargo/)
   await assert.rejects(como(a, 'cambiar_modo', { p_grupo: g.id, p_modo: 'otro' }), /Elegí cómo/)
   await como(a, 'cambiar_modo', { p_grupo: g.id, p_modo: 'equipo' })
   assert.equal((await como(null, 'invitacion', { p_codigo: g.codigo })).modo, 'equipo')
@@ -95,7 +95,7 @@ test('equipos que compiten: reparto parejo, promedio por persona y cambio de equ
   assert.equal(t.ahora.kcal, por('Norte').kcal + por('Sur').kcal, 'y entre todos suman lo mismo')
 
   const sur = por('Sur').id, norte = por('Norte').id
-  await assert.rejects(como(b, 'elegir_equipo', { p_grupo: g.id, p_usuario: a, p_equipo: sur }), /Solo quien creó/)
+  await assert.rejects(como(b, 'elegir_equipo', { p_grupo: g.id, p_usuario: a, p_equipo: sur }), /Solo quien está a cargo/)
   await assert.rejects(como(a, 'elegir_equipo', { p_grupo: g.id, p_usuario: a, p_equipo: randomUUID() }), /ya no existe/)
   await como(a, 'elegir_equipo', { p_grupo: g.id, p_usuario: b, p_equipo: norte })
   await como(c, 'elegir_equipo', { p_grupo: g.id, p_usuario: c, p_equipo: sur })

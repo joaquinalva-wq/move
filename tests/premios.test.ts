@@ -6,16 +6,16 @@ test('lo que se desbloquea: con reglas, sin trampa y sin perderlo nunca', async 
   const { db, como, persona, cargar } = await base()
   const a = await persona('Ana'), b = await persona('Beto')
   let y = await como(a, 'yo')
-  assert.equal(y.base, 15); assert.equal(y.etapa, 0, 'sin actividades, el atleta recién empieza'); assert.deepEqual(y.nuevos, [])
+  assert.equal(y.base, 16); assert.equal(y.etapa, 0, 'sin actividades, el atleta recién empieza'); assert.deepEqual(y.nuevos, [])
   let p = await como(a, 'premios')
   assert.ok(p.lista.length > 60); assert.ok(p.lista.filter((x: any) => x.regla === 'inicio').every((x: any) => x.tengo)); assert.ok(p.lista.filter((x: any) => x.regla !== 'inicio').every((x: any) => !x.tengo))
   assert.deepEqual(p.cuenta, { nivel: 1, metas: 0, dias: 0, deportes: 0, juntos: 0, comparte: 0, trajo: 0, habitos: 0 })
 
   // Nadie se pone lo que no ganó, y el mensaje lo dice con el nombre de la cosa
-  for (const c of [{ ropa: 'cebra' }, { tinte: 'azul' }, { accesorio: 'medalla' }, { fondo: 'playa' }, { pelo: 7 }, { pose: 'surf' }]) await assert.rejects(como(a, 'actualizar_perfil', { p_cambios: c }), /todavía no está desbloquead/)
-  for (const c of [{ ropa: 'x' }, { tinte: 'x' }, { fondo: 'x' }, { piel: 7 }, { piel: null }, { pose: 'volar' }]) await assert.rejects(como(a, 'actualizar_perfil', { p_cambios: c }), /Opción no válida/)
-  y = await como(a, 'actualizar_perfil', { p_cambios: { piel: 5, tinte: 'rubio', pelo: 2, ropa: 'blanca', pose: 'yoga' } })
-  assert.deepEqual([y.piel, y.tinte, y.pelo, y.ropa, y.pose], [5, 'rubio', 2, 'blanca', 'yoga'])
+  for (const c of [{ ropa: 'cebra' }, { tinte: 'azul' }, { accesorio: 'medalla' }, { fondo: 'playa' }, { pelo: 7 }, { corte: 'campera' }, { accesorio: 'corona' }, { pose: 'surf' }]) await assert.rejects(como(a, 'actualizar_perfil', { p_cambios: c }), /todavía no está desbloquead/)
+  for (const c of [{ ropa: 'x' }, { tinte: 'x' }, { fondo: 'x' }, { corte: 'x' }, { barba: 'x' }, { piel: 7 }, { piel: null }, { pose: 'volar' }]) await assert.rejects(como(a, 'actualizar_perfil', { p_cambios: c }), /Opción no válida/)
+  y = await como(a, 'actualizar_perfil', { p_cambios: { piel: 5, tinte: 'rubio', pelo: 2, ropa: 'blanca', pose: 'yoga', corte: 'basquet', barba: 'corta' } })
+  assert.deepEqual([y.piel, y.tinte, y.pelo, y.ropa, y.pose, y.corte, y.barba], [5, 'rubio', 2, 'blanca', 'yoga', 'basquet', 'corta'])
 
   // Hacer un deporte por primera vez desbloquea su gesto y le da vida al atleta
   const r = await cargar(a, 'surf', 'medio', 40)

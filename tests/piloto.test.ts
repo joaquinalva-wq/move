@@ -13,7 +13,7 @@ test('novedades y aplausos: solo dentro del grupo y respetando lo que cada uno c
   await como(c, 'actualizar_perfil', { p_cambios: { comparte: 'nadie' } })
   let n = await como(b, 'novedades', { p_grupo: g.id })
   assert.deepEqual(n.actividades.map((q: any) => q.alias).sort(), ['Ana', 'Beto'])
-  assert.deepEqual(Object.keys(n.actividades[0]).sort(), ['accesorio', 'actividad', 'alias', 'aplaudi', 'aplausos', 'color', 'cuerpo', 'deporte', 'etapa', 'fecha', 'fondo', 'id', 'minutos', 'pelo', 'piel', 'pose', 'pose_deporte', 'ropa', 'soy_yo', 'tinte'], 'ni calorías ni peso')
+  assert.deepEqual(Object.keys(n.actividades[0]).sort(), ['accesorio', 'actividad', 'alias', 'aplaudi', 'aplausos', 'barba', 'color', 'corte', 'cuerpo', 'deporte', 'etapa', 'fecha', 'fondo', 'id', 'minutos', 'pelo', 'piel', 'pose', 'pose_deporte', 'ropa', 'soy_yo', 'tinte'], 'ni calorías ni peso')
   assert.deepEqual(n.juntos, { personas: 3, activas: 3, minutos: 90 })
   assert.deepEqual(await como(b, 'aplaudir', { p_actividad: r.actividad.id }), { aplausos: 1, aplaudi: true })
   const i = await como(a, 'inicio')
@@ -23,7 +23,7 @@ test('novedades y aplausos: solo dentro del grupo y respetando lo que cada uno c
   await assert.rejects(como(x, 'aplaudir', { p_actividad: r.actividad.id }), /No encontramos/)
   await assert.rejects(como(x, 'novedades', { p_grupo: g.id }), /No sos parte/)
   const inv = await como(null, 'invitacion', { p_codigo: g.codigo })
-  assert.deepEqual(inv.invita, { alias: 'Ana', color: 'indigo', pose: 'correr', cuerpo: null, pelo: 4, ropa: 'naranja', piel: null, tinte: 'negro', accesorio: 'nada', fondo: 'liso', etapa: 1 }); assert.equal(inv.miembros, 3)
+  assert.deepEqual(inv.invita, { alias: 'Ana', color: 'indigo', pose: 'correr', cuerpo: null, pelo: 4, ropa: 'naranja', piel: null, tinte: 'negro', accesorio: 'nada', fondo: 'liso', corte: 'remera', barba: 'nada', etapa: 1 }); assert.equal(inv.miembros, 3)
 })
 
 test('vos contra vos: compara con la semana pasada hasta el mismo día y con tu mejor semana', async () => {

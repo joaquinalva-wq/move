@@ -25,6 +25,8 @@ import { ArmarPlan, ProximosPlanes } from './PlanFila'
 import { REFERENCIA } from '../salud'
 import { HabitosHoy, InvitaHabitos, TeoriaHabitos, TeoriaPomodoro, type Habitos } from './TusHabitos'
 import { PrimerosPasos } from './PrimerosPasos'
+import { Bienvenida, type Nuevo } from './Bienvenida'
+import { DuelosHoy } from './Duelo'
 import { avance, proximos, Siguiente, usePremios } from '../premios'
 
 export interface Actividad { id: string; deporte: string; nombre: string; pose: string; esfuerzo: string; minutos: number; fecha: string; met: number; kcal: number; kcal_brutas: number; xp: number; juntos: boolean; partido: string | null; dato?: number | null; medida?: Medida | null; opcion?: string | null }
@@ -36,6 +38,8 @@ export interface DatosInicio extends Perfil {
   programa?: TPrograma | null
   /** Desde la 0015. */
   habitos?: Habitos
+  /** Desde la 0016: quién entró a un grupo que llevo y espera un saludo. */
+  recien?: Nuevo[]
   /** Desde la 0013: lo que comentaron en los últimos siete días de lo que cargó. */
   comentarios?: { cantidad: number; personas: number; de: string | null; grupo: string | null; actividad: string | null }
   habituales: { deporte: string; esfuerzo: string; minutos: number; dato?: number | null }[]; por_confirmar: { id: string; alias: string; color: string; pose: string; codigo: string; deporte: string; fecha: string; minutos: number }[]
@@ -71,6 +75,7 @@ export default function Inicio() {
     <div className="inicio-cuerpo">
       <Pendientes />
       <SeVen />
+      <Bienvenida l={d.recien ?? []} conGrupo />
       {(!!com?.reloj.length || d.aplausos.cantidad > 0 || !!d.comentarios?.cantidad || d.por_confirmar.length > 0) && <div className="inicio-novedades">
         {!!com?.reloj.length && <p className="te-aplauden"><Watch /><span><b>Llegó de tu reloj:</b> {com.reloj.map(a => `${a.nombre.toLowerCase()}, ${horas(a.minutos)} (+${fmt(a.xp)} ${UN})`).join('; ')}.</span></p>}
         {d.aplausos.cantidad > 0 && <p className="te-aplauden"><Heart /><span>A <b>{d.aplausos.de}</b>{d.aplausos.personas > 1 && ` y ${plural(d.aplausos.personas - 1, 'persona', 'personas')} más`} {d.aplausos.personas > 1 ? 'les' : 'le'} gustó lo que hiciste esta semana.</span></p>}
@@ -81,6 +86,7 @@ export default function Inicio() {
             <Boton tipo="suave" hacer={async () => { await hacer('responder_partido', { p_codigo: p.codigo, p_usuario: p.id, p_ok: false }); avisar('Listo, no queda como hecho juntos') }}><X />No</Boton></div>
         </div>)}
       </div>}
+      <DuelosHoy l={com?.duelos ?? []} />
       {!!d.habitos?.lista.length && <HabitosHoy d={d.habitos} />}
       <Atajos />
       <PrimerosPasos cargo={d.xp > 0} metas={d.metas.length} grupos={d.grupos} />

@@ -152,7 +152,7 @@ test('panel de la organización: solo quien la creó, solo totales, nunca de men
   const noche = `((app.inicio_periodo('semana', app.hoy('${jefa}')) + 6 + time '23:30') at time zone (select zona from app.perfiles where id = '${jefa}'))`
   await db.exec(`update app.grupos set creado = ${noche} where id = '${g.id}'; update app.grupo_miembros set desde = ${noche} where grupo = '${g.id}'`)
   assert.deepEqual((await como(jefa, 'panel_grupo', { p_grupo: g.id })).semanas, p.semanas)
-  await assert.rejects(como(gente[1], 'panel_grupo', { p_grupo: g.id }), /solo para quien creó/)
+  await assert.rejects(como(gente[1], 'panel_grupo', { p_grupo: g.id }), /solo para quienes están a cargo/)
   // La copia diaria incluye los planes de cuatro semanas
   await como(jefa, 'empezar_programa', { p_dias: 3 })
   assert.ok((await db.query<any>('select app.del_respaldo() x')).rows[0].x.includes('programas'))

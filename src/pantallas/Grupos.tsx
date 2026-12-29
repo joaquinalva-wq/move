@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight, ChartColumn, Copy, LogOut, Plus, Share2, Shuffle, Tv, UserMinus, Users } from 'lucide-react'
+import { ArrowRight, ChartColumn, Copy, LogOut, Plus, Share2, Shuffle, Tv, Users } from 'lucide-react'
 import { hacer, rpc, useDatos } from '../datos'
 import { useYo } from '../Adentro'
 import { A, enlace, ir, useRuta } from '../ruta'
 import { MuroGrupo } from './MuroGrupo'
 import { Novedades } from './Novedades'
-import { avisar, Avatar, Boton, compartir, Confirmar, copiar, Elegir, Esperando, Fallo, fallo, fecha, fmt, Hoja, Llave, plural, sumarDias, Vacio, UN, hoyLocal, Whatsapp } from '../comunes'
+import { avisar, Boton, compartir, Confirmar, copiar, Elegir, Esperando, Fallo, fallo, fecha, fmt, Hoja, Llave, plural, sumarDias, Vacio, UN, hoyLocal, Whatsapp } from '../comunes'
 import { Cuadro, Figura, Icono } from '../Figura'
 import { COLORES } from './Ingresar'
 import { Qr } from './Celebracion'
@@ -13,8 +13,11 @@ import { Tabla } from './Ranking'
 import { Juntos } from './Juntos'
 import { EntreTodos, MODOS, nombreModo, useConjunto, useModos, type Bando, type Modo } from './EntreTodos'
 import { useComunidad } from '../comunidad'
+import { Bienvenida, type Nuevo } from './Bienvenida'
+import { Integrantes } from './Integrantes'
+import { Desafiar, DueloGrupo, DuelosAntes, useDuelo } from './Duelo'
 
-interface G { id: string; nombre: string; codigo: string; color: string; miembros: number; publico?: boolean; tipo?: string; soy_duenio?: boolean; modo?: Modo }
+interface G { id: string; nombre: string; codigo: string; color: string; miembros: number; publico?: boolean; tipo?: string; soy_duenio?: boolean; modo?: Modo; /** Desde la 0016: si ayudo a llevarlo, y quién entró y espera un saludo. */ a_cargo?: boolean; nuevos?: Nuevo[] }
 interface C { id: string; nombre: string; codigo: string; tamanio: number; inicio: string; fin: string; equipos: number; participo: boolean }
 interface Datos { mios: G[]; publicos: G[]; competencias: C[] }
 const tam = (n: number) => n === 1 ? 'Individual' : `Equipos de ${n}`
@@ -106,14 +109,17 @@ function Invitar({ codigo, nombre, dice }: { codigo: string; nombre: string; dic
 export function Grupo({ id }: { id: string }) {
   const { datos: d, error, recargar } = useDatos<Datos>('mis_grupos'), yo = useYo(), panel = (yo.base ?? 0) >= 9, [gente, setGente] = useState(false), [chau, setChau] = useState<{ id: string; alias?: string } | null>(null)
   const modos = useModos(), { datos: t } = useConjunto(id), trece = (yo.base ?? 0) >= 13, [ver, setVer] = useState(trece ? 'muro' : 'ranking'), [cambia, setCambia] = useState(false)
-  const desafio = useComunidad()?.desafios.find(x => x.grupo === id)
+  const desafio = useComunidad()?.desafios.find(x => x.grupo === id), duelo = useDuelo(id)
   if (!d) return error ? <Fallo error={error} recargar={recargar} /> : <Esperando />
   const g = d.mios.find(x => x.id === id)
   if (!g) return <Vacio pose="caminar" titulo="No estás en este grupo"><p>Pedile el enlace a alguien que esté adentro.</p><A className="b" href="/grupos">Ver mis grupos</A></Vacio>
-  const modo = g.modo ?? 'competencia', compite = modo === 'competencia', novedades = <Novedades grupo={id} desafio={desafio} />, ranking = <section><h2>Ranking del grupo</h2><Tabla grupo={id} gente={t?.integrantes} /></section>, invitar = <Invitar codigo={g.codigo} nombre={g.nombre} dice={segunModo(modo)} />
+  const cargo = g.a_cargo ?? g.soy_duenio
+  const modo = g.modo ?? 'competencia', compite = modo === 'competencia', novedades = <><Novedades grupo={id} desafio={desafio} />{duelo && <DuelosAntes d={duelo} />}</>, ranking = <section><h2>Ranking del grupo</h2><Tabla grupo={id} gente={t?.integrantes} /></section>, invitar = <Invitar codigo={g.codigo} nombre={g.nombre} dice={segunModo(modo)} />
   const quitar = async (u: string, n?: string) => { await rpc('quitar_de_grupo', { p_grupo: id, p_usuario: u }); if (u === yo.id) { ir('/grupos', true); avisar(`Saliste de ${g.nombre}`) } else avisar(`${n} ya no está en el grupo`); await hacer('mis_grupos') }
-  return <div className="ancho-app"><header className="tapa-grupo" data-c={g.color}><div><h1>{g.nombre}</h1><p>{plural(g.miembros, 'persona', 'personas')}, grupo {clase(g)}{g.modo && ', ' + nombreModo(g.modo)}</p><div className="fila">{g.miembros > 1 && invitar}<Boton tipo="papel" onClick={() => setGente(true)}><Users />Integrantes</Boton>{g.soy_duenio && panel && <A href={'/panel/' + id} className="b b-papel"><ChartColumn />Panel</A>}</div></div><Figura pose="salto" sobre={g.color} rastro={2} /></header>
+  return <div className="ancho-app"><header className="tapa-grupo" data-c={g.color}><div><div className="tapa-nombre"><h1>{g.nombre}</h1><p>{plural(g.miembros, 'persona', 'personas')}, grupo {clase(g)}{g.modo && ', ' + nombreModo(g.modo)}</p></div><div className="fila">{g.miembros > 1 && invitar}<Boton tipo="papel" onClick={() => setGente(true)}><Users />Integrantes</Boton>{cargo && panel && <A href={'/panel/' + id} className="b b-papel"><ChartColumn />Panel</A>}</div></div><Figura pose="salto" sobre={g.color} rastro={2} /></header>
     {g.miembros === 1 && <section className="falta-gente"><Figura pose="baile" /><div><h2>Falta tu gente</h2><p>Mandalo al grupo de WhatsApp. Cada uno que toca el enlace crea su usuario y queda adentro.</p>{invitar}</div></section>}
+    <Bienvenida l={g.nuevos ?? []} />
+    {duelo && <DueloGrupo grupo={id} d={duelo} />}
     {trece ? <>
       <Elegir etiqueta="Qué ver del grupo" clase={compite ? 'mitades tercios' : 'mitades'} valor={ver} cambiar={setVer} opciones={[{ id: 'muro', nombre: 'Muro' }, ...compite ? [{ id: 'ranking', nombre: 'Ranking' }] : [], { id: 'todos', nombre: modo === 'equipos' ? 'Equipos' : 'Entre todos' }]} />
       {ver === 'muro' ? <MuroGrupo grupo={id} /> : ver === 'ranking' && compite ? ranking : <EntreTodos grupo={id}>{novedades}</EntreTodos>}</>
@@ -121,8 +127,8 @@ export function Grupo({ id }: { id: string }) {
         {novedades}
         {modos && <Elegir etiqueta="Qué ver del grupo" clase="mitades" valor={ver} cambiar={setVer} opciones={[{ id: 'ranking', nombre: 'Ranking' }, { id: 'todos', nombre: 'Entre todos' }]} />}
         {modos && ver === 'todos' ? <EntreTodos grupo={id} /> : ranking}</>}
-    <div className="fila">{g.soy_duenio && modos && <Boton tipo="suave" onClick={() => setCambia(true)}><Shuffle />Cambiar modo</Boton>}{panel && <A href={'/tv/' + id} className="b b-suave"><Tv />Mostrar en pantalla grande</A>}<Boton tipo="texto" onClick={() => setChau({ id: yo.id })}><LogOut />Salir del grupo</Boton></div>
-    {gente && <Hoja titulo="Integrantes" alCerrar={() => setGente(false)}><p>Para agregar gente, mandale la invitación. Quien la abre queda adentro.</p><div className="fila">{invitar}</div>{!t && <Esperando />}<ul className="lista">{t?.integrantes?.map(f => <li key={f.id}><Avatar de={f} /><span><b>{f.alias}{f.soy_yo && ' (vos)'}</b>{t.equipos && g.soy_duenio ? <label className="de-equipo"><span className="solo-lector">Equipo de {f.alias}</span><select value={f.equipo ?? ''} onChange={e => hacer('elegir_equipo', { p_grupo: id, p_usuario: f.id, p_equipo: e.target.value }).then(() => avisar('Equipo cambiado'), fallo)}>{[...t.equipos].sort((a, b) => a.orden - b.orden).map(e => <option key={e.id} value={e.id}>{e.nombre}</option>)}</select></label> : <small>{[t.equipos?.find(e => e.id === f.equipo)?.nombre, f.dias ? plural(f.dias, 'día activo', 'días activos') + ' esta semana' : 'Todavía sin actividades esta semana'].filter(Boolean).join(', ')}</small>}</span>{g.soy_duenio && !f.soy_yo && <Boton tipo="texto" onClick={() => { setGente(false); setChau({ id: f.id, alias: f.alias }) }}><UserMinus />Sacar</Boton>}</li>)}</ul></Hoja>}
+    <div className="fila">{duelo && <Desafiar grupo={id} d={duelo} />}{cargo && modos && <Boton tipo="suave" onClick={() => setCambia(true)}><Shuffle />Cambiar modo</Boton>}{panel && <A href={'/tv/' + id} className="b b-suave"><Tv />Mostrar en pantalla grande</A>}<Boton tipo="texto" onClick={() => setChau({ id: yo.id })}><LogOut />Salir del grupo</Boton></div>
+    {gente && <Integrantes id={id} t={t} duenio={!!g.soy_duenio} cargo={!!cargo} conCargos={g.a_cargo !== undefined} invitar={invitar} sacar={f => { setGente(false); setChau({ id: f.id, alias: f.alias }) }} alCerrar={() => setGente(false)} />}
     {cambia && <CambiarModo g={g} equipos={t?.equipos ?? []} alCerrar={() => setCambia(false)} />}
     {chau && <Confirmar titulo={chau.alias ? `¿Sacar a ${chau.alias}?` : `¿Salir de ${g.nombre}?`} texto={chau.alias ? 'Deja de ver el grupo, y lo suyo deja de contar acá. Con el enlace puede volver a entrar.' : 'Dejás de ver el grupo, y lo tuyo deja de contar acá. Tu total no cambia.'} si={chau.alias ? 'Sacar del grupo' : 'Salir del grupo'} hacer={() => quitar(chau.id, chau.alias)} alCerrar={() => setChau(null)} />}
   </div>

@@ -44,7 +44,7 @@ Si cambia una migración, la base de prueba se rearma sola y se pierden sus dato
 | `supabase/plantillas/` | Mail con el código |
 | `supabase/local/` | Solo para pruebas. Nunca en Supabase |
 | `supabase/instalar.sql` | Las migraciones en un solo archivo. Se genera con `npm run sql` |
-| `supabase/actualizar-0005.sql` a `actualizar-0015.sql` | Lo mismo, para una base que ya está andando. Uno por cada migración posterior a la instalación |
+| `supabase/actualizar-0005.sql` a `actualizar-0016.sql` | Lo mismo, para una base que ya está andando. Uno por cada migración posterior a la instalación |
 | `src/frases.json` | 24 frases textuales de deportistas argentinos, con medio y enlace. Las usan el inicio y el aviso |
 | `src/comunidad.ts` | Mensajes sin leer, planes próximos, desafío y lo que llegó del reloj, en una sola consulta |
 | `src/reloj.ts` | Lee archivos FIT, TCX, GPX y ZIP en el dispositivo |

@@ -115,7 +115,7 @@ test('Un plan nuevo le llega a quien puede sumarse, y como mucho uno por día', 
 test('Cada persona elige qué avisos quiere, y la frase del día no se pierde', async () => {
   const { db, ana, caro, juli, pedir, ver, escribir, como, plan } = await lista()
   const elige = (avisa: unknown) => como(ana, 'actualizar_perfil', { p_cambios: { avisa } })
-  assert.deepEqual((await como(ana, 'yo')).avisa.sort(), ['dia', 'hora', 'mensaje', 'muro', 'nuevo', 'plan', 'premio'])
+  assert.deepEqual((await como(ana, 'yo')).avisa.sort(), ['dia', 'grupo', 'hora', 'mensaje', 'muro', 'nuevo', 'plan', 'premio'])
   for (const mal of [['otro'], 'dia', { a: 1 }]) await assert.rejects(elige(mal), /no válida/)
   await db.query('update app.perfiles set zona = $1 where id = $2', [zonaA(9), ana])
   await escribir(caro)

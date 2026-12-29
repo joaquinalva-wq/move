@@ -100,7 +100,7 @@ function Constancia() {
 
 /** Los hábitos, con el mismo jacarandá que se ve adentro. */
 const Habitos = () => <section className="p-habitos"><div className="ancho">
-  <div className="texto"><h2>Y un hábito, en flor.</h2><p>Veintisiete flexiones, dos páginas, lo que quieras hacer todos los días. Te lo recordamos a la hora que elijas y cada día cumplido abre una flor. Es opcional y lo ves solo vos.</p></div>
+  <div className="texto"><h2>Y un hábito, en flor.</h2><p>Veintisiete flexiones, dos páginas, lo que quieras hacer todos los días. Te lo recordamos a la hora que elijas y cada día cumplido abre una flor. Es opcional y lo ves solo vos, salvo que quieras hacerlo de a dos.</p></div>
   <ol>{[4, 12, FLOR].map(n => <li key={n}><Jacaranda dias={n} /><b>Día {n}</b></li>)}</ol>
 </div></section>
 

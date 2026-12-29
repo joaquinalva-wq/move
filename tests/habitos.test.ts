@@ -78,7 +78,7 @@ test('hábitos: el recordatorio llega a la hora elegida, uno solo, y nunca si ya
   assert.deepEqual(await pedir(), [], 'si la hora ya pasó cuando se anota, empieza mañana')
   const manana = () => db.exec(`delete from app.avisados where tipo = 'habito'`)
   await manana(); assert.deepEqual(await pedir(), [D('ana')]); assert.deepEqual(await pedir(), [], 'una vez por día')
-  assert.deepEqual(await ver(), { que: ['Leer 2 páginas', '27 flexiones'], dias: 0, ir: 'habitos', tipo: 'habito' }); assert.equal(await ver(), null)
+  assert.deepEqual(await ver(), { que: ['Leer 2 páginas', '27 flexiones'], dias: 0, con: null, ir: 'habitos', tipo: 'habito' }); assert.equal(await ver(), null)
   await manana(); await como(a, 'tildar_habito', { p_id: leer, p_fecha: null, p_si: true }); await pedir(); assert.deepEqual((await ver()).que, ['27 flexiones'], 'lo que ya se hizo no se recuerda')
   await manana(); await como(a, 'dejar_habito', { p_id: flex, p_dejar: true }); assert.deepEqual(await pedir(), [], 'lo que se dejó, tampoco')
 })

@@ -1,8 +1,8 @@
-import { ArrowRight, Check, Clock, MapPin, Plus } from 'lucide-react'
+import { ArrowRight, Check, Clock, MapPin, Plus, Repeat } from 'lucide-react'
 import { hacer } from '../datos'
 import { A } from '../ruta'
 import { avisar, Avatar, Boton, fecha, horas, plural } from '../comunes'
-import { cargarPlan, cuandoPlan, empieza, lleno, van, type Ficha, type Plan } from '../comunidad'
+import { cargarPlan, cuandoPlan, empieza, lleno, todosLos, van, type Ficha, type Plan } from '../comunidad'
 import { Cuadro, Icono } from '../Figura'
 import { Fondo } from '../premios'
 
@@ -24,7 +24,7 @@ export function Afiche({ p, hoy }: { p: Plan; hoy: string }) {
   return <li className="afiche">
     <A href={'/plan/' + p.id} className="afiche-escena" data-c={p.creador.color}><Fondo cual={p.creador.fondo ?? undefined} /><Cuadro pose={p.pose} de={p.creador} sobre={p.creador.color} />
       <span><em>{p.es_mio ? 'Lo armaste vos' : p.voy ? `Vas con ${p.creador.alias}` : `${p.creador.alias} busca con quién`}</em><b>{p.nombre}</b></span></A>
-    <div className="afiche-datos"><p><Clock /><b>{cuandoPlan(p, hoy).replace(/^./, x => x.toUpperCase())}</b><small>{horas(p.minutos)}</small></p><p><MapPin />{p.zona}</p>
+    <div className="afiche-datos"><p><Clock /><b>{cuandoPlan(p, hoy).replace(/^./, x => x.toUpperCase())}</b><small>{horas(p.minutos)}</small></p>{p.serie?.sigue && <p><Repeat />{todosLos(p.fecha).replace(/^./, x => x.toUpperCase())}</p>}<p><MapPin />{p.zona}</p>
       <p className="afiche-van"><Van gente={van(p)} /><small>{n === 1 ? 'Por ahora va una persona' : `Van ${n}`}{libres !== null && (libres > 0 ? `, queda${libres > 1 ? 'n' : ''} ${plural(libres, 'lugar', 'lugares')}` : ', completo')}</small></p></div>
     {puedoSumarme(p) ? <Boton tipo="xp" hacer={() => sumarse(p)}>Me sumo</Boton> : <A href={'/plan/' + p.id} className="b b-suave">{p.voy ? <><Check />{p.es_mio ? 'Ver e invitar' : 'Vas. Ver el plan'}</> : 'Ver el plan'}</A>}
   </li>
@@ -39,7 +39,7 @@ export function PlanFila({ p, hoy, conFecha = true }: { p: Plan; hoy: string; co
   return <li className={'plan' + (p.es_mio || p.voy ? ' mio' : '')}>
     <A href={'/plan/' + p.id}>
       <time dateTime={`${p.fecha}T${p.hora}`}>{conFecha && <><small>{p.fecha === hoy ? 'hoy' : fecha(p.fecha, { weekday: 'short' }).replace('.', '')}</small><b>{Number(p.fecha.slice(8))}</b></>}<em>{p.hora.replace(/^0/, '')}</em></time>
-      <span className="plan-que"><b>{p.nombre}</b><span className="plan-zona"><MapPin />{p.zona}</span><small>{horas(p.minutos)}. {quienes(p)}</small><Van gente={van(p)} /></span>
+      <span className="plan-que"><b>{p.nombre}</b><span className="plan-zona"><MapPin />{p.zona}</span><small>{p.serie?.sigue && <span className="plan-cada"><Repeat />{todosLos(p.fecha).replace(/^./, x => x.toUpperCase())}. </span>}{horas(p.minutos)}. {quienes(p)}</small><Van gente={van(p)} /></span>
       <Icono pose={p.pose} />
     </A>
     {puedoSumarme(p) ? <Boton tipo="suave" hacer={() => sumarse(p)}>Me sumo</Boton>

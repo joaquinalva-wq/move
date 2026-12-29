@@ -8,8 +8,9 @@ import { A } from '../ruta'
 import { FUENTES } from '../salud'
 import { FIRME, FLOR, Jacaranda } from '../Jacaranda'
 import { AvisoDiario } from './AvisoDiario'
+import { ConQuien, Separar, type Con } from './HabitoDeADos'
 
-export interface Habito { id: string; nombre: string; minutos: number | null; hora: string | null; desde: string; dias: number; hoy: boolean; ultimos: string[] }
+export interface Habito { id: string; nombre: string; minutos: number | null; hora: string | null; desde: string; dias: number; hoy: boolean; ultimos: string[]; /** Desde la 0016. */ con?: Con | null; codigo?: string | null }
 export interface Habitos { hoy: string; lista: Habito[]; dejados: { id: string; nombre: string; dias: number }[] }
 /** Hasta que la base tenga la 0015, de hábitos no se muestra nada. */
 export const useHayHabitos = () => (useYo().base ?? 0) >= 15
@@ -40,7 +41,8 @@ export function HabitosHoy({ d }: { d: Habitos }) {
     <div className="titulo"><h2>{todos ? 'Hábitos de hoy, listos' : 'Tus hábitos de hoy'}</h2><A href="/habitos">{hechos} de {d.lista.length}<span className="solo-lector"> hechos. Ver todos</span><ArrowRight /></A></div>
     <ul>{d.lista.map(h => <li key={h.id} className={h.hoy ? 'si' : ''}>
       <A href="/habitos" tabIndex={-1} aria-hidden="true"><Jacaranda dias={h.dias} /></A>
-      <span><b>{h.nombre}</b><small>{comoVa(h)}</small></span>
+      <span><b>{h.nombre}</b><small>{h.con ? h.con.hoy ? `${h.con.alias} ya lo hizo hoy` : `Con ${h.con.alias}` : comoVa(h)}</small></span>
+      {h.con && <ConQuien c={h.con} tam={34} />}
       {h.minutos && !h.hoy ? <A href={'/habitos/foco/' + h.id} className="habito-foco" aria-label={`Empezar ${h.minutos} minutos de ${h.nombre}`}><Timer />{h.minutos}′</A> : null}
       <Tilde h={h} /></li>)}
     </ul>
@@ -88,6 +90,7 @@ export function EditarHabito({ h = {}, alCerrar }: { h?: Partial<Habito>; alCerr
       {avisa && <label className="campo hora-habito"><span>¿A qué hora?</span><input type="time" required value={hora} onChange={e => setHora(e.target.value)} /></label>}
       {avisa && permiso !== 'activo' && permiso !== 'mirando' && <div className="habito-avisos"><p><b>Falta un paso:</b> activar los avisos en este dispositivo.</p><AvisoDiario corto /></div>}
       <Boton type="submit" tipo="xp" className="b-grande" falta={n.length < 2 ? 'Escribí qué vas a hacer todos los días.' : avisa && !hora && 'Elegí a qué hora te avisamos.'} hacer={async () => { await hacer('guardar_habito', { p_id: h.id ?? null, p_nombre: n, p_minutos: minutos || null, p_hora: avisa ? hora : null }); avisar(h.id ? 'Guardado' : 'Listo. Arranca hoy.'); alCerrar() }}>{h.id ? 'Guardar' : 'Empezar hoy'}</Boton>
+      {h.id && h.con && <Separar h={{ id: h.id, con: h.con }} listo={alCerrar} />}
       {h.id && <Boton tipo="texto" hacer={async () => { const id = h.id!; await hacer('dejar_habito', { p_id: id, p_dejar: true }); alCerrar(); avisar(h.dias ? `Ya no aparece. Tus ${plural(h.dias, 'día', 'días')} quedan guardados.` : 'Borrado', h.dias ? { accion: { texto: 'Deshacer', hacer: () => { hacer('dejar_habito', { p_id: id, p_dejar: false }).catch(fallo) } } } : {}) }}>Dejar este hábito</Boton>}
     </form>
   </Hoja>

@@ -5,7 +5,7 @@ import { deflateRawSync } from 'node:zlib'
 import vm from 'node:vm'
 import { claveDe, datoDe, deporteDe, leerReloj } from '../src/reloj'
 import { armarConector } from '../src/conector'
-import { ACCESORIOS, ETAPAS, FIGURAS, FONDOS, MEJOR, PEINADOS, ROPAS, TINTES } from '../src/ropas'
+import { ACCESORIOS, BARBAS, CORTES, ETAPAS, FIGURAS, FONDOS, MEJOR, PEINADOS, ROPAS, TINTES } from '../src/ropas'
 import { base } from './ayuda'
 
 const texto = (t: string) => new TextEncoder().encode(t), INICIO = Date.parse('2026-12-20T13:00:00Z')
@@ -76,7 +76,7 @@ test('la web y la base coinciden en deportes, distancia del reloj y ropa', async
   const premios = (await db.query('select tipo, valor from app.premios')).rows as any[], de = (t: string) => premios.filter(x => x.tipo === t).map(x => x.valor).sort()
   assert.deepEqual(de('ropa'), ROPAS.map(x => x.id).sort()); assert.deepEqual(((await db.query('select id from app.ropas')).rows as any[]).map(x => x.id).sort(), de('ropa'))
   assert.deepEqual(de('pelo'), PEINADOS.map(x => String(x[0])).sort()); assert.deepEqual(de('tinte'), Object.keys(TINTES).sort())
-  assert.deepEqual(de('accesorio'), ['nada', ...ACCESORIOS].sort()); assert.deepEqual(de('fondo'), [...FONDOS].sort())
+  assert.deepEqual(de('accesorio'), ['nada', ...ACCESORIOS].sort()); assert.deepEqual(de('corte'), [...CORTES].sort()); assert.deepEqual(de('barba'), [...BARBAS].sort()); assert.deepEqual(de('fondo'), [...FONDOS].sort())
   assert.equal(ETAPAS.length, 8)
   const poses = Object.keys(JSON.parse(readFileSync(new URL('../src/atletas.json', import.meta.url), 'utf8')))
   for (const { id, pose } of (await db.query('select id, pose from app.deportes')).rows as any[]) { assert.equal(MEJOR[id] ?? pose, pose, id); assert.ok(poses.includes(pose), pose) }

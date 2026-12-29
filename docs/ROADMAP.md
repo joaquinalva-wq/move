@@ -7,6 +7,7 @@
 - [x] Actualización de la base 0012 (pasos, recomendar y muro de alimentación) y 0013 (muro de grupo, aliento, deportes y calorías por mes y año): instaladas por el dueño el 27 de diciembre de 2026.
 - [x] Actualización de la base 0014 (metas del mes y del año con fecha propia): instalada por el dueño el 27 de diciembre de 2026.
 - [x] Actualización de la base 0015 (hábitos y pomodoros): instalada, comprobado el 28 de diciembre de 2026.
+- [ ] Actualización de la base 0016 (personas a cargo, bienvenida, planes que se repiten, desafío entre grupos, hábitos de a dos y ropa nueva del atleta): lista para pegar.
 - [x] El código por mail le llega a alguien que nunca entró, aunque Gmail lo manda a Spam. La pantalla lo avisa ([qué revisar](PUESTA_EN_MARCHA.md#si-a-alguien-no-le-llega-el-código)).
 - [ ] Que no caiga en Spam: mandar los mails desde un dominio propio.
 - [x] Script de Google vuelto a pegar, con el permiso de Drive (parte H): el dueño lo confirmó el 26 de diciembre de 2026.
@@ -30,6 +31,10 @@
 - [x] **Pasos**, **recomendar MOVE** por WhatsApp y **muro de alimentación**.
 - [x] Violeta y negro, gráficos nuevos y desplegables.
 - [x] **Hábitos y pomodoros** con recordatorio, y el reloj en el menú.
+- [x] **Hábitos de a dos**, **planes que se repiten** y **desafío entre dos grupos**.
+- [x] **Bienvenida** a quien se suma a un grupo.
+- [x] **Atleta** con siete prendas, barbas y el nivel a la vista.
+- [ ] Invitar desde MOVE a alguien que ya tiene cuenta. Hoy se invita por WhatsApp, enlace o QR.
 - [x] **Muro de cada grupo** con me gusta y comentarios, y **alentar** a cualquiera.
 - [ ] Avisar al autor cuando comentan lo que publicó en el muro de alimentación. En el de los grupos ya avisa.
 - [x] Planes con filtros, al calendario del celular y para cargar con un toque lo que ya hiciste.
@@ -42,7 +47,7 @@
 - [x] **Panel e informe imprimible** con totales, sin datos de nadie en particular.
 - [x] Alta de mucha gente con un enlace, un QR, un mensaje listo y un afiche.
 - [ ] Probar la pantalla grande en una tele y el informe en una impresora reales.
-- [ ] Varias personas a cargo de un mismo grupo. Hoy el panel es solo de quien lo creó.
+- [x] Varias personas a cargo de un mismo grupo, hasta 5.
 
 ## Límites conocidos
 - El panel permite activar, desactivar y renombrar deportes, pero no crear: cada uno necesita sus valores MET oficiales. Se agregan en una migración.

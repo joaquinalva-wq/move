@@ -18,7 +18,7 @@ test('privacidad: sin puerta trasera a tablas, perfiles ni peso', async () => {
   assert.deepEqual(anon.rows[0].a, ['aviso_para', 'avisos', 'catalogo', 'invitacion', 'recordatorios', 'reloj', 'respaldo'])
   const rk = await como(a, 'ranking', { p_grupo: null, p_periodo: 'semana', p_metrica: 'xp' })
   assert.deepEqual(rk.filas.map((f: any) => f.alias), ['Hugo'], 'quien no quiso aparecer, no aparece')
-  assert.deepEqual(Object.keys(rk.filas[0]).sort(), ['accesorio', 'alias', 'antes', 'color', 'cuerpo', 'etapa', 'fondo', 'id', 'nivel', 'pelo', 'piel', 'pose', 'puesto', 'ropa', 'soy_yo', 'tinte', 'valor'], 'del resto solo se ve alias, figura, nivel y puntos')
+  assert.deepEqual(Object.keys(rk.filas[0]).sort(), ['accesorio', 'alias', 'antes', 'barba', 'color', 'corte', 'cuerpo', 'etapa', 'fondo', 'id', 'nivel', 'pelo', 'piel', 'pose', 'puesto', 'ropa', 'soy_yo', 'tinte', 'valor'], 'del resto solo se ve alias, figura, nivel y puntos')
   const f = await como(a, 'estadisticas', { p_usuario: b }); assert.deepEqual(Object.keys(f).sort(), ['persona', 'privado'], 'de quien no está en el ranking, solo alias y atleta')
   await como(b, 'actualizar_perfil', { p_cambios: { visible: false } }); await assert.rejects(como(a, 'estadisticas', { p_usuario: b }), /No encontramos/)
   assert.equal((await como(b, 'estadisticas', { p_usuario: a })).privado, true)

@@ -115,13 +115,13 @@ Cada uno se divide en cinco pasos, para que siempre haya algo cerca.
 
 ## Lo que se desbloquea
 
-El atleta se arma con 86 cosas. 26 vienen desde el principio: dos ropas, seis peinados, seis tintes, un fondo, diez gestos y el atleta sin accesorios. El resto se gana. Es solo estética: no cambia las calorías ni se compra.
+El atleta se arma con 99 cosas. 34 vienen desde el principio: cuatro prendas (remera, musculosa, entrenamiento y manga larga), dos colores de ropa, seis peinados, seis tintes, barba, un fondo, diez gestos y el atleta sin accesorios. El resto se gana. Es solo estética: no cambia las calorías ni se compra.
 
 | Camino | Qué se gana |
 |---|---|
-| Subir de nivel | Ropa negra (2), azul (3), verde (4), celeste y blanca (5), naranja y negra (6), dorada (7) · fondos pista (2) y estadio (6) · tinte platino (5) |
-| Cumplir metas | Ropa roja (1) y negra y blanca (10) · gorra (2) · cresta (3) · tinte violeta (6) · medalla (8) |
-| Días en movimiento | Lentes (3) · trenza (5) · ciudad (7) · tinte azul (8) · ropa naranja (12) · auriculares (15) · playa (20) |
+| Subir de nivel | Ropa negra (2), azul (3), verde (4), celeste y blanca (5), naranja y negra (6), dorada (7) · campera (3) · corona (7) · fondos pista (2) y estadio (6) · tinte platino (5) |
+| Cumplir metas | Ropa roja (1) y negra y blanca (10) · gorra (2) · cresta (3) · tinte violeta (6) · medalla (8) · equipo de fútbol (1) · laurel (12) |
+| Días en movimiento | Lentes (3) · trenza (5) · buzo (6) · ciudad (7) · tinte azul (8) · ropa naranja (12) · auriculares (15) · playa (20) |
 | Moverse con alguien | Cancha (1 día) · ropa rosa (2) · tinte rosa (4) |
 | Probar deportes | Cerro (3) · ropa lima (5) · tinte verde (7) |
 | Recomendar MOVE | Ropa celeste (contarlo) · tinte celeste (entra 1) · ropa violeta y negra (entran 3) |
@@ -130,16 +130,17 @@ El atleta se arma con 86 cosas. 26 vienen desde el principio: dos ropas, seis pe
 
 **Cuándo se avisa:** al terminar de cargar, al entrar a la app y, si no entra, con un aviso en el celular. Si la carga se deshace antes de verlo, no se ganó. Lo ya anunciado no se quita nunca.
 
-**El dibujo también avanza.** Con la primera actividad gana volumen y relieve, y en cada nivel suma algo: sombra en el piso, luz, músculos marcados, estela. Cambia el dibujo, no el cuerpo: la contextura, la piel y el pelo son los que cada uno eligió.
+**El dibujo también avanza.** Con la primera actividad gana volumen y relieve, y en cada nivel suma algo: sombra en el piso, luz, más contraste, estela, chispas y luz dorada. Está parado en una base de siete tramos y cada nivel enciende uno; el avatar lleva el mismo aro. Cambia el dibujo, no el cuerpo: la contextura, la piel y el pelo son los que cada uno eligió.
 
 ## Hábitos
 
-Un camino aparte: no suma calorías, no entra en rankings y no lo ve nadie más. Quien no pone hábitos no pierde nada.
+Un camino aparte: no suma calorías, no entra en rankings y no lo ve nadie más, salvo el que se elija hacer de a dos. Quien no pone hábitos no pierde nada.
 
 - **Cuenta días hechos, no días seguidos.** Saltear uno no borra el avance: es lo que encontró el estudio de Lally.
 - **21 días** es la primera meta: florece el jacarandá, se gana la insignia y un fondo. **66 días**, la segunda insignia.
 - Después de los 21 sigue apareciendo hasta que la persona lo deja. Lo que ganó le queda.
 - **Pomodoro:** un hábito con minutos. El cronómetro lo tilda solo al terminar.
+- **De a dos:** se invita con un enlace. Cada uno tilda el suyo y se cuentan los días que lo hicieron los dos. Si uno corta, los dos conservan lo hecho.
 - **Recordatorio:** opcional, a la hora elegida, y solo si ese día no lo tildó.
 
 ## Racha
