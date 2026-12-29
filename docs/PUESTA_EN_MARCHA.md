@@ -148,6 +148,7 @@ Si tampoco está ahí, mirá quién figura como remitente en un mail que sí hay
      - `Email address not authorized`: el SMTP propio no quedó guardado. Punto 2.
      - `535` o `Username and Password not accepted`: la contraseña de aplicación ya no sirve. Pasa si se cambió la clave de la casilla. Creá otra (parte A) y pegala en el punto 2.
      - `rate limit`: se llegó al tope por hora. Punto 5.
+   - Si la persona manda una captura, el **Detalle** que figura debajo del error dice lo mismo: `429 over_email_send_rate_limit` es el tope por hora, `500` es que Gmail no aceptó el envío, `403 otp_expired` es un código viejo o mal escrito, `sin respuesta` es la conexión de esa persona.
   2. Si no hay ningún error, el mail salió: buscalo en **Spam** y en **Promociones**, y en **Enviados** de la casilla de MOVE.
   3. Si llega un enlace en vez de un código, falta la plantilla **Confirm sign up**, que es la del primer ingreso. Punto 3.
 

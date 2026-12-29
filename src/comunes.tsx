@@ -91,7 +91,7 @@ export function Hoja({ alCerrar, titulo, children, clase = '' }: { alCerrar: () 
 export const Confirmar = ({ titulo, texto, si, hacer, alCerrar }: { titulo: string; texto: string; si: string; hacer: () => Promise<unknown>; alCerrar: () => void }) => <Hoja titulo={titulo} alCerrar={alCerrar}>
   <p>{texto}</p><div className="fila"><Boton hacer={async () => { await hacer(); alCerrar() }}>{si}</Boton><Boton tipo="texto" onClick={alCerrar}>Mejor no</Boton></div>
 </Hoja>
-export const Fallo = ({ error, recargar }: { error: string; recargar: () => void }) => <div className="vacio" role="alert"><Cuadro pose="yoga" /><h2>No pudimos cargar esto</h2><p>{error}</p><Boton onClick={recargar}>Probar de nuevo</Boton></div>
+export const Fallo = ({ error, recargar, children }: { error: string; recargar: () => void; children?: ReactNode }) => <div className="vacio" role="alert"><Cuadro pose="yoga" /><h2>No pudimos cargar esto</h2><p>{error}</p><Boton onClick={recargar}>Probar de nuevo</Boton>{children}</div>
 export const Esperando = ({ texto = 'Entrando en calor…' }: { texto?: string }) => <div className="vacio esperando"><Figura pose="correr" /><p>{texto}</p></div>
 export const Vacio = ({ pose, titulo, children }: { pose: string; titulo: string; children?: ReactNode }) => <div className="vacio"><Figura pose={pose} /><h2>{titulo}</h2>{children}</div>
 export const Marca = () => <span className="marca">{MARCA.nombre}</span>

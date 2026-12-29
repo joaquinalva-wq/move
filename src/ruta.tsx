@@ -8,6 +8,9 @@ export const BASE = import.meta.env.BASE_URL.replace(/\/+$/, '')
  *  encuentra la página y muestra la vista previa en cualquier alojamiento. */
 export const enlace = (consulta: string) => `${location.origin}${BASE}/?${consulta}`
 
+/** Con qué problema volvió Google, si volvió con uno. */
+export let errorGoogle = ''
+
 /** Traduce la dirección compartida (?i= grupo o competencia, ?p= actividad, ?plan= plan, ?ir= pantalla, como inicio o mensajes/ID, ?de= quién lo recomendó) a la pantalla que corresponde. */
 function traducir() {
   const c = new URLSearchParams(location.search)
@@ -15,12 +18,15 @@ function traducir() {
   const codigo = (c.get(clase) ?? '').replace(/[^\w-]/g, '')
   const pantalla = c.get('ir')?.match(/^[\w-]+(\/[\w-]+)?$/)?.[0]
   for (const k of ['i', 'p', 'plan', 'ir']) c.delete(k)
+  // Google (o el servidor de ingreso) puede volver con un problema en vez de con la cuenta: se guarda para decirlo y sale de la dirección.
+  const h = new URLSearchParams(location.hash.slice(1)), mal = [c, h].find(x => x.has('error'))
+  if (mal) { errorGoogle = [mal.get('error'), mal.get('error_code')].filter(Boolean).join(' '); for (const k of ['error', 'error_code', 'error_description', 'error_uri', 'sb']) c.delete(k) }
   // Quién recomendó MOVE: se recuerda hasta crear el usuario y sale de la dirección.
   const de = c.get('de')?.match(/^\w{4,12}$/)?.[0]; c.delete('de')
   if (de) try { localStorage.setItem('move.de', de) } catch { /* navegación privada */ }
   const resto = c.toString() // lo que vuelve de Google (?code=) tiene que llegar entero
   const a = codigo ? `/${clase}/${codigo}` : pantalla ? `/${pantalla}` : null
-  if (a || de) history.replaceState(null, '', BASE + (a ?? '/') + (resto && '?' + resto) + location.hash)
+  if (a || de || mal) history.replaceState(null, '', BASE + (a ?? '/') + (resto && '?' + resto) + (mal ? '' : location.hash))
 }
 traducir()
 

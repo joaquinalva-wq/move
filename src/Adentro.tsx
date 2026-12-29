@@ -6,7 +6,7 @@ import type { Premio } from './premios'
 import { useEnvioPendientes } from './pendientes'
 import { MiAtleta } from './Figura'
 import { A, ir, useRuta } from './ruta'
-import { Esperando, Fallo, guardado, Marca, usarUnidad } from './comunes'
+import { Boton, Esperando, Fallo, guardado, Marca, usarUnidad } from './comunes'
 import { Celebracion } from './pantallas/Celebracion'
 import { CrearPerfil, Ingresar } from './pantallas/Ingresar'
 import Inicio from './pantallas/Inicio'
@@ -77,6 +77,7 @@ export default function Adentro() {
   }, [])
   if (error) return <main className="solo"><Fallo error={error} recargar={() => location.reload()} /></main>
   if (id === undefined) return <Esperando />
+  if (id) guardado.poner('codigo', null) // ya entró: el código pedido no hace falta
   if (!id) { guardado.poner('dentro', null); return <Afuera camino={camino} /> }
   return <ConSesion key={id} />
 }
@@ -100,7 +101,7 @@ function ConSesion() {
   }, [listo])
   // Si la conexión falló al abrir, se reintenta solo cuando vuelve.
   useEffect(() => { if (!error || yo) return; addEventListener('online', recargar); return () => removeEventListener('online', recargar) }, [error, yo])
-  if (error && !yo) return <main className="solo"><Fallo error={error} recargar={recargar} /></main>
+  if (error && !yo) return <main className="solo"><Fallo error={error} recargar={recargar}>{!MODO_PRUEBA && <Boton tipo="texto" hacer={async () => (await motorDatos()).salir()}>Entrar de nuevo</Boton>}</Fallo></main>
   if (yo === undefined) return <Esperando texto={MODO_PRUEBA ? 'Preparando tu espacio de prueba…' : undefined} />
   if (!yo) return <CrearPerfil />
   usarUnidad(yo.unidad)

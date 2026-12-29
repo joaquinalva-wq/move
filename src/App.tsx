@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { actual, ir, useRuta } from './ruta'
 import { Avisos, Esperando, guardado } from './comunes'
 import { esApp } from './instalacion'
+import { pedidoVigente } from './ingreso'
 import { Landing } from './pantallas/Landing'
 
 // La página de entrada no carga nada del sistema: abre rápido con datos móviles.
@@ -12,8 +13,8 @@ const Metodo = lazy(() => import('./pantallas/Metodo'))
 const Salud = lazy(() => import('./pantallas/Salud'))
 const Ideas = lazy(() => import('./pantallas/Ideas'))
 
-// Quien ya entró en este dispositivo, o abre desde el ícono, no pasa por la presentación.
-if (actual().split('?')[0] === '/' && (guardado.leer('dentro') || esApp())) ir('/inicio', true)
+// Quien ya entró en este dispositivo, abre desde el ícono o fue a buscar su código al mail no pasa por la presentación.
+if (actual().split('?')[0] === '/' && (guardado.leer('dentro') || esApp() || pedidoVigente(guardado.leer('codigo')))) ir('/inicio', true)
 
 export function App() {
   const { camino } = useRuta()
