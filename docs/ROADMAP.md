@@ -7,7 +7,7 @@
 - [x] Actualización de la base 0012 (pasos, recomendar y muro de alimentación) y 0013 (muro de grupo, aliento, deportes y calorías por mes y año): instaladas por el dueño el 27 de diciembre de 2026.
 - [x] Actualización de la base 0014 (metas del mes y del año con fecha propia): instalada por el dueño el 27 de diciembre de 2026.
 - [x] Actualización de la base 0015 (hábitos y pomodoros): instalada, comprobado el 28 de diciembre de 2026.
-- [ ] Actualización de la base 0016 (personas a cargo, bienvenida, planes que se repiten, desafío entre grupos, hábitos de a dos y ropa nueva del atleta): lista para pegar.
+- [x] Actualización de la base 0016 (personas a cargo, bienvenida, planes que se repiten, desafío entre grupos, hábitos de a dos y ropa nueva del atleta): instalada, comprobado el 29 de diciembre de 2026.
 - [x] El código por mail le llega a alguien que nunca entró, aunque Gmail lo manda a Spam. La pantalla lo avisa ([qué revisar](PUESTA_EN_MARCHA.md#si-a-alguien-no-le-llega-el-código)).
 - [ ] Que no caiga en Spam: mandar los mails desde un dominio propio.
 - [x] Script de Google vuelto a pegar, con el permiso de Drive (parte H): el dueño lo confirmó el 26 de diciembre de 2026.
