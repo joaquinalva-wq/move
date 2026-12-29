@@ -48,7 +48,7 @@ Si cambia una migración, la base de prueba se rearma sola y se pierden sus dato
 | `src/frases.json` | 24 frases textuales de deportistas argentinos, con medio y enlace. Las usan el inicio y el aviso |
 | `src/comunidad.ts` | Mensajes sin leer, planes próximos, desafío y lo que llegó del reloj, en una sola consulta |
 | `src/reloj.ts` | Lee archivos FIT, TCX, GPX y ZIP en el dispositivo |
-| `src/conector.ts` | Completa `apps-script/garmin.gs` con la dirección y el código de cada persona |
+| `src/conector.ts` | Completa `apps-script/garmin.gs` con la dirección de la base y, para una copia propia, el código de la persona |
 | `src/ropas.ts` | Ropas, pieles, tintes, accesorios, fondos, etapas del dibujo y qué se ve bien sobre cada fondo |
 | `src/premios.tsx` | Lo que se desbloquea: cómo se gana, cuánto falta y qué está más cerca |
 | `src/entrenar.ts`, `src/carrera.ts`, `src/semanas.ts` | Ejercicios, rutinas y planes para correr, con sus fuentes. Lo que la persona anota queda en el dispositivo |
@@ -56,7 +56,7 @@ Si cambia una migración, la base de prueba se rearma sola y se pierden sus dato
 | `src/tarjeta.ts` | Imagen para compartir |
 | `src/avisos.ts`, `src/instalacion.ts` | Avisos al celular y fijar en el inicio |
 | `.github/workflows/publicar.yml` | Pruebas y publicación automática |
-| `apps-script/` | `recordatorio.gs`: avisos al celular, recordatorio por mail y copia de respaldo (corre en la casilla de MOVE). `garmin.gs` es el conector que cada persona copia desde la app |
+| `apps-script/` | `recordatorio.gs`: avisos al celular, recordatorio por mail y copia de respaldo (corre en la casilla de MOVE). `garmin.gs` es el conector: una página que publica el dueño y corre en la cuenta de Google de cada persona, o una copia propia |
 | `tests/` | Pruebas contra un Postgres real en memoria |
 
 ## Rutas
@@ -108,7 +108,11 @@ Una vez por día, el mismo script pide `respaldo` y guarda `move-AAAA-MM-DD.json
 Dos caminos que terminan en las mismas reglas:
 
 - **Archivo, para cualquiera.** `src/reloj.ts` lo lee en el dispositivo y completa la pantalla de carga; la persona confirma. El archivo no se sube.
-- **Garmin automático, opcional, para quien lo conecte.** En `/garmin`, `conectar_reloj` crea un código de 64 caracteres y la app entrega un programa ya completo. La persona lo pega en su cuenta de Google con su clave de Garmin, que MOVE nunca recibe. Cada hora, el programa cambia la clave por un pase de 24 horas, pide lo nuevo y llama a `reloj` con el código. La primera vez pide desde la inscripción; después, desde una semana antes de la última vez que salió bien. Solo cuenta como señal si Garmin contestó, así la app avisa cuando vence la clave.
+- **Garmin automático, opcional, para quien lo conecte.** En `/garmin`, `conectar_reloj` crea un código de 64 caracteres y la app entrega un programa ya completo. Hay dos maneras de ponerlo a andar, con el mismo `garmin.gs`:
+  - **Desde el celular.** El dueño lo publica una vez como aplicación web que se ejecuta como quien la abre, y su dirección va en `garmin`, en `src/marca.ts`. `/garmin` la abre con el código de la persona; ella pega ahí su clave. `vincular` la prueba con Garmin y con MOVE antes de guardarla en las propiedades de usuario y crear el disparador, las dos cosas en la cuenta de Google de esa persona. Un enlace viejo no pisa una conexión que anda.
+  - **Con una copia propia.** La persona lo pega en su Apps Script. Es el único camino mientras `garmin` esté vacío.
+
+  En ninguna de las dos MOVE recibe la clave. Cada hora, el programa cambia la clave por un pase de 24 horas, pide lo nuevo y llama a `reloj` con el código. La primera vez pide desde la inscripción; después, desde una semana antes de la última vez que salió bien. Solo cuenta como señal si Garmin contestó, así la app avisa cuando vence la clave.
 
 `app.importar` descarta lo anterior a la inscripción, lo ya traído (`app.externas`) y lo que la persona ya cargó a mano, traduce el tipo (`app.tipos_reloj`) y pasa por `app.insertar_actividad` y `app.recalcular`. Al desconectar se borra el código y el programa se apaga solo en su próxima pasada.
 

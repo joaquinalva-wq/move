@@ -148,7 +148,7 @@ Si tampoco está ahí, mirá quién figura como remitente en un mail que sí hay
      - `Email address not authorized`: el SMTP propio no quedó guardado. Punto 2.
      - `535` o `Username and Password not accepted`: la contraseña de aplicación ya no sirve. Pasa si se cambió la clave de la casilla. Creá otra (parte A) y pegala en el punto 2.
      - `rate limit`: se llegó al tope por hora. Punto 5.
-   - Si la persona manda una captura, el **Detalle** que figura debajo del error dice lo mismo: `429 over_email_send_rate_limit` es el tope por hora, `500` es que Gmail no aceptó el envío, `403 otp_expired` es un código viejo o mal escrito, `sin respuesta` es la conexión de esa persona.
+     - Si la persona manda una captura, el **Detalle** que figura debajo del error dice lo mismo: `429 over_email_send_rate_limit` es el tope por hora, `500` es que Gmail no aceptó el envío, `403 otp_expired` es un código viejo o mal escrito, `sin respuesta` es la conexión de esa persona.
   2. Si no hay ningún error, el mail salió: buscalo en **Spam** y en **Promociones**, y en **Enviados** de la casilla de MOVE.
   3. Si llega un enlace en vez de un código, falta la plantilla **Confirm sign up**, que es la del primer ingreso. Punto 3.
 
@@ -261,9 +261,24 @@ Un mensaje posible:
 
 ## K. Garmin, para quien tenga uno
 
-Es opcional. **Vos no tenés que configurar nada ni tener un Garmin:** alcanza con pegar la `actualizar-0007.sql` (parte C). El tutorial está dentro de MOVE, en el Inicio y en el menú, **Vincular reloj**, y también desde **Cargar**.
+Es opcional. El tutorial está dentro de MOVE, en el Inicio y en el menú, **Vincular reloj**, y también desde **Cargar**. Hace falta la `actualizar-0007.sql` (parte C). No necesitás tener un Garmin.
 
-Cada persona lo hace una vez, en una computadora: copia su conector, lo pega en Google Apps Script con su propia cuenta, crea una clave gratis en Garmin y lo ejecuta. La pantalla cambia sola cuando llega la primera señal.
+### Para que todos lo conecten desde el celular
+
+Lo hacés vos una sola vez, en la computadora. Después, cada persona lo conecta desde el celular en dos pasos: crea su clave en Garmin y la pega. Mientras no lo hagas, cada una necesita una computadora.
+
+1. En MOVE, con tu cuenta administradora: **Vincular reloj > Para quien administra > Copiar el programa**.
+2. En una ventana privada, entrá solo con la cuenta de Google de MOVE y abrí <https://script.new>. Borrá lo que trae, pegá, poné **MOVE** como nombre del proyecto y guardá.
+3. **Compartir** > en acceso general, **Cualquier persona con el enlace** y **Lector**. Sin esto conecta, pero después no se actualiza solo. No agregues editores.
+4. **Implementar > Nueva implementación > Aplicación web**. En **Ejecutar como**, **Usuario que accede a la aplicación web**. En **Quién tiene acceso**, **Cualquier usuario con cuenta de Google**. Tocá **Implementar** y copiá la dirección que termina en `/exec`.
+5. Abrí esa dirección y autorizá: **Configuración avanzada > Ir a MOVE**, con todas las casillas marcadas. Tiene que decir **Entrá desde MOVE**.
+6. Pasale la dirección al asistente: va en `garmin`, en `src/marca.ts`, y al publicar aparece el camino corto.
+
+Google avisa que no verificó la aplicación. Es normal en un programa propio, y admite unas 100 personas. Para más hace falta la verificación de Google o el acceso de Garmin de más abajo.
+
+Si el programa cambia: pegá el nuevo en el mismo proyecto y usá **Implementar > Administrar implementaciones > Editar > Nueva versión**. Así la dirección no cambia.
+
+### Cómo anda
 
 - **Qué suma:** deporte, día, tiempo e intensidad de cada actividad de más de cinco minutos, **desde el día que se inscribió**. Mira cada hora. Si ya la había cargado a mano, no se repite.
 - **Qué no ve MOVE:** la clave de Garmin, el recorrido ni las pulsaciones.

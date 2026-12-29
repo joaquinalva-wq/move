@@ -12,6 +12,7 @@
 - [ ] Que no caiga en Spam: mandar los mails desde un dominio propio.
 - [x] Script de Google vuelto a pegar, con el permiso de Drive (parte H): el dueño lo confirmó el 26 de diciembre de 2026.
 - [ ] Confirmar los avisos en un Android y en un iPhone reales.
+- [ ] Publicar el conector de Garmin (parte K, una sola vez) y poner su dirección en `src/marca.ts`: hasta entonces hace falta una computadora.
 - [ ] Que alguien con Garmin lo conecte (parte K): se probó con respuestas simuladas, falta con una clave real.
 - [x] Completar el mail de contacto.
 - [x] Copia de respaldo diaria en el Drive de MOVE.
@@ -22,7 +23,7 @@
 - [x] **Ligas semanales:** grupos chicos de ritmo parecido, que se rearman cada lunes.
 - [x] **Planes:** calendario compartido con zona, para hacer deporte juntos.
 - [x] **Mensajes** de aliento, **desafío de la semana** y **tarjetas para compartir**.
-- [ ] **Garmin en un toque**, sin computadora ni clave: pedir a Garmin el acceso Starter (gratis, hasta 1.000 personas). Si lo aprueban, hace falta una función que reciba sus avisos.
+- [ ] **Garmin en un toque**, sin clave: pedir a Garmin el acceso Starter (gratis, hasta 1.000 personas). Si lo aprueban, hace falta una función que reciba sus avisos.
 - [x] Avisos al celular de mensajes, de quien se suma a un plan y una hora antes de empezar.
 - [x] **Tu plan de 4 semanas**, **récords propios**, destacados del grupo y **resumen del mes**.
 - [x] **Desbloqueos** para el atleta, con aviso, y un dibujo que mejora con cada nivel.

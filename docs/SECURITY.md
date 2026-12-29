@@ -25,7 +25,7 @@
 | Espiar un grupo privado con un desafío | No aparece como rival para gente de afuera. Se lo desafía solo con el enlace, y del rival se ve el total por persona, nunca quién hizo cuánto |
 | Llenarse de premios con cuentas propias | Recomendar da estrellas y ropa, nunca calorías ni puestos. Cada cuenta cuenta una vez y hace falta un mail real |
 | Datos del reloj | El archivo se lee en el dispositivo y no se sube. De Garmin viajan identificador, tipo, fecha, duración, velocidad, vatios e intensidad (suave, media o fuerte); nunca recorrido ni pulsaciones |
-| Cargar actividades a nombre de otro | `reloj` exige el código personal de 64 caracteres y solo carga en la cuenta que lo creó. En la base está su huella SHA-256. Se anula al desconectar o al copiar un conector nuevo |
+| Cargar actividades a nombre de otro | `reloj` exige el código personal de 64 caracteres y solo carga en la cuenta que lo creó. En la base está su huella SHA-256. Se anula al desconectar o al pedir uno nuevo. En el camino del celular va en la dirección que se abre en Google: quien lo consiguiera solo podría sumar actividades a esa cuenta, no leer nada |
 | Repositorio público | No contiene claves ni datos de personas. La seguridad está en la base, no en esconder el código |
 
 `tests/privacidad.test.ts` comprueba permisos, privacidad y administración con los roles reales.
@@ -39,7 +39,7 @@
 | Clave `secret` / `service_role` | **Sí** | No se usa. No copiarla |
 | Contraseña de aplicación de Gmail | **Sí** | Supabase, SMTP |
 | Client secret de Google | **Sí** | Supabase, proveedor Google |
-| Clave personal de Garmin | **Sí** | En la cuenta de Google de cada persona, dentro de su conector. MOVE no la recibe. Vence sola |
+| Clave personal de Garmin | **Sí** | En la cuenta de Google de cada persona, en las propiedades de usuario del conector o en su copia propia. MOVE no la recibe. En la página compartida, el dueño del conector no ve lo guardado por otras personas, pero sí decide qué hace el programa: por eso solo lo edita la casilla de MOVE, con verificación en dos pasos. Vence sola |
 | Código personal del conector | **Sí** | En el mismo programa. Solo permite sumar actividades a esa cuenta |
 | Clave del script y clave privada de los avisos | **Sí** | Propiedades del script. La primera también permite bajar la copia de respaldo, con los mails de todos |
 | Copias de respaldo | **Sí** | Carpeta privada en el Drive de MOVE. No compartirla ni subirla a GitHub |

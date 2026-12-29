@@ -85,21 +85,23 @@ test('la web y la base coinciden en deportes, distancia del reloj y ropa', async
 })
 
 /** Corre el conector real, como en Google, con Garmin y MOVE simulados. mover: qué contesta MOVE a cada lista. */
-function garmin(o: { paginas?: any[][]; codigo?: number; clave?: string; mover?: (l: any[]) => Promise<any> | any; memoria?: Record<string, string> } = {}) {
+function garmin(o: { paginas?: any[][]; codigo?: number; clave?: string; mover?: (l: any[]) => Promise<any> | any; memoria?: Record<string, string>; compartido?: boolean; sinPermiso?: boolean } = {}) {
   const pedidos: any[] = [], registro: string[] = [], caja: Record<string, string> = {}, props = o.memoria ?? {}; let relojes: string[] = ['viejo']
   const da = (c: number, x: any) => ({ getResponseCode: () => c, getContentText: () => JSON.stringify(x) })
   const g: any = { Math, JSON, String, Date, Error, console: { log: (t: string) => registro.push(t) }, Session: { getScriptTimeZone: () => 'America/Argentina/Buenos_Aires' },
     Utilities: { formatDate: (d: Date, z: string) => d.toLocaleDateString('sv', { timeZone: z }) },
-    PropertiesService: { getScriptProperties: () => ({ getProperty: (k: string) => props[k] ?? null, setProperty: (k: string, v: string) => { props[k] = v } }) },
-    CacheService: { getScriptCache: () => ({ get: (k: string) => caja[k] ?? null, put: (k: string, v: string) => { caja[k] = v }, remove: (k: string) => { delete caja[k] } }) },
-    ScriptApp: { getProjectTriggers: () => [...relojes], deleteTrigger: (t: string) => { relojes = relojes.filter(x => x !== t) }, newTrigger: (n: string) => ({ timeBased: () => ({ everyHours: () => ({ create: () => relojes.push(n) }) }) }) },
+    PropertiesService: { getUserProperties: () => ({ getProperty: (k: string) => props[k] ?? null, setProperty: (k: string, v: string) => { props[k] = v }, setProperties: (x: object) => { Object.assign(props, x) }, deleteProperty: (k: string) => { delete props[k] } }) },
+    LockService: { getUserLock: () => ({ tryLock: () => true, releaseLock: () => {} }) },
+    HtmlService: { createHtmlOutput: (t: string) => { const h = { t, setTitle: () => h, addMetaTag: () => h }; return h } },
+    CacheService: { getUserCache: () => ({ get: (k: string) => caja[k] ?? null, put: (k: string, v: string) => { caja[k] = v }, remove: (k: string) => { delete caja[k] } }) },
+    ScriptApp: { AuthMode: { FULL: 'FULL' }, AuthorizationStatus: { REQUIRED: 'REQUIRED' }, getAuthorizationInfo: () => ({ getAuthorizationStatus: () => o.sinPermiso ? 'REQUIRED' : 'NOT_REQUIRED', getAuthorizationUrl: () => 'https://accounts.google.com/permiso' }), getProjectTriggers: () => [...relojes], deleteTrigger: (t: string) => { relojes = relojes.filter(x => x !== t) }, newTrigger: (n: string) => ({ timeBased: () => ({ everyHours: () => ({ create: () => relojes.push(n) }) }) }) },
     UrlFetchApp: { fetch: (url: string, x: any) => { pedidos.push({ url, ...x })
       if (url.endsWith('/token')) return da(o.codigo ?? 200, { access_token: 'pase' })
       if (url.includes('garmin.com')) return da(200, o.paginas?.[Number(new URL(url).searchParams.get('start')) / 50] ?? [])
       const l = JSON.parse(x.payload).p_actividades, r = o.mover?.(l) ?? { cargadas: l?.length ?? 0, salteadas: 0, desde: '2026-11-01' }
       return r.message ? da(400, r) : da(200, r) } } }
-  const armado = armarConector(readFileSync(new URL('../apps-script/garmin.gs', import.meta.url), 'utf8'), 'https://x.supabase.co', 'publica', 'c'.repeat(64))
-  vm.runInNewContext(armado.replace("CLAVE_GARMIN = ''", `CLAVE_GARMIN = '${o.clave ?? ' clave-de-prueba '}'`), g)
+  const armado = armarConector(readFileSync(new URL('../apps-script/garmin.gs', import.meta.url), 'utf8'), 'https://x.supabase.co', 'publica', o.compartido ? '' : 'c'.repeat(64))
+  vm.runInNewContext(armado.replace("CLAVE_GARMIN = ''", `CLAVE_GARMIN = '${o.compartido ? '' : o.clave ?? ' clave-de-prueba '}'`), g)
   return { g, pedidos, registro, props, relojes: () => relojes, mandado: () => pedidos.filter(p => p.url.endsWith('/rpc/reloj')).flatMap(p => JSON.parse(p.payload).p_actividades ?? []) }
 }
 const CORRIDA = { activityId: 9001, activityName: 'Vuelta con Ana', activityType: { typeKey: 'running' }, startTimeLocal: '2026-12-20 09:00:00', duration: 1800.5, averageSpeed: 2.8, averageHR: 150, vigorousIntensityMinutes: 20, moderateIntensityMinutes: 8, startLatitude: -34 }
@@ -148,6 +150,40 @@ test('Garmin: cada problema se explica, y al desconectarse se apaga solo', () =>
   const a = garmin({ mover: () => ({ message: 'Este conector ya no está conectado a MOVE.' }) })
   assert.throws(() => a.g.traer(), /se apagó solo/); assert.deepEqual(a.relojes(), [])
   assert.throws(() => armarConector('otra cosa', 'u', 'p', 'c'), /conector/)
+})
+
+test('Garmin desde el celular: la clave se prueba antes de guardarla, queda en la cuenta de cada persona y suma sola', () => {
+  const uno = 'a'.repeat(64), dos = 'b'.repeat(64), memoria: Record<string, string> = {}
+  const a = garmin({ compartido: true, memoria, paginas: [[CORRIDA]] })
+  assert.equal(a.g.vincular(' clave-de-\nana-123 ', uno).cargadas, 1)
+  assert.deepEqual([memoria.CLAVE, memoria.CODIGO, a.relojes()], ['clave-de-ana-123', uno, ['traer']])
+  assert.ok(a.pedidos.filter(p => p.url.endsWith('/rpc/reloj')).every(p => JSON.parse(p.payload).p_codigo === uno))
+  assert.ok(!JSON.stringify(a.pedidos.filter(p => p.url.includes('supabase'))).includes('clave-de-ana'), 'a MOVE no llega la clave')
+  // A la hora, sin nadie delante, sigue con lo guardado.
+  const h = garmin({ compartido: true, memoria, paginas: [[CORRIDA]] }); h.g.traer()
+  assert.equal(h.pedidos.find(p => p.url.endsWith('/token')).headers.Authorization, 'ApiKey clave-de-ana-123'); assert.equal(h.mandado().length, 1)
+  // Un intento que sale mal lo explica y no toca la conexión que andaba.
+  const igual = (x: ReturnType<typeof garmin>) => assert.deepEqual([memoria.CLAVE, memoria.CODIGO, x.relojes()], ['clave-de-ana-123', uno, ['viejo']])
+  for (const [o, clave, codigo, dice] of [
+    [{ codigo: 401 }, 'otra-clave-123', dos, /Copiala entera y probá de nuevo/], [{ codigo: 503 }, 'otra-clave-123', dos, /Esperá unos minutos/],
+    [{ mover: () => ({ message: 'Este conector ya no está conectado a MOVE.' }) }, 'otra-clave-123', dos, /enlace ya no sirve/],
+    [{}, '  ', dos, /Pegá la clave/], [{}, 'otra-clave-123', 'x', /incompleto/]] as const) { const x = garmin({ compartido: true, memoria, ...o }); assert.match(x.g.vincular(clave, codigo).error, dice); igual(x) }
+  // Una clave nueva reemplaza a la anterior, sin usar el pase viejo.
+  const n = garmin({ compartido: true, memoria }); n.g.traer(); n.g.vincular('clave-nueva-456', dos)
+  assert.equal(n.pedidos.filter(p => p.url.endsWith('/token')).at(-1).headers.Authorization, 'ApiKey clave-nueva-456'); assert.equal(memoria.CODIGO, dos)
+  // Al desconectarse desde MOVE se apaga y se olvida la clave.
+  const f = garmin({ compartido: true, memoria, mover: () => ({ message: 'Este conector ya no está conectado a MOVE.' }) })
+  assert.throws(() => f.g.traer(), /se apagó solo/); assert.deepEqual([memoria, f.relojes()], [{}, []])
+})
+
+test('Garmin desde el celular: la página muestra lo que corresponde y no deja colar nada en la dirección', () => {
+  const ver = (codigo?: string, o = {}) => garmin({ compartido: true, ...o }).g.doGet({ parameter: codigo ? { codigo } : {} }).t as string, c = 'a'.repeat(64)
+  assert.match(ver(c), /Pegá tu clave de Garmin/); assert.ok(ver(c).includes(c))
+  assert.match(ver(), /Entrá desde MOVE/); assert.match(ver(undefined, { memoria: { CODIGO: c } }), /está conectado/)
+  assert.match(ver(c, { sinPermiso: true }), /accounts\.google\.com\/permiso/)
+  const malo = '"><script>alert(1)</script>'; assert.ok(!ver(malo).includes('alert(1)'))
+  const guion = readFileSync(new URL('../apps-script/garmin.gs', import.meta.url), 'utf8')
+  assert.ok(!/getScript(Properties|Cache)/.test(guion), 'nada se guarda en un lugar común a todas las personas')
 })
 
 test('Garmin: lo que manda el conector, la base lo entiende', async () => {
