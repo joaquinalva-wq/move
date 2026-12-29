@@ -79,7 +79,7 @@ function Marcador({ d, grupo }: { d: Conjunto; grupo: string }) {
     <p className="nota">Se compara el promedio por persona, así un equipo con más gente no tiene ventaja. No hay premio por salir primero: es para darse un empujón.</p>
     {abre && <Hoja titulo="Elegí tu equipo" alCerrar={() => setAbre(false)}><Elegir clase="como-fue" etiqueta="Equipo" valor={va} cambiar={setVa} opciones={[...l].sort((a, b) => a.orden - b.orden).map(e => ({ id: e.id, nombre: e.nombre, ayuda: plural(e.personas, 'persona', 'personas') }))} />
       <p>Lo que ya sumaste en el período se va con vos.</p>
-      <Boton className="b-grande" disabled={!va || va === mio?.id} hacer={async () => { await hacer('elegir_equipo', { p_grupo: grupo, p_usuario: d.integrantes!.find(x => x.soy_yo)!.id, p_equipo: va }); setAbre(false); avisar(`Ya estás en ${l.find(e => e.id === va)!.nombre}`) }}>Pasarme a este equipo</Boton></Hoja>}
+      <Boton className="b-grande" falta={!va ? 'Elegí un equipo.' : va === mio?.id && 'Ya estás en ese equipo.'} hacer={async () => { await hacer('elegir_equipo', { p_grupo: grupo, p_usuario: d.integrantes!.find(x => x.soy_yo)!.id, p_equipo: va }); setAbre(false); avisar(`Ya estás en ${l.find(e => e.id === va)!.nombre}`) }}>Pasarme a este equipo</Boton></Hoja>}
   </section>
 }
 

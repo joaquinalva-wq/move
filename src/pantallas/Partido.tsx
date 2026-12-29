@@ -24,6 +24,6 @@ function Sumarse({ p, d, codigo }: { p: any; d: Catalogo['deportes'][number]; co
     <h1>{quien} dice que hicieron {d.nombre.toLowerCase()}</h1><p>{cuando(p.fecha, new Date().toLocaleDateString('sv'))}. Revisá lo tuyo y sumalo. Cuando {quien} confirme, queda como hecho juntos.</p>
     <Elegir etiqueta="Minutos" clase="chicos" valor={m} cambiar={setMin} opciones={[...new Set([15, 30, 45, 60, 90, p.minutos])].sort((a, b) => a - b).map(x => ({ id: x, nombre: x + '′' }))} />
     <Intensidad d={d} min={m} i={i} />
-    <Boton tipo="xp" className="b-grande" disabled={!i.listo} hacer={async () => { const r = await hacer('sumarse_partido', { p_codigo: codigo, ...i.pedido, p_minutos: m, p_clave: clave.current }); ir('/inicio', true); celebrar(r) }}>{UN === 'kcal' && i.met ? <>Sumar <b className="ancha">{fmt(kcalDe(i.met, m))}</b> kcal</> : 'Sumar'}</Boton>
+    <Boton tipo="xp" className="b-grande" falta={!i.listo && 'Falta completar el dato de la intensidad.'} hacer={async () => { const r = await hacer('sumarse_partido', { p_codigo: codigo, ...i.pedido, p_minutos: m, p_clave: clave.current }); ir('/inicio', true); celebrar(r) }}>{UN === 'kcal' && i.met ? <>Sumar <b className="ancha">{fmt(kcalDe(i.met, m))}</b> kcal</> : 'Sumar'}</Boton>
   </div>
 }

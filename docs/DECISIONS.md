@@ -111,3 +111,5 @@
 | 107 | Los hábitos ganan fondos propios | Pedido del dueño: algo distinto de lo que dan las calorías |
 | 108 | El reloj sale de Ajustes y va al menú | Pedido del dueño: se lo preguntaron varias veces |
 | 109 | Accesos directos en el inicio y marcador más bajo en el celular | Pedido del dueño: la gente casi no desplaza. Los accesos asoman en la primera pantalla, con Hábitos primero |
+| 110 | Ningún botón gris sin explicación: se puede tocar y dice qué falta. Al crear un grupo, "competencia" ya viene elegido | El dueño creyó que crear grupos estaba bloqueado: faltaba elegir el modo y nada lo decía |
+| 111 | Quien entra a un grupo se ve enseguida, aunque no haya cargado nada. Los integrantes los ven todos, no solo quien lo creó | La lista salía del ranking, que oculta los ceros: agregar a alguien parecía no haber andado |

@@ -131,7 +131,7 @@ function Formulario({ d, dia: pedido, antes }: { d: Catalogo['deportes'][number]
     <div className="plan-publicar"><p>{diaLargo(dia, hoy)} a las {hora(h || '--:--')}{zona.trim() && `, ${zona.trim()}`}.{UN === 'kcal' && <> Al hacerlo sumás unas <b className="ancha-chica">{fmt(kcalDe(opcionesDe(d).find(o => o.defecto)!.met, min))} kcal</b>.</>}</p>
       {zona.trim().length < 2 && <p>Falta la zona. <button type="button" className="enlace" onClick={() => document.getElementById('zona')?.focus()}>Completarla</button></p>}
       {tarde && h && <p className="mal-texto" role="alert">Esa hora ya pasó. Elegí una más adelante.</p>}
-      <Boton type="submit" tipo="xp" className="b-grande" disabled={!h || tarde || zona.trim().length < 2} hacer={async () => {
+      <Boton type="submit" tipo="xp" className="b-grande" falta={!h ? 'Elegí la hora.' : tarde ? 'Esa hora ya pasó. Elegí una más adelante.' : zona.trim().length < 2 && 'Falta la zona: un barrio, una plaza o un club.'} hacer={async () => {
         const p = await hacer<Plan>('crear_plan', { p_deporte: d.id, p_fecha: dia, p_hora: h.slice(0, 5), p_minutos: min, p_zona: zona, p_nota: nota, p_cupo: cupo || null, p_alcance: alcance })
         guardado.poner('zona', zona.trim()); ir('/plan/' + p.id, true); avisar('Ya está en el calendario. Invitá a alguien.')
       }}>Ponerlo en el calendario</Boton></div>

@@ -77,11 +77,11 @@ function Pesos({ e }: { e: Ejercicio }) {
   const rango = p && (p.de === p.a ? `${kilos(p.a)} kg` : `${kilos(p.de)} a ${kilos(p.a)} kg`)
   return <>
     <p>Cuando te salgan {REPES.hasta + REPES.sobra} en vez de {REPES.hasta}, el peso ya quedó liviano: subilo entre 2 y 10 %, y volvé a empezar desde {REPES.desde}.</p>
-    <form className="pesos" onSubmit={x => { x.preventDefault(); if (!ok) return; guardar({ ...todos, [e.id]: [{ kg: k, veces: v, dia: hoyLocal() }, ...mios].slice(0, 12) }); setVeces('') }}>
+    <form className="pesos" onSubmit={x => { x.preventDefault(); if (!ok) return avisar(k > 0 && k <= 500 ? 'Poné cuántas repeticiones hiciste, entre 1 y 100.' : 'Poné el peso en kilos, entre 1 y 500.', { mal: true }); guardar({ ...todos, [e.id]: [{ kg: k, veces: v, dia: hoyLocal() }, ...mios].slice(0, 12) }); setVeces('') }}>
       <h3>Tu última serie</h3>
       <div className="fila"><label className="campo"><span>Peso total, en kg</span><input inputMode="decimal" value={kg} onChange={x => setKg(x.target.value)} placeholder="20" /></label>
         <label className="campo"><span>Repeticiones</span><input inputMode="numeric" value={veces} onChange={x => setVeces(x.target.value)} placeholder="12" /></label></div>
-      <button className="b" disabled={!ok}>Decime qué sigue</button>
+      <button className="b">Decime qué sigue</button>
       {p && <p className={'que-sigue ' + p.que} role="status">{p.que === 'subir' && <TrendingUp />}<span><b>{p.que === 'subir' ? `La próxima, probá con ${rango}` : p.que === 'bajar' ? `La próxima, bajá a ${rango}` : `Quedate en ${rango}`}</b>
         {p.que === 'subir' ? `Hiciste ${u.veces} con ${kilos(u.kg)}. Si no hay ese peso exacto, usá el que sigue y arrancá con menos repeticiones.` : p.que === 'bajar' ? `Con ${kilos(u.kg)} te salieron ${u.veces}. Con un poco menos vas a poder cuidar la técnica.` : `Hiciste ${u.veces}. Sumá de a una hasta que te salgan ${REPES.hasta + REPES.sobra}.`}</span></p>}
     </form>
@@ -168,5 +168,5 @@ function Arrancar({ c, otro, listo }: { c: Carrera; otro?: string | null; listo:
     <Elegir etiqueta="Cuándo empezás" clase="chicos" valor={cuando} cambiar={setCuando} opciones={[{ id: 'este', nombre: 'Esta semana' }, { id: 'otro', nombre: 'El lunes' }, ...(c.carrera ? [{ id: 'carrera' as const, nombre: 'Tengo carrera' }] : [])]} />
     {cuando === 'carrera' && <><label className="campo"><span>¿Qué día es la carrera?</span><input type="date" min={hoy} value={dia} onChange={e => setDia(e.target.value)} /></label>
       {l && <p role="status">{l.alcanza ? `Empezás el ${fecha(l.inicio, { weekday: 'long', day: 'numeric', month: 'long' })}.` : `Quedan ${plural(l.hay, 'semana', 'semanas')} y este plan lleva ${c.semanas.length}. Elegí una carrera más adelante o una distancia más corta.`}</p>}</>}
-    <Boton tipo="xp" className="b-grande" disabled={!inicio} onClick={() => inicio && listo(inicio, cuando === 'carrera' ? dia : null)}>Empezar este plan<ArrowRight /></Boton></section>
+    <Boton tipo="xp" className="b-grande" falta={!inicio && (dia ? 'Con esa fecha no llegás a completar el plan. Elegí una carrera más adelante.' : 'Elegí el día de la carrera.')} onClick={() => inicio && listo(inicio, cuando === 'carrera' ? dia : null)}>Empezar este plan<ArrowRight /></Boton></section>
 }

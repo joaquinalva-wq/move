@@ -59,6 +59,7 @@ Referencia de tono: las marcas deportivas grandes. Tipografía condensada enorme
 4. Negro para elegir y seleccionar. Verde para lo confirmado. Rojo `mal` solo para errores.
 5. Títulos y botones en mayúscula condensada; el texto que se lee, en minúscula y a 62 caracteres por línea como mucho.
 6. Solo tema claro. Se usa al sol.
+7. **Un botón nunca queda gris porque falta un dato.** Se deja tocar y avisa qué falta (`falta` de `Boton`); además lleva al primer campo vacío. Gris, solo mientras trabaja.
 
 ## Color de cada persona
 

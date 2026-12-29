@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowRight, ChevronDown, ChevronUp } from 'lucide-react'
+import { ArrowRight, ChevronDown, ChevronUp, MessageCircle } from 'lucide-react'
 import { useDatos } from '../datos'
 import { A } from '../ruta'
 import { Avatar, Desplegable, Elegir, Esperando, Fallo, fmt, plural, UN, Vacio } from '../comunes'
@@ -9,7 +9,7 @@ import { useNueva } from '../comunidad'
 import { kcalDe, opcionesDe } from '../reglas'
 import { metDe } from './Intensidad'
 import type { Catalogo, DatosInicio } from './Inicio'
-import { EntreTodos, FranjaComunidad, useModos } from './EntreTodos'
+import { EntreTodos, FranjaComunidad, useModos, type Integrante } from './EntreTodos'
 
 export interface Fila extends Look { id: string; alias: string; color: string; pose: string; valor: number; puesto: number; /** Puesto de ayer (semana) o de hace siete días. */ antes?: number | null; nivel: string; soy_yo: boolean }
 interface Puestos { filas: Fila[]; yo: { puesto: number; valor: number } | null; total: number }
@@ -27,15 +27,21 @@ export default function Ranking() {
     {modos && ver === 'comunidad' ? <EntreTodos grupo={null} /> : hay && ver === 'liga' ? <div className="tabla"><p>Liga {l.liga} de {l.ligas}. Son {l.personas} personas que en el último mes sumaron parecido a vos. Los lunes se arma de nuevo.</p><Lugares d={l} m="kcal" p="semana" liga /></div> : <><FranjaComunidad ver={() => setVer('comunidad')} /><Tabla grupo={null} /></>}
     {!yo.en_ranking && <p className="nota">Vos te ves, pero nadie más te ve: elegiste no aparecer. <A href="/ajustes">Cambiarlo</A></p>}</div>
 }
-export function Tabla({ grupo }: { grupo: string | null }) {
+/** `gente`: los integrantes del grupo. Quien todavía no sumó también se ve, abajo: si no, parece que no entró. */
+export function Tabla({ grupo, gente }: { grupo: string | null; gente?: Integrante[] }) {
   const [p, setP] = useState('semana'), [m, setM] = useState<M>('kcal')
   const { datos: d, error, recargar } = useDatos<Puestos>('ranking', { p_grupo: grupo, p_periodo: p, p_metrica: m })
   return <div className="tabla">
     <div className="filtros"><Elegir etiqueta="Período" valor={p} cambiar={setP} opciones={[{ id: 'semana', nombre: 'Semana' }, { id: 'mes', nombre: 'Mes' }, { id: 'anio', nombre: 'Año' }, { id: 'siempre', nombre: 'Siempre' }]} />
       <Elegir etiqueta="Ordenar por" clase="chicos" valor={m} cambiar={setM} opciones={[{ id: 'kcal', nombre: 'Calorías' }, { id: 'dias', nombre: 'Días' }, { id: 'minutos', nombre: 'Minutos' }]} /></div>
     {!d ? error ? <Fallo error={error} recargar={recargar} /> : <Esperando texto="Contando…" /> : <Lugares d={d} m={m} p={p} />}
+    {d && gente && <PorArrancar l={gente.filter(x => !x.soy_yo && !d.filas.some(f => f.id === x.id))} />}
     <div className="desplegables"><Desplegable id="ranking" titulo="Cómo se cuenta" dato="Igual para todos"><p>Las calorías se cuentan como si todos pesaran 70 kg, para que nadie tenga ventaja por su peso. Salir primero no da premio: las estrellas y las insignias son por cumplir objetivos.</p><A href="/metodo#energia" className="b b-suave">Ver el método<ArrowRight /></A></Desplegable></div>
   </div>
+}
+function PorArrancar({ l }: { l: Integrante[] }) {
+  return l.length > 0 && <section className="por-arrancar"><h3>También están en el grupo</h3><p>Todavía no cargaron nada en este período. Un mensaje puede ser el empujón.</p>
+    <ul className="lista">{l.map(x => <li key={x.id}><A className="lista-persona" href={'/persona/' + x.id}><Avatar de={x} /><span><b>{x.alias}</b></span></A><A href={'/mensajes/' + x.id} className="b b-suave" aria-label={`Alentar a ${x.alias}`}><MessageCircle />Alentar</A></li>)}</ul></section>
 }
 function Lugares({ d, m, p, liga }: { d: Puestos; m: M; p: string; liga?: boolean }) {
   const con = d.filas.filter(f => f.valor > 0), podio = con.slice(0, 3), max = podio[0]?.valor || 1, mia = d.filas.find(f => f.soy_yo), semana = p === 'semana'

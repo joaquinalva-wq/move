@@ -27,6 +27,19 @@ test('un grupo sin modo sigue siendo de competencia, como los de antes', async (
   await assert.rejects(como(a, 'entre_todos', { p_grupo: g.id, p_periodo: 'siglo' }), /Período/)
 })
 
+test('quien recién entra a un grupo figura enseguida, aunque no haya cargado nada', async () => {
+  const { como, persona } = await preparar(), a = await persona('Ana'), b = await persona('Beto')
+  const g = await como(a, 'crear_grupo', nuevo())
+  await como(b, 'unirse_grupo', { p_codigo: g.codigo })
+  for (const modo of ['competencia', 'equipo']) {
+    await como(a, 'cambiar_modo', { p_grupo: g.id, p_modo: modo })
+    for (const quien of [a, b]) {
+      const t = await como(quien, 'entre_todos', { p_grupo: g.id, p_periodo: 'semana' })
+      assert.deepEqual(t.integrantes.map((x: any) => x.alias), ['Ana', 'Beto'], modo)
+    }
+  }
+})
+
 test('modo equipo: suma, promedios, objetivos y comparación, sin puestos', async () => {
   const { db, como, persona, cargar, vieja, l, dia } = await preparar()
   const a = await persona('Ana'), b = await persona('beto'), c = await persona('Caro')

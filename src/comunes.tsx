@@ -34,7 +34,8 @@ const oyen = new Set<() => void>()
 const cambiar = (a: Aviso[]) => { avisos = a; oyen.forEach(f => f()) }
 export function avisar(texto: string, o: Omit<Aviso, 'id' | 'texto'> = {}) {
   const id = ++sig
-  cambiar([...avisos.slice(-1), { id, texto, ...o }])
+  // Tocar dos veces lo mismo no apila el mismo cartel.
+  cambiar([...avisos.filter(a => a.texto !== texto).slice(-1), { id, texto, ...o }])
   setTimeout(() => cambiar(avisos.filter(a => a.id !== id)), o.accion || o.mal ? 7000 : 3500)
 }
 export const fallo = (e: unknown) => avisar((e as Error).message, { mal: true })
@@ -51,13 +52,13 @@ export function Avisos() {
 }
 
 // ── Piezas ──
-type PB = ButtonHTMLAttributes<HTMLButtonElement> & { hacer?: () => unknown | Promise<unknown>; tipo?: 'xp' | 'suave' | 'texto' | 'papel' }
+type PB = ButtonHTMLAttributes<HTMLButtonElement> & { hacer?: () => unknown | Promise<unknown>; tipo?: 'xp' | 'suave' | 'texto' | 'papel'; /** Qué hay que completar antes. El botón nunca queda gris sin explicación: al tocarlo lo dice. */ falta?: string | false | null }
 /** Botón que se ocupa solo de "estoy en eso" y de mostrar el error si algo falla. */
-export function Boton({ hacer, tipo, className = '', children, disabled, ...p }: PB) {
+export function Boton({ hacer, tipo, className = '', children, disabled, falta, ...p }: PB) {
   const [va, setVa] = useState(false), vivo = useRef(true)
   useEffect(() => { vivo.current = true; return () => { vivo.current = false } }, [])
   return <button type="button" {...p} className={`b ${tipo ? 'b-' + tipo : ''} ${className}`} disabled={disabled || va} aria-busy={va || undefined}
-    onClick={hacer ? async () => { setVa(true); try { await hacer() } catch (e) { fallo(e) } finally { if (vivo.current) setVa(false) } } : p.onClick}>
+    onClick={falta ? e => { cambiar(avisos.filter(a => !a.mal)); avisar(falta, { mal: true }); [...e.currentTarget.form?.querySelectorAll<HTMLInputElement>('input:not([type=radio],[type=checkbox]),textarea') ?? []].find(x => !x.value.trim())?.focus() } : hacer ? async () => { cambiar(avisos.filter(a => !a.mal)); setVa(true); try { await hacer() } catch (e) { fallo(e) } finally { if (vivo.current) setVa(false) } } : p.onClick}>
     {children}{va && <i className="girando" />}
   </button>
 }

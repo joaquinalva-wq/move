@@ -88,7 +88,7 @@ function Detalle({ d, cat, reloj, plan }: { d: Catalogo['deportes'][number]; cat
         : <Elegir etiqueta="Día" clase="chicos" valor={dia} cambiar={v => v === 'mas' ? setOtros(true) : setDia(v)} opciones={[...dias.slice(0, 2).map(x => ({ id: x, nombre: cuando(x, hoy) })), { id: 'mas', nombre: 'Otro día' }]} />}
       {efecto.length > 0 && <ul className="logra" aria-live="polite">{efecto.map(x => <li key={x[0]}><b>{x[0]}</b>{x[1]}</li>)}</ul>}
     </div>
-    <div className="detalle-pie"><Boton tipo="xp" className="b-grande" disabled={!min || !i.listo} hacer={async () => {
+    <div className="detalle-pie"><Boton tipo="xp" className="b-grande" falta={!min ? 'Poné cuántos minutos fueron.' : !i.listo && 'Falta completar el dato de la intensidad.'} hacer={async () => {
       const r = await cargar({ p_deporte: d.id, ...i.pedido, p_minutos: min, p_fecha: dia, p_clave: clave.current, ...(nueve && plan && { p_plan: plan.id }) }, { nombre: d.nombre, minutos: min, kcal })
       if (reloj && r && !r.ganado) { avisar('Esa actividad ya estaba cargada.'); return ir('/inicio', true) }
       guardado.poner('ultima.' + d.id, JSON.stringify({ m: min, ...i.recuerdo }))

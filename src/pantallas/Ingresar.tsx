@@ -48,7 +48,7 @@ export function Ingresar({ codigo: invitacion, plan }: { codigo?: string; plan?:
       <form className="apilar" onSubmit={e => e.preventDefault()}>
         <label className="campo"><span>{mailPrimero ? 'Tu mail' : 'O con tu mail'}</span><input type="email" autoComplete="email" inputMode="email" required placeholder="nombre@correo.com" value={email} onChange={e => setEmail(e.target.value)} /></label>
         {gmail && <div className="aviso-navegador"><p><b>Es un Gmail:</b> podés entrar directo con Google, sin esperar ningún código.</p><Boton hacer={google}>Entrar con Google</Boton></div>}
-        <Boton type="submit" tipo="suave" className="b-grande" disabled={!/^\S+@\S+\.\S+$/.test(email.trim())} hacer={pedir}>Mandame un código</Boton>
+        <Boton type="submit" tipo="suave" className="b-grande" falta={!/^\S+@\S+\.\S+$/.test(email.trim()) && 'Escribí tu mail completo, por ejemplo nombre@correo.com.'} hacer={pedir}>Mandame un código</Boton>
       </form>
       <p className="nota">Te llega un código de 6 números, sin contraseña. Es una sola vez: este dispositivo te recuerda.</p>
       {mailPrimero && <Boton tipo="texto" hacer={async () => (await motorDatos()).google!()}>Prefiero entrar con Google</Boton>}
@@ -58,7 +58,7 @@ export function Ingresar({ codigo: invitacion, plan }: { codigo?: string; plan?:
       <div className="aviso-navegador"><p><b>¿No está en Recibidos? Buscalo en Spam</b> o correo no deseado: suele caer ahí la primera vez. Marcalo como <b>No es spam</b> y los próximos te llegan bien.</p></div>
       <form className="apilar" onSubmit={e => e.preventDefault()}>
         <label className="campo"><span>Código</span><input className="codigo" autoFocus inputMode="numeric" autoComplete="one-time-code" maxLength={8} value={codigo} onChange={e => setCodigo(e.target.value.replace(/\D/g, ''))} /></label>
-        <Boton type="submit" className="b-grande" disabled={codigo.length < 6} hacer={async () => (await motorDatos()).validarCodigo!(email.trim(), codigo)}>Entrar</Boton>
+        <Boton type="submit" className="b-grande" falta={codigo.length < 6 && 'Escribí los 6 números del código que te llegó.'} hacer={async () => (await motorDatos()).validarCodigo!(email.trim(), codigo)}>Entrar</Boton>
       </form>
       <div className="fila"><Boton tipo="texto" onClick={() => { setPedido(false); setCodigo('') }}><ArrowLeft />Cambiar mail</Boton><Boton tipo="texto" disabled={espera > 0} hacer={async () => { await pedir(); avisar('Te mandamos otro código') }}>{espera > 0 ? `Mandar otro en ${espera} s` : 'Mandar otro'}</Boton></div>
       <section className="no-llega"><h2>¿No te llegó?</h2><p>Puede tardar un minuto.{gmail && <> Mirá también en la pestaña <b>Promociones</b>.</>} Si pediste más de uno, vale el último.</p>
@@ -76,7 +76,7 @@ export function CrearPerfil() {
       <div className="apilar"><h2>Tu atleta</h2><p>Arranca simple y crece con vos: moviéndote desbloqueás ropa, peinados, accesorios y lugares.</p><ElegirLook look={look} cambiar={c => setLook({ ...look, ...c })} /><ElegirPiel piel={look.piel} setPiel={piel => setLook({ ...look, piel })} /><ElegirColor color={color} setColor={setColor} /></div>
       <Llave valor={rk} cambiar={setRk} ayuda="Se ven tu alias y tus calorías, calculadas como si todos pesaran 70 kg. Lo podés cambiar cuando quieras.">Aparecer en el ranking público</Llave>
       <p className="nota">Tu alias y tu atleta los ve la gente de MOVE, sin tus números, para poder encontrarse. Lo apagás en Ajustes cuando quieras.</p>
-      <Boton type="submit" className="b-grande" disabled={alias.length < 3} hacer={async () => {
+      <Boton type="submit" className="b-grande" falta={alias.length < 3 && 'Elegí un alias de 3 letras o más.'} hacer={async () => {
         guardado.poner('se-ven', '1'); await rpc('crear_perfil', { p_alias: alias, p_en_ranking: rk, p_color: color, p_pose: 'correr', p_zona: Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Argentina/Buenos_Aires' })
         // La contextura grande llega con la 0009: si esa base todavía no la conoce, queda la más parecida.
         await rpc('actualizar_perfil', { p_cambios: look }).catch(e => look.cuerpo === 'c' ? rpc('actualizar_perfil', { p_cambios: { ...look, cuerpo: 'b' } }) : Promise.reject(e)).catch(fallo)
