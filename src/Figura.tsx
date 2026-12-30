@@ -8,7 +8,7 @@ import { BASE } from './ruta'
  *  Acá se pintan y se apilan. Todas tienen una versión liviana (-m): la que se usa en chico y mientras llega la grande. */
 interface Tira { w: number; h: number; n: number; cols: number; ms: number; quieto: number }
 /** Va en la dirección de cada imagen, para que un celular nunca mezcle las que ya tenía con las nuevas. Si se regeneran, subir el número. */
-const V = '?5'
+const V = '?6'
 const TIRAS = atletas as unknown as Record<string, Tira>
 const esta = (pose: string) => TIRAS[pose] ? pose : 'correr'
 const tira = (pose: string) => TIRAS[esta(pose)]
@@ -54,7 +54,12 @@ function armar(tc: CanvasRenderingContext2D, que: Parte[], capas: CanvasImageSou
   const teñir = (parte: Parte, color: string | CanvasGradient) => {
     const i = que.indexOf(parte); if (i < 0) return
     limpiar()
-    if (e.etapa) { poner(a, i, 'source-over'); if (e.etapa >= 4 && parte === 'prenda') { a.globalAlpha = .28; poner(a, i, 'multiply'); a.globalAlpha = 1 } a.globalCompositeOperation = 'multiply'; a.fillStyle = color; a.fillRect(0, 0, w, h) }
+    if (e.etapa && parte === 'prenda') { // primero la tela en gris y después el color encima: la sombra que deja en la piel no se tiñe
+      poner(tc, i, 'source-over'); if (e.etapa >= 4) { tc.globalAlpha = .28; poner(tc, i, 'multiply'); tc.globalAlpha = 1 }
+      poner(a, i, 'source-over'); a.globalCompositeOperation = 'source-in'; a.fillStyle = color; a.fillRect(0, 0, w, h)
+      tc.globalCompositeOperation = 'multiply'; tc.drawImage(a.canvas, 0, 0, w, h, 0, 0, w, h); return
+    }
+    if (e.etapa) { poner(a, i, 'source-over'); a.globalCompositeOperation = 'multiply'; a.fillStyle = color; a.fillRect(0, 0, w, h) }
     else { a.fillStyle = color; a.fillRect(0, 0, w, h); a.globalAlpha = .55; poner(a, i, 'multiply'); a.globalAlpha = 1 }
     poner(a, i, 'destination-in'); tc.globalCompositeOperation = 'source-over'; tc.drawImage(a.canvas, 0, 0, w, h, 0, 0, w, h)
   }
@@ -81,6 +86,7 @@ const recorte = (capas: HTMLImageElement[], t: Tira, k: number) => (i: number): 
 export const Icono = ({ pose, className = '' }: { pose: string; className?: string }) =>
   <img className={'icono ' + className} src={`${BASE}/atleta/${esta(pose)}-icono.webp${V}`} width={88} height={88} alt="" decoding="async" draggable={false} onError={otraVez} onLoad={e => e.currentTarget.classList.remove('falla')} />
 
+const RETRATO = 256
 /** Cabeza y torso, para el círculo de color de cada persona. Todas las capas vienen en una sola imagen, de a cuatro por fila. */
 export function Retrato({ pose, de = {} }: { pose: string; de?: Look }) {
   const ref = useRef<HTMLCanvasElement>(null), u = `${BASE}/atleta/${esta(pose)}-${cuerpo(de)}-retrato.webp${V}`, e = estilo(de), z = partes(pose, de), cual = z.join()
@@ -93,8 +99,11 @@ export function Retrato({ pose, de = {} }: { pose: string; de?: Look }) {
     }).catch(() => {})
     return () => { vivo = false }
   }, [u, cual, e.piel, e.tinte, e.ropa, e.etapa])
-  return <canvas ref={ref} width={176} height={176} aria-hidden="true" />
+  return <canvas ref={ref} width={RETRATO} height={RETRATO} aria-hidden="true" />
 }
+
+/** Los puntos reales de la pantalla. Con más de tres por punto de diseño ya no se nota. */
+const PUNTOS = () => Math.min(3, devicePixelRatio || 1)
 
 interface Vestido { pose: string; className?: string
   /** De quién es la figura. Si no se dice, de quien está usando MOVE. */
@@ -113,7 +122,7 @@ export function Cuadro({ pose, i, de, sobre, ropa, nivel, className = '' }: Vest
   useEffect(() => {
     const el = ref.current!; let vivo = true, W = 0, H = 0, ve = false
     const pintar = async () => {
-      const d = Math.min(2, devicePixelRatio || 1), w = Math.min(700, Math.round(el.clientWidth * d)), h = Math.round(w * t.h / t.w)
+      const w = Math.min(t.w, Math.round(el.clientWidth * PUNTOS())), h = Math.round(w * t.h / t.w)
       if (!ve || !w || (w === W && h === H)) return
       W = w; H = h
       const capas = await enFila(() => vivo ? traer(pose, l, true) : Promise.reject()).catch(() => null)
@@ -325,7 +334,7 @@ export function Figura({ pose, ritmo = 1, de, sobre, ropa, nivel = false, festej
     const pasoRastro = () => quiero.current.rastro > 0 && !!actual && performance.now() - actual.desde > 1500
     despertar.current = () => { if (visible) void cargar() }
     const ro = new ResizeObserver(() => {
-      const d = Math.min(2, devicePixelRatio || 1), w = Math.round(el.clientWidth * d), h = Math.round(el.clientHeight * d)
+      const d = PUNTOS(), w = Math.round(el.clientWidth * d), h = Math.round(el.clientHeight * d)
       if (w === W && h === H) return
       W = el.width = estela.width = w; H = el.height = estela.height = h
       if (actual) empezar(performance.now() - 1e5)

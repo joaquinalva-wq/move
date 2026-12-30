@@ -14,29 +14,31 @@ import { cuadro3d } from './esqueleto'
 import { GIMNASIO } from './gimnasio'
 
 const EDGE = process.env.NAVEGADOR ?? 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', P = 9700 + Math.floor(Math.random() * 200)
-const nav = spawn(EDGE, ['--headless=new', '--remote-debugging-port=' + P, '--user-data-dir=' + join(tmpdir(), 'atleta-' + (process.env.PERFIL ?? P)), '--no-first-run', '--enable-gpu', '--use-angle=vulkan', '--ignore-gpu-blocklist', 'about:blank'], { stdio: 'ignore' })
+// Sin cuenta, sin sincronizar y sin extensiones: con ellas, Edge abre solo otra pestaña por delante y el dibujo queda en pausa para siempre.
+const nav = spawn(EDGE, ['--headless=new', '--inprivate', '--disable-sync', '--disable-extensions', '--disable-features=msImplicitSignin', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows', '--remote-debugging-port=' + P, '--user-data-dir=' + join(tmpdir(), 'atleta-sin-cuenta-' + (process.env.PERFIL ?? P)), '--no-first-run', '--enable-gpu', '--use-angle=vulkan', '--ignore-gpu-blocklist', 'about:blank'], { stdio: 'ignore' })
 const espera = (ms: number) => new Promise(r => setTimeout(r, ms))
 const escribe = async (f: string, b: Buffer) => { for (let i = 0; ; i++) try { return writeFileSync(f, b) } catch (e) { if (i > 20) throw e; await espera(500) } } // Windows a veces tiene el archivo tomado un instante
 let ws: WebSocket | undefined
-for (let i = 0; i < 40 && !ws; i++) { await espera(300); try { const l: any[] = await (await fetch(`http://127.0.0.1:${P}/json`)).json(); const t = l.find(x => x.type === 'page'); if (t) { ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise(r => { ws!.onopen = r }) } } catch { ws = undefined } }
+for (let i = 0; i < 40 && !ws; i++) { await espera(300); try { const l: any[] = await (await fetch(`http://127.0.0.1:${P}/json`)).json(); const t = l.find(x => x.type === 'page' && x.url === 'about:blank'); if (t) { ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise(r => { ws!.onopen = r }) } } catch { ws = undefined } }
 if (!ws) throw new Error('No abrió el navegador')
 let id = 0; const pend: Record<number, (v: any) => void> = {}
 ws.onmessage = e => { const m = JSON.parse(String(e.data)); if (m.id) pend[m.id]?.(m) }
 const cdp = (method: string, params = {}) => new Promise<any>(r => { pend[++id] = r; ws!.send(JSON.stringify({ id, method, params })) })
-const ev = async (x: string) => { const r = await cdp('Runtime.evaluate', { expression: x, awaitPromise: true, returnByValue: true }); if (r.result?.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description ?? 'falló'); return r.result.result.value }
+// Si la computadora se duerme, la placa de video se pierde y el dibujo no vuelve solo: a los tres minutos sin respuesta se corta con código 3, para poder retomarlo con DESDE.
+const ev = async (x: string) => { const corte = setTimeout(() => { console.log('sin respuesta: se corta'); nav.kill(); process.exit(3) }, 180000), r = await cdp('Runtime.evaluate', { expression: x, awaitPromise: true, returnByValue: true }); clearTimeout(corte); if (r.result?.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description ?? 'falló'); return r.result.result.value }
 await cdp('Page.navigate', { url: pathToFileURL(join(import.meta.dirname, 'lienzo.html')).href }); await espera(800)
 const cerrar = async () => { await cdp('Browser.close'); await espera(500); nav.kill(); process.exit() }
 /** Las capas de cada figura. La app las apila y les pone color: cada persona baja solo las suyas. */
 const PELOS = [0, 1, 2, 3, 4, 5, 6, 7], ACCESORIOS = [1, 2, 3, 4]
-const CAPAS: [string, number, number, Record<string, number>, number][] = [['', 0, 0.55, { peinado: -1 }, 0.5], ['-ropa', 1, 0.35, { peinado: -1 }, 0.35], ['-piel', 3, 0.35, { peinado: -1 }, 0.35],
-  ...PELOS.map(h => ['' + h, 2, 0.45, { peinado: h }, 0.42] as any), ...ACCESORIOS.map(a => ['-x' + a, 4, 0.5, { peinado: -1, acc: a }, 0.45] as any),
+const CAPAS: [string, number, number, Record<string, number>, number][] = [['', 0, 0.7, { peinado: -1 }, 0.66], ['-ropa', 1, 0.35, { peinado: -1 }, 0.35], ['-piel', 3, 0.35, { peinado: -1 }, 0.35],
+  ...PELOS.map(h => ['' + h, 2, 0.55, { peinado: h }, 0.5] as any), ...ACCESORIOS.map(a => ['-x' + a, 4, 0.5, { peinado: -1, acc: a }, 0.45] as any),
   // se sumaron después: van al final para no mover las celdas de los retratos (src/Figura.tsx las cuenta)
-  ...[1, 2, 3, 4, 5, 6].map(k => ['-c' + k, 5, 0.42, { peinado: -1, corte: k }, 0.4] as any), ...[1, 2, 3].map(k => ['-b' + k, 2, 0.45, { peinado: -1, barba: k }, 0.42] as any), ...[5, 6].map(a => ['-x' + a, 4, 0.5, { peinado: -1, acc: a }, 0.45] as any)]
+  ...[1, 2, 3, 4, 5, 6].map(k => ['-c' + k, 5, 0.55, { peinado: -1, corte: k }, 0.52] as any), ...[1, 2, 3].map(k => ['-b' + k, 2, 0.55, { peinado: -1, barba: k }, 0.5] as any), ...[5, 6].map(a => ['-x' + a, 4, 0.5, { peinado: -1, acc: a }, 0.45] as any)]
 const NUEVAS = process.argv.includes('nuevas'), PRIMERAS = 15
 /** Las capas que se dibujan de una pose: en el agua no hay remera que valga. */
 const capasDe = (pose: string) => CAPAS.filter(([cual], i) => !(pose === 'nadar' && cual.startsWith('-c')) && (!NUEVAS || i >= PRIMERAS))
 // Versión liviana de cada tira: es la que se ve en chico, y la que aparece primero mientras llega la grande.
-const CHICA = 0.55
+const CHICA = 0.6
 async function achicar(pose: string, f: any, cuerpos = 'abc') {
   f.mw = Math.round(f.w * CHICA); f.mh = Math.round(f.h * CHICA); let kb = 0
   for (const c of cuerpos) for (const [cual, , , , q] of capasDe(pose)) {
@@ -110,7 +112,7 @@ for (const pose of lista) {
   const a = [Math.min(...m.map(v => v[0])) - 2, Math.min(...m.map(v => v[1])) - 2, Math.max(...m.map(v => v[2])) + 2, Math.max(...m.map(v => v[3])) + 2]
   if (soloGrande) { // las medidas de la tira ya están fijas: se ajusta el encuadre a esa proporción, apoyado abajo y centrado
     const r = ficha[pose].w / ficha[pose].h, mas = Math.max(0, (a[3] - a[1]) * r - (a[2] - a[0])) / 2; a[0] -= mas; a[2] += mas; a[3] = a[1] + (a[2] - a[0]) / r }
-  const an = a[2] - a[0], al = a[3] - a[1], esc = (pose === 'correr' ? 640 : 520) / Math.max(al, an * 0.8), fw = soloGrande ? ficha[pose].w : Math.round(an * esc), fh = soloGrande ? ficha[pose].h : Math.round(al * esc), caja = [a[0], a[1], an]
+  const an = a[2] - a[0], al = a[3] - a[1], esc = (pose === 'correr' ? 720 : 640) / Math.max(al, an * 0.8), fw = soloGrande ? ficha[pose].w : Math.round(an * esc), fh = soloGrande ? ficha[pose].h : Math.round(al * esc), caja = [a[0], a[1], an]
   let kb: number[] = []
   if (NUEVAS) { // tienen que caer justo encima de las que ya están: mismo tamaño y mismo pelo, al píxel
     if (fw !== ficha[pose].w || fh !== ficha[pose].h) throw new Error(`${pose}: el encuadre cambió, ${fw}x${fh} en vez de ${ficha[pose].w}x${ficha[pose].h}`)
@@ -122,7 +124,7 @@ for (const pose of lista) {
     for (const [cual, modo, q, mas] of capasDe(pose)) kb.push(await guarda(n + cual, `tira(${JSON.stringify(F.map(f => ({ ...f, caja, ...mas })))},${fw},${fh},${COLS},2,${modo})`, q))
     // retrato: cabeza y torso, para el avatar. Todas las capas en una sola imagen, en el orden de CAPAS, de a cuatro por fila.
     const cab = Q.J[2], hom = Q.J[1], L = pose === 'nadar' ? 92 : 80, re = { ...Q, caja: [(cab[0] * 0.55 + hom[0] * 0.45) * Math.cos(Q.yaw) - L / 2, cab[1] - L * 0.64, L] }
-    await guarda(n + '-retrato', `retrato(${JSON.stringify(CAPAS.map(([, modo, , mas]) => ({ ...re, ...mas, modo })))},176,4,3)`, 0.72)
+    await guarda(n + '-retrato', `retrato(${JSON.stringify(CAPAS.map(([, modo, , mas]) => ({ ...re, ...mas, modo })))},256,4,3)`, 0.8)
   }
   if (arg.includes('iconos')) { // ícono: la pose más clara, con la ropa violeta, en un cuadrado
     const Q = { ...cuadro3d(pose, POSES[pose].quieto), caja: VISTA, peinado: 4, corte: pose === 'nadar' ? 0 : 1 }, q: number[] = await ev(`medir(${JSON.stringify(Q)})`), lado = Math.max(q[2] - q[0], q[3] - q[1]) + 4
@@ -130,7 +132,9 @@ for (const pose of lista) {
   }
   ficha[pose] = { w: fw, h: fh, n: N, cols: COLS, ms: POSES[pose].ms, quieto: Math.round(POSES[pose].quieto * N) % N }
   await achicar(pose, ficha[pose], cuerpos)
-  writeFileSync('src/atletas.json', JSON.stringify(ficha, null, 1) + '\n'); console.log(pose, fw + 'x' + fh, kb.join(' '), 'KB', Date.now() - t0, 'ms')
+  // se vuelve a leer: puede haber otra corrida a la par, con otras poses
+  const ya = JSON.parse(readFileSync('src/atletas.json', 'utf8')); ya[pose] = ficha[pose]
+  writeFileSync('src/atletas.json', JSON.stringify(ya, null, 1) + '\n'); console.log(pose, fw + 'x' + fh, kb.join(' '), 'KB', Date.now() - t0, 'ms')
 }
 await cerrar()
 export {}

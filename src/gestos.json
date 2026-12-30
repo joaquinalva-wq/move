@@ -1,24 +1,92 @@
 {
-  "banca": {"w":341,"h":380},
-  "aperturas": {"w":380,"h":364},
-  "flexiones": {"w":380,"h":227},
-  "dominada": {"w":209,"h":380},
-  "remobarra": {"w":288,"h":380},
-  "pajaros": {"w":380,"h":374},
-  "superman": {"w":380,"h":138},
-  "hombros": {"w":173,"h":380},
-  "laterales": {"w":338,"h":380},
-  "curl": {"w":190,"h":380},
-  "curlbarra": {"w":238,"h":380},
-  "triceps": {"w":132,"h":380},
-  "fondos": {"w":364,"h":380},
-  "sentadilla": {"w":224,"h":380},
-  "zancada": {"w":190,"h":380},
-  "muerto": {"w":206,"h":380},
-  "puente": {"w":380,"h":171},
-  "talones": {"w":128,"h":380},
-  "plancha": {"w":380,"h":162,"ciclo":1},
-  "crunch": {"w":380,"h":200},
-  "piernas": {"w":380,"h":273},
-  "escalador": {"w":380,"h":246,"ciclo":1}
+ "banca": {
+  "w": 341,
+  "h": 380
+ },
+ "aperturas": {
+  "w": 380,
+  "h": 364
+ },
+ "flexiones": {
+  "w": 380,
+  "h": 227
+ },
+ "dominada": {
+  "w": 207,
+  "h": 380
+ },
+ "remobarra": {
+  "w": 288,
+  "h": 380
+ },
+ "pajaros": {
+  "w": 380,
+  "h": 374
+ },
+ "superman": {
+  "w": 380,
+  "h": 139
+ },
+ "hombros": {
+  "w": 173,
+  "h": 380
+ },
+ "laterales": {
+  "w": 338,
+  "h": 380
+ },
+ "curl": {
+  "w": 190,
+  "h": 380
+ },
+ "curlbarra": {
+  "w": 235,
+  "h": 380
+ },
+ "triceps": {
+  "w": 132,
+  "h": 380
+ },
+ "fondos": {
+  "w": 359,
+  "h": 380
+ },
+ "sentadilla": {
+  "w": 224,
+  "h": 380
+ },
+ "zancada": {
+  "w": 190,
+  "h": 380
+ },
+ "muerto": {
+  "w": 204,
+  "h": 380
+ },
+ "puente": {
+  "w": 380,
+  "h": 171
+ },
+ "talones": {
+  "w": 127,
+  "h": 380
+ },
+ "plancha": {
+  "w": 380,
+  "h": 162,
+  "ciclo": 1
+ },
+ "crunch": {
+  "w": 380,
+  "h": 204
+ },
+ "piernas": {
+  "w": 380,
+  "h": 273
+ },
+ "escalador": {
+  "w": 380,
+  "h": 250,
+  "ciclo": 1
+ }
 }

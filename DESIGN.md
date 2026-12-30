@@ -75,10 +75,12 @@ El identificador guardado en la base no cambia; cambia el color que se ve.
 
 ## El atleta
 
-- Modelo 3D propio, sin rostro identificable. Tres contexturas (fina, ancha y grande), seis tonos de piel, ocho peinados, once tintes, siete prendas, tres barbas y seis accesorios.
+- Modelo 3D propio, con cara, manos, pliegues en la tela y mechones de pelo. La cara no es la de nadie en particular. Tres contexturas (fina, ancha y grande), seis tonos de piel, ocho peinados, once tintes, siete prendas, tres barbas y seis accesorios.
 - **Etapas** (`ETAPAS`): el dibujo empieza simple y con cada nivel suma volumen, sombra, luz, contraste, estela y chispas. Con `nivel`, `Figura` lo para en una base de siete tramos que se encienden de a uno. El `Avatar` lleva el mismo aro. Los colores elegidos se ven desde el primer día.
 - Son 35 gestos. `scripts/atleta/poses.ts` define cada uno y `npm run atleta` genera las tiras en `public/atleta/` y las medidas en `src/atletas.json`. `npm run atleta -- correr` rehace uno solo y `-- correr grande`, solo su contextura grande. `-- nuevas` dibuja solo prendas, barbas y accesorios, sin tocar el cuerpo.
-- La tira viene en gris y otras aparte marcan ropa, piel, prendas, barbas, pelo y accesorios: `Figura` pinta por capas en el navegador, así las mismas imágenes sirven para todas las combinaciones. Cada tira tiene una versión liviana (`-m`) para los tamaños chicos.
+- La tira viene en gris y otras aparte marcan ropa, piel, prendas, barbas, pelo y accesorios: `Figura` pinta por capas en el navegador, así las mismas imágenes sirven para todas las combinaciones. Cada tira tiene una versión liviana (`-m`) para los tamaños chicos. Se dibuja con los puntos reales de la pantalla, hasta tres por punto de diseño.
+- La ropa se pinta en gris primero y con el color encima después, así la sombra que deja en la piel no se tiñe. `tenir` (lienzo) y `armar` (app) tienen que hacerlo igual.
+- Al regenerar las imágenes hay que subir `V` en `src/Figura.tsx` y `ATLETAS` en `public/sw.js`, o cada celular sigue mostrando las que tenía guardadas.
 - Si la ropa elegida no se despega del fondo, `ropaSobre` pone una lisa.
 - `Figura` anima, `Retrato` es el avatar, `Icono` la versión chica. `rastro` muestra las exposiciones anteriores.
 - `poseDe` elige el gesto de cada deporte (`MEJOR`, en `src/ropas.ts`).

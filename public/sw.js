@@ -7,7 +7,7 @@ const MENSAJES = []
 const SERVIDOR = null
 const CAJA = 'move-' + VERSION
 // Los atletas pesan: se guardan a medida que se ven. Si se regeneran las imágenes, subir el número acá y en src/Figura.tsx.
-const ATLETAS = 'move-atletas-4'
+const ATLETAS = 'move-atletas-5'
 
 self.addEventListener('install', e => {
   self.skipWaiting()
